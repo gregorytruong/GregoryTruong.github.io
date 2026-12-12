@@ -138,6 +138,23 @@ a { color: var(--ambient); }
 .aclock .hand { stroke: #e8e4dc; stroke-linecap: round; }
 .aclock .sec { stroke: var(--cabin); transition: stroke .4s; }
 @media (max-width: 1199px) { .aclock { display: none; } }
+/* neon from the street sweeping over the dash as signs go by */
+.sweep { position: absolute; inset: 6% 0 0 0; -webkit-mask-image: linear-gradient(transparent, #000 16%); mask-image: linear-gradient(transparent, #000 16%); pointer-events: none; z-index: 1; mix-blend-mode: screen; opacity: var(--sa, 0);
+  background: radial-gradient(42% 150% at var(--sx, 50%) 10%, var(--sc, #000), transparent 72%); }
+/* turn signal arrows in the cluster */
+.tsig { position: absolute; top: 9px; width: 13px; height: 11px; color: #5cf08c; opacity: .14; }
+.tsig.l { left: calc(50% - 46px); } .tsig.r { right: calc(50% - 46px); }
+.tsig.on { opacity: 1; filter: drop-shadow(0 0 4px rgba(92,240,140,.7)); }
+.tsig svg { width: 100%; height: 100%; display: block; }
+@media (max-width: 720px) { .sweep { inset: 14% 0 0 0; } }
+@media (max-width: 800px) { .tsig.l { left: calc(50% - 40px); } .tsig.r { right: calc(50% - 40px); } .tsig { width: 11px; height: 9px; top: 7px; } }
+/* centre console: rotary gear selector and start button */
+.gearbox { position: absolute; bottom: 0; right: calc(9% + clamp(320px, 33vw, 500px) + 6px); width: clamp(72px, 6.2vw, 96px); height: 28%; z-index: 1; }
+.gearbox svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.gearbox text { font: 700 8.5px var(--f-mono); fill: #5f5c57; text-anchor: middle; }
+.gearbox text.on { fill: var(--cabin); transition: fill .3s; }
+.gearbox .amb { stroke: var(--cabin); }
+@media (max-width: 1199px) { .gearbox { display: none; } }
 .cockpit .leather { fill: var(--trim); transition: fill .4s; }
 .cockpit .amb { stroke: var(--cabin); transition: stroke .4s; }
 .cockpit .wash { stroke: var(--cabin); stroke-opacity: .14; transition: stroke .4s; }
@@ -184,7 +201,7 @@ a { color: var(--ambient); }
   position: absolute; right: 9%; bottom: 14%; width: clamp(320px, 33vw, 500px); height: 74%;
   pointer-events: auto; display: grid; grid-template-rows: auto minmax(0, 1fr);
   background: #050912; border: 1px solid rgba(232,228,220,0.140); border-radius: 4px; overflow: hidden;
-  transform: perspective(1000px) rotateY(-9deg); transform-origin: right center;
+  transform: perspective(1000px) rotateY(-9deg); transform-origin: right center; z-index: 2;
 }
 .apps { display: flex; border-bottom: 1px solid rgba(232,228,220,0.08); }
 .apps button {
@@ -685,6 +702,20 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     <path d="M0 34 C 220 2, 780 2, 1000 34" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1" vector-effect="non-scaling-stroke"/>
     <path d="M40 34 C 240 8, 760 8, 960 34" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="3" stroke-dasharray="16 5" vector-effect="non-scaling-stroke"/>
     <path d="M40 36 C 240 10, 760 10, 960 36" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    <g class="doors"><!-- door cards at the edges: leather, a handle, a speaker, and a line of ambient light along the sill -->
+      <path class="leather" d="M0 6 C 26 9, 44 34, 56 200 L0 200 Z"/><path d="M0 6 C 26 9, 44 34, 56 200 L0 200 Z" fill="url(#leatherShade)"/>
+      <path d="M0 6 C 26 9, 44 34, 56 200" fill="none" stroke="rgba(232,228,220,.14)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <path class="amb" d="M0 22 C 22 25, 37 48, 46 200" fill="none" stroke-width="1.6" stroke-opacity=".75" vector-effect="non-scaling-stroke"/>
+      <path class="wash" d="M0 22 C 22 25, 37 48, 46 200" fill="none" stroke-width="10" vector-effect="non-scaling-stroke"/>
+      <path d="M10 116 C 20 116, 28 122, 32 134" fill="none" stroke="#9a968e" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      <ellipse cx="18" cy="160" rx="14" ry="22" fill="#08090b" stroke="rgba(232,228,220,.18)" stroke-dasharray="1 2" vector-effect="non-scaling-stroke"/>
+      <path class="leather" d="M1000 6 C 974 9, 956 34, 944 200 L1000 200 Z"/><path d="M1000 6 C 974 9, 956 34, 944 200 L1000 200 Z" fill="url(#leatherShade)"/>
+      <path d="M1000 6 C 974 9, 956 34, 944 200" fill="none" stroke="rgba(232,228,220,.14)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <path class="amb" d="M1000 22 C 978 25, 963 48, 954 200" fill="none" stroke-width="1.6" stroke-opacity=".75" vector-effect="non-scaling-stroke"/>
+      <path class="wash" d="M1000 22 C 978 25, 963 48, 954 200" fill="none" stroke-width="10" vector-effect="non-scaling-stroke"/>
+      <path d="M990 116 C 980 116, 972 122, 968 134" fill="none" stroke="#9a968e" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      <ellipse cx="982" cy="160" rx="14" ry="22" fill="#08090b" stroke="rgba(232,228,220,.18)" stroke-dasharray="1 2" vector-effect="non-scaling-stroke"/>
+    </g>
     <g class="tweeter" fill="none" stroke="rgba(232,228,220,.22)" stroke-dasharray="1 2" vector-effect="non-scaling-stroke">
       <ellipse cx="106" cy="52" rx="34" ry="8" fill="#060607" stroke="rgba(214,216,222,.42)" stroke-dasharray="none" vector-effect="non-scaling-stroke"/><ellipse cx="106" cy="52" rx="26" ry="6" vector-effect="non-scaling-stroke"/><ellipse cx="106" cy="52" rx="18" ry="4.2" vector-effect="non-scaling-stroke"/><ellipse cx="106" cy="52" rx="10" ry="2.4" vector-effect="non-scaling-stroke"/>
       <ellipse cx="894" cy="52" rx="34" ry="8" fill="#060607" stroke="rgba(214,216,222,.42)" stroke-dasharray="none" vector-effect="non-scaling-stroke"/><ellipse cx="894" cy="52" rx="26" ry="6" vector-effect="non-scaling-stroke"/><ellipse cx="894" cy="52" rx="18" ry="4.2" vector-effect="non-scaling-stroke"/><ellipse cx="894" cy="52" rx="10" ry="2.4" vector-effect="non-scaling-stroke"/>
@@ -708,6 +739,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     <path class="amb" d="M0 92 C 300 70, 700 70, 1000 92" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/>
   </svg>
 
+  <div class="sweep" id="sweep" aria-hidden="true"></div>
   <div class="vent l" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#08090b" stroke="#24262a" stroke-width="3"/><circle class="ring" cx="50" cy="50" r="40"/><g stroke="#2c2e33" stroke-width="3" stroke-linecap="round"><path d="M50 50 L50 14" transform="rotate(0 50 50)"/><path d="M50 50 L50 14" transform="rotate(30 50 50)"/><path d="M50 50 L50 14" transform="rotate(60 50 50)"/><path d="M50 50 L50 14" transform="rotate(90 50 50)"/><path d="M50 50 L50 14" transform="rotate(120 50 50)"/><path d="M50 50 L50 14" transform="rotate(150 50 50)"/><path d="M50 50 L50 14" transform="rotate(180 50 50)"/><path d="M50 50 L50 14" transform="rotate(210 50 50)"/><path d="M50 50 L50 14" transform="rotate(240 50 50)"/><path d="M50 50 L50 14" transform="rotate(270 50 50)"/><path d="M50 50 L50 14" transform="rotate(300 50 50)"/><path d="M50 50 L50 14" transform="rotate(330 50 50)"/></g><circle cx="50" cy="50" r="11" fill="#141518" stroke="#2c2e33" stroke-width="2"/></svg></div>
   <div class="vent r" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#08090b" stroke="#24262a" stroke-width="3"/><circle class="ring" cx="50" cy="50" r="40"/><g stroke="#2c2e33" stroke-width="3" stroke-linecap="round"><path d="M50 50 L50 14" transform="rotate(0 50 50)"/><path d="M50 50 L50 14" transform="rotate(30 50 50)"/><path d="M50 50 L50 14" transform="rotate(60 50 50)"/><path d="M50 50 L50 14" transform="rotate(90 50 50)"/><path d="M50 50 L50 14" transform="rotate(120 50 50)"/><path d="M50 50 L50 14" transform="rotate(150 50 50)"/><path d="M50 50 L50 14" transform="rotate(180 50 50)"/><path d="M50 50 L50 14" transform="rotate(210 50 50)"/><path d="M50 50 L50 14" transform="rotate(240 50 50)"/><path d="M50 50 L50 14" transform="rotate(270 50 50)"/><path d="M50 50 L50 14" transform="rotate(300 50 50)"/><path d="M50 50 L50 14" transform="rotate(330 50 50)"/></g><circle cx="50" cy="50" r="11" fill="#141518" stroke="#2c2e33" stroke-width="2"/></svg></div>
 
@@ -725,6 +757,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   </div>
 
   <div class="cluster" aria-hidden="true">
+    <i class="tsig l" id="sigL"><svg viewBox="0 0 13 11"><path d="M0 5.5 L6 0 V3 H13 V8 H6 V11 Z" fill="currentColor"/></svg></i>
+    <i class="tsig r" id="sigR"><svg viewBox="0 0 13 11"><path d="M13 5.5 L7 0 V3 H0 V8 H7 V11 Z" fill="currentColor"/></svg></i>
     <div class="col">
       <div class="gears"><span>P</span><span>R</span><span>N</span><span class="on">D</span></div>
       <div>Trip<b><span id="trip">0.0</span> km</b></div>
@@ -739,6 +773,21 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       <div>Next exit<b id="next">About</b></div>
       <div>Autopilot<b>Off</b></div>
     </div>
+  </div>
+
+  <div class="gearbox" aria-hidden="true">
+    <svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMax meet">
+      <path d="M4 60 C 5 16, 12 6, 26 6 H74 C 88 6, 95 16, 96 60 Z" fill="#0b0c0f" stroke="rgba(232,228,220,.1)"/>
+      <path class="amb" d="M10 60 C 11 20, 16 11, 28 11 H72 C 84 11, 89 20, 90 60" fill="none" stroke-width="1" stroke-opacity=".35"/>
+      <circle cx="34" cy="40" r="14" fill="#111216" stroke="#2a2c31" stroke-width="2"/>
+      <circle cx="34" cy="40" r="14" fill="none" stroke="#3a3c42" stroke-width="2.2" stroke-dasharray="1 1.5"/>
+      <circle cx="34" cy="40" r="8" fill="#17181c" stroke="rgba(232,228,220,.12)"/>
+      <circle class="amb" cx="34" cy="40" r="4.6" fill="none" stroke-width="1" stroke-opacity=".6"/>
+      <text x="18" y="25">P</text><text x="28" y="20">R</text><text x="40" y="20">N</text><text x="50" y="25" class="on">D</text>
+      <circle cx="75" cy="40" r="10" fill="#111216" stroke="#2a2c31" stroke-width="1.6"/>
+      <circle class="amb" cx="75" cy="40" r="7.6" fill="none" stroke-width="1" stroke-opacity=".7"/>
+      <path class="amb" d="M75 35.5 V40 M71.6 37.4 A 4.6 4.6 0 1 0 78.4 37.4" fill="none" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>
   </div>
 
   <div class="yoke" id="yoke" aria-hidden="true">
@@ -866,6 +915,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     let idx = 0;
     chapters.forEach((c, i) => { if (c.getBoundingClientRect().top < mid) idx = i; });
     if (idx !== curIdx) {
+      if (idx > curIdx) { sigEls.l.classList.remove('on'); sigEls.r.classList.remove('on'); sig.lit = false; sig.t = 2.8; sig.side = chapters[idx].classList.contains('right') ? 'r' : 'l'; }
       if (idx > curIdx && idx < chapters.length - 1 && !reduce) { boost = 1; cockpit.classList.add('boost'); clearTimeout(hudTimer); hudTimer = setTimeout(() => cockpit.classList.remove('boost'), 1400); whoosh(); }
       curIdx = idx;
     }
@@ -1086,6 +1136,15 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     if (ac) applyStation(false);
     if (announce) { toast.textContent = st.name + (compact.matches ? ' · tap Music for next' : ''); toast.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('show'), 1600); }
   }
+  // turn signal: blinks on the side of the exit you take, with the relay's tick when sound is on
+  const sig = { t: 0, side: 'r', lit: false }, sigEls = { l: document.getElementById('sigL'), r: document.getElementById('sigR') };
+  function relayTick(hi) {
+    if (!ac || !soundOn) return;
+    const t = ac.currentTime, o = ac.createOscillator(), e = ac.createGain();
+    o.type = 'square'; o.frequency.value = hi ? 1900 : 1500;
+    e.gain.setValueAtTime(.05, t); e.gain.exponentialRampToValueAtTime(.001, t + .025);
+    o.connect(e); e.connect(master); o.start(t); o.stop(t + .03);
+  }
   function chime(level) { // short two-note ding, a step higher for each combo level
     if (!ac || !soundOn) return;
     const t = ac.currentTime, base = 660 * Math.pow(2, (Math.min(level, 5) - 1) * 2 / 12);
@@ -1207,7 +1266,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       const a = at(roofY(pw) + R * 1.3), c = [pw, roofY(pw)], b = [pw + R * 1.5, roofY(pw + R * 1.5)];
       const d = at(h - R * 1.2), e = pil(1), k = [e[0] + R * 1.6, dashY + 2];
       const fil = (p, q, r2) => `<path d="M${f(X(p[0]))} ${f(p[1])} L${f(X(q[0]))} ${f(q[1])} L${f(X(r2[0]))} ${f(r2[1])} Q${f(X(q[0]))} ${f(q[1])} ${f(X(p[0]))} ${f(p[1])} Z" fill="#0c0d10"/>`; // the sliver between a sharp corner and a rounded one
-      let o = fil(a, c, b) + fil(d, e, k);
+      let o = fil(a, c, b) + (VW < 720 ? '' : fil(d, e, k)); // on phones the pillar is a sliver and the dash sits low: a bottom fillet there reads as a stray swoosh
       let fr = ''; for (let i = 0; i <= 40; i++) { const p = pil(i / 40); if (p[1] > dashY - 4) break; fr += (i ? 'L' : 'M') + f(X(p[0] + 7)) + ' ' + f(p[1]); } // frit dots just inside the pillar
       o += `<path d="${fr}" fill="none" stroke="rgba(0,0,0,${VW < 720 ? .35 : .55})" stroke-width="${VW < 720 ? 2 : 3}" stroke-dasharray="1.5 4.5" stroke-linecap="round"/>`;
       return o; };
@@ -1217,6 +1276,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   }
   function resize() {
     layoutGlass();
+    { const d = document.querySelector('.cluster .dial'), cr = d && d.getBoundingClientRect(); hudX = cr && cr.width ? cr.left + cr.width / 2 : 0; }
     DPR = Math.min(devicePixelRatio || 1, dprCap); W = innerWidth; H = innerHeight;
     cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
     phone = W < 720; horizon = H * (phone ? .42 : .46); F = Math.max(W, H) * .62;
@@ -1396,7 +1456,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   let travel = 0, speed = intro ? 0 : 12, lastY = scrollY, scrollVel = 0, last = performance.now();
   const speedEl = document.getElementById('speed'), tripEl = document.getElementById('trip');
   const dialFill = document.getElementById('dialFill'), yokeEl = document.getElementById('yoke'), modeEl = document.getElementById('mode');
-  const gearEls = [...document.querySelectorAll('.gears span')];
+  const gearEls = [...document.querySelectorAll('.gears span, .gearbox text')].filter(e => e.textContent.length === 1);
   /* ---------- drive-it-yourself game ---------- */
   const gameEl = document.getElementById('game'), gDist = document.getElementById('gDist'), gNear = document.getElementById('gNear'), gBest = document.getElementById('gBest'), gScore = document.getElementById('gScore'), gPops = document.getElementById('gPops');
   const storedBest = () => { try { return Math.max(0, Math.min(1e9, parseInt(localStorage.getItem('g2-best-score'), 10) || 0)); } catch (e) { return 0; } };
@@ -1677,9 +1737,15 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     if (kmh !== shownSpeed) { shownSpeed = kmh; speedEl.textContent = kmh; dialFill.setAttribute('stroke-dasharray', `${(kmh / 320 * 100).toFixed(1)} 100`); }
     const mode = game.on ? (game.flash > .3 ? 'Bump' : game.x < -.2 ? 'Wrong side' : 'Manual') : kmh < 1 ? 'Parked' : boost > .15 ? 'Boost' : kmh > 120 ? 'Sport' : 'Comfort';
     if (mode !== shownMode) { shownMode = mode; modeEl.textContent = mode; gearEls.forEach(e => e.classList.toggle('on', e.textContent === (mode === 'Parked' ? 'P' : 'D'))); }
-    const yk = `translateX(-50%) rotate(${((game.on ? game.steer * 28 : 0) + curv * 14).toFixed(1)}deg)`;
+    const fidget = reduce || game.on ? 0 : Math.min(1, speed / 30) * (Math.sin(now / 730) * .7 + Math.sin(now / 1910 + 1) * 1.1); // small corrections a driver keeps making
+    const yk = `translateX(-50%) rotate(${((game.on ? game.steer * 28 : 0) + curv * 16 + fidget).toFixed(1)}deg)`;
     if (game.on) { const d = (game.dist / 900).toFixed(2) + ' km'; if (gDist.textContent !== d) gDist.textContent = d; if (gNear.textContent != game.near) gNear.textContent = game.near; const sc = fmt(game.score); if (gScore.textContent !== sc) { gScore.textContent = sc; gBest.textContent = fmt(bestScore); } }
     if (yk !== shownYoke) { shownYoke = yk; yokeEl.style.transform = yk; }
+    if (sig.t > 0 || sig.lit) { // blink about 1.4 times a second
+      sig.t = Math.max(0, sig.t - dt); const lit = sig.t > 0 && (reduce || (sig.t % .72) > .36);
+      if (lit !== sig.lit) { sig.lit = lit; sigEls[sig.side].classList.toggle('on', lit); relayTick(lit); }
+    }
+    updateSweep();
     const tr = (travel / 900).toFixed(1); if (tr !== shownTrip) { shownTrip = tr; tripEl.textContent = tr; }
     if (!game.on) updateRoute();
     if (ac && soundOn) { const f = 36 + speed * .9; engA.frequency.setTargetAtTime(f, ac.currentTime, .1); engB.frequency.setTargetAtTime(f * 1.015, ac.currentTime, .1); }
@@ -1963,6 +2029,35 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       m.x.setTransform(-1, 0, 0, 1, w, 0); m.x.drawImage(cv, sx, sy, sw, sh, 0, 0, w, h);
     }
   }
+  // the brightest sign or screen close by throws its colour over the dash, sliding to its side as you pass it
+  const sweepEl = document.getElementById('sweep'); let shownSweep = '';
+  function updateSweep() {
+    let best = 0, col = '#000', sx = 50;
+    const consider = (zs, c, side) => { if (zs < NEAR || zs > 26) return; const k = (1 - zs / 26) * (1 - fogA(zs)); if (k > best) { best = k; col = c; sx = 50 + side * (1 - zs / 26) * 55; } };
+    for (const b of blds) { if (b.blade) consider(b.z + b.blade.zOff, b.blade.color, b.side); if (b.screen) consider(b.z + b.screen.za + b.screen.len / 2, b.screen.bg, b.side); }
+    const a = Math.round(Math.min(.32, best * .45) / .03) * .03, px = Math.round(sx / 4) * 4, key = `${col}|${a.toFixed(2)}|${px}`; // coarse steps: a style write only when it visibly changes
+    if (key !== shownSweep) { shownSweep = key; sweepEl.style.setProperty('--sc', col); sweepEl.style.setProperty('--sa', a.toFixed(2)); sweepEl.style.setProperty('--sx', px + '%'); }
+  }
+  let hudX = 0, hudA = 1; const cards = [...document.querySelectorAll('.chapter .inner')]; const MONO = getComputedStyle(document.documentElement).getPropertyValue('--f-mono') || 'monospace';
+  function drawHud(dashTop) { // head-up display: projected onto the glass above the wheel, faint, the way the real ones look at night
+    const kmh = Math.max(0, Math.min(320, Math.round(speed * 4))), parked = kmh < 1 && !game.on;
+    const x = hudX || W / 2, y = dashTop + H * (phone ? -.03 : .02), fs = phone ? Math.max(18, Math.min(26, W * .065)) : Math.max(20, Math.min(40, H * .042));
+    let covered = false; // a chapter card over the HUD: fade it out so nothing glows behind the text being read
+    if (!game.on) for (const c of cards) { const rc = c.getBoundingClientRect(); if (rc.bottom > y - fs * 1.4 && rc.top < y + fs && rc.left < x + fs * 3 && rc.right > x - fs * 3) { covered = true; break; } }
+    hudA += ((covered ? 0 : 1) - hudA) * .12; if (hudA < .02) return;
+    const a = (parked ? .25 : .5) * hudA;
+    g.save(); g.globalCompositeOperation = 'lighter'; g.textBaseline = 'alphabetic';
+    g.fillStyle = `rgba(150,232,255,${a})`; g.font = `600 ${fs}px ${MONO}`; g.textAlign = 'right'; g.fillText(String(kmh), x + fs * .25, y);
+    g.font = `500 ${fs * .32}px ${MONO}`; g.textAlign = 'left'; g.fillStyle = `rgba(150,232,255,${a * .7})`; g.fillText('KM/H', x + fs * .4, y - fs * .05);
+    const nx = (nextEl.textContent || '').toUpperCase(), label = game.on ? 'FREE DRIVE' : nx === 'ARRIVED' ? 'ARRIVED' : 'NEXT  ' + nx;
+    g.font = `500 ${fs * .34}px ${MONO}`; g.textAlign = 'center'; g.fillText(label, x, y + fs * .62);
+    // turn arrow, lit while the signal blinks
+    const ay = y - fs * .38, ax = x + (sig.side === 'r' ? 1 : -1) * fs * 2.1, d = sig.side === 'r' ? 1 : -1;
+    g.fillStyle = sig.lit ? `rgba(92,240,140,${.9 * hudA})` : `rgba(150,232,255,${a * .25})`;
+    g.beginPath(); g.moveTo(ax + d * fs * .3, ay); g.lineTo(ax - d * fs * .05, ay - fs * .22); g.lineTo(ax - d * fs * .05, ay - fs * .08); g.lineTo(ax - d * fs * .3, ay - fs * .08);
+    g.lineTo(ax - d * fs * .3, ay + fs * .08); g.lineTo(ax - d * fs * .05, ay + fs * .08); g.lineTo(ax - d * fs * .05, ay + fs * .22); g.closePath(); g.fill();
+    g.restore();
+  }
   function drawCockpit(now) {
     // the cabin frame (headliner, pillars, mirrors, dash) is HTML/SVG on top; here only what happens on the glass
     const band = g.createLinearGradient(0, 0, 0, H * .3); // tinted shade band at the top of the windshield
@@ -1984,6 +2079,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const vg = g.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .3, W / 2, H * .45, Math.max(W, H) * .8);
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${.55 + boost * .2})`);
     g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    drawHud(dashTop);
   }
   function drawMath(now) { // math view: the equations drawn live on top of the scene
     const amber = 'rgba(214,161,92,', ink = 'rgba(232,228,220,';
