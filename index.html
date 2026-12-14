@@ -129,11 +129,12 @@ a { color: var(--ambient); }
 /* ---------- cockpit: dash, yoke, cluster, centre screen ---------- */
 .cockpit {
   --cw: min(clamp(300px, 30vw, 440px), calc(var(--ch) * 1.95));
+  --sl: max(calc(13% + var(--cw) * 1.27), 46%); --sw: min(clamp(320px, 33vw, 500px), calc(100% - var(--sl) - 80px)); /* the centre touchscreen: set into the middle of the dash, just past the wheel's rim */
   position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--ch) + env(safe-area-inset-bottom, 0px));
   z-index: 3; pointer-events: none; font-family: var(--f-mono);
 }
 .cockpit .dash { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
-.aclock { position: absolute; bottom: 30%; right: calc(9% + clamp(320px, 33vw, 500px) + 24px); width: clamp(50px, 4.4vw, 64px); aspect-ratio: 1; z-index: 1; }
+.aclock { position: absolute; bottom: 44%; left: calc(var(--sl) + var(--sw) + 30px); width: clamp(50px, 4.4vw, 64px); aspect-ratio: 1; z-index: 1; }
 .aclock svg { width: 100%; height: 100%; display: block; }
 .aclock .hand { stroke: #e8e4dc; stroke-linecap: round; }
 .aclock .sec { stroke: var(--cabin); transition: stroke .4s; }
@@ -149,7 +150,7 @@ a { color: var(--ambient); }
 @media (max-width: 720px) { .sweep { inset: 14% 0 0 0; } }
 @media (max-width: 800px) { .tsig.l { left: calc(50% - 40px); } .tsig.r { right: calc(50% - 40px); } .tsig { width: 11px; height: 9px; top: 7px; } }
 /* centre console: rotary gear selector and start button */
-.gearbox { position: absolute; bottom: 0; right: calc(9% + clamp(320px, 33vw, 500px) + 6px); width: clamp(72px, 6.2vw, 96px); height: 28%; z-index: 1; }
+.gearbox { position: absolute; bottom: 0; left: calc(var(--sl) + var(--sw) + 22px); width: clamp(72px, 6.2vw, 96px); height: 28%; z-index: 1; }
 .gearbox svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .gearbox text { font: 700 8.5px var(--f-mono); fill: #5f5c57; text-anchor: middle; }
 .gearbox text.on { fill: var(--cabin); transition: fill .3s; }
@@ -158,12 +159,15 @@ a { color: var(--ambient); }
 .cockpit .leather { fill: var(--trim); transition: fill .4s; }
 .cockpit .amb { stroke: var(--cabin); transition: stroke .4s; }
 .cockpit .wash { stroke: var(--cabin); stroke-opacity: .14; transition: stroke .4s; }
+.ventbar { position: absolute; left: calc(var(--sl) + 4%); width: calc(var(--sw) * .92); top: calc(16% - 14px); height: 7px; border-radius: 3px; z-index: 1;
+  background: repeating-linear-gradient(90deg, #1a1c21 0 2px, #040506 2px 7px); border: 1px solid rgba(214,216,222,.22); }
+@media (max-width: 800px) { .ventbar { display: none; } }
 .vent { position: absolute; bottom: 50%; width: clamp(44px, 4.2vw, 62px); aspect-ratio: 1; z-index: 0; }
 .vent.l { left: 1.6%; } .vent.r { right: 1.6%; }
 .vent svg { width: 100%; height: 100%; display: block; }
 .vent .ring { fill: none; stroke: var(--cabin); stroke-width: 2.5; transition: stroke .4s; }
-.keys { position: absolute; right: 9%; bottom: 3%; width: clamp(320px, 33vw, 500px); height: 9%; min-height: 20px; pointer-events: auto;
-  display: flex; align-items: center; justify-content: flex-end; gap: 6px; font: 500 9px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fog); }
+.keys { position: absolute; left: var(--sl); bottom: 3%; width: var(--sw); height: 9%; min-height: 20px; pointer-events: auto;
+  display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; box-sizing: border-box; background: #08090b; border: 1px solid rgba(214,216,222,.16); border-radius: 4px; font: 500 9px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fog); }
 .keys span { margin-left: 10px; }
 .keys button { width: 24px; height: 100%; max-height: 20px; padding: 0; border: 1px solid rgba(232,228,220,.16); border-radius: 3px; background: #0d0f12; cursor: pointer; display: grid; place-items: center; }
 .keys button::after { content: ""; width: 10px; height: 3px; border-radius: 1px; background: var(--c); }
@@ -172,11 +176,11 @@ a { color: var(--ambient); }
 .yoke .grip { stroke: var(--trim); transition: stroke .4s; }
 .yoke .dotlit { fill: var(--cabin); transition: fill .4s; }
 .cluster {
-  position: absolute; left: 13%; bottom: 24%; width: var(--cw); height: 56%;
+  position: absolute; left: 13%; bottom: 20%; width: var(--cw); height: 64%;
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px;
-  padding: 10px 18px; overflow: hidden; border-radius: 4px 6px 10px 10px;
-  background: #0c0e11;
-  border: 1px solid rgba(232,228,220,0.110);
+  padding: 10px 18px; overflow: hidden; border-radius: 6px;
+  background: linear-gradient(172deg, #10131a, #07090d 60%);
+  border: 1px solid rgba(214,216,222,.26); box-shadow: 0 0 0 5px #08090b, 0 0 0 6px rgba(232,228,220,.07); /* glass in a black bezel with a thin bright edge, like the centre screen */
   color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 2;
 }
 .cluster .col { display: grid; gap: 8px; font-size: 11px; color: var(--fog); letter-spacing: .08em; text-transform: uppercase; min-width: 0; }
@@ -198,17 +202,22 @@ a { color: var(--ambient); }
 }
 .yoke svg { width: 100%; height: auto; display: block; overflow: visible; }
 .screen {
-  position: absolute; right: 9%; bottom: 14%; width: clamp(320px, 33vw, 500px); height: 74%;
-  pointer-events: auto; display: grid; grid-template-rows: auto minmax(0, 1fr);
-  background: #050912; border: 1px solid rgba(232,228,220,0.140); border-radius: 4px; overflow: hidden;
-  transform: perspective(1000px) rotateY(-9deg); transform-origin: right center; z-index: 2;
+  position: absolute; left: var(--sl); bottom: 14%; width: var(--sw); height: 70%;
+  pointer-events: auto; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  background: linear-gradient(172deg, #0a0f1a, #050810 60%); border: 1px solid rgba(214,216,222,.26); border-radius: 6px; overflow: hidden;
+  box-shadow: 0 0 0 5px #08090b, 0 0 0 6px rgba(232,228,220,.07); z-index: 2;
 }
-.apps { display: flex; border-bottom: 1px solid rgba(232,228,220,0.08); }
+.apps { display: flex; order: 3; border-top: 1px solid rgba(232,228,220,0.08); background: rgba(255,255,255,.02); }
+.sbar { display: flex; justify-content: space-between; padding: 7px 14px 6px; border-bottom: 1px solid rgba(232,228,220,.05); font: 500 10px/1 var(--f-mono); letter-spacing: .1em; color: var(--fog); font-variant-numeric: tabular-nums; }
+.sbar #sbSt { text-transform: uppercase; }
+/* a faint reflection across both screens' glass, cut off sharply the way a window's light falls on a display */
+.screen::after, .cluster::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(118deg, rgba(255,255,255,.05) 0 26%, rgba(255,255,255,0) 26.2%), linear-gradient(118deg, transparent 0 30%, rgba(255,255,255,.018) 30% 38%, transparent 38.2%); }
 .apps button {
-  flex: 1 1 0; min-width: 0; padding: 8px 4px 7px; border: 0; border-bottom: 2px solid transparent; cursor: pointer;
+  flex: 1 1 0; min-width: 0; padding: 9px 4px 8px; border: 0; border-top: 2px solid transparent; cursor: pointer;
   background: transparent; color: var(--fog); font: 600 12px/1 var(--f-cond); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
 }
-.apps button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--cabin); }
+.apps button[aria-pressed="true"] { color: var(--ink); border-top-color: var(--cabin); background: rgba(255,255,255,.035); }
 .apps button:hover { color: var(--ink); }
 .apps button.live { color: var(--ambient); }
 .view { padding: 10px 14px 12px; overflow: auto; min-width: 0; display: grid; align-content: start; gap: 8px; font-size: 12px; color: var(--ink); scrollbar-width: thin; }
@@ -434,8 +443,9 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   .dial .num b { font-size: 17px; }
   .dial .num small { font-size: 7px; margin-top: 1px; }
   .screen { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); bottom: 8px; width: auto; height: 44px; transform: none; grid-template-rows: 1fr; border-radius: 4px; }
-  .apps { border-bottom: 0; height: 100%; }
-  .apps button { border-bottom: 0; }
+  .apps { border-top: 0; height: 100%; background: none; }
+  .apps button { border-top: 0; }
+  .sbar, .screen::after { display: none; }
 }
 @media (max-width: 720px) {
   .route { display: none; }
@@ -811,6 +821,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     </svg>
   </div>
 
+  <div class="ventbar" aria-hidden="true"></div>
   <div class="keys" role="group" aria-label="Cabin settings">
     <span>Ambient</span>
     <button type="button" data-cabin="ocean" style="--c:#4a72ff" aria-label="Ocean blue ambient light"></button>
@@ -823,6 +834,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   </div>
 
   <div class="screen" id="screen">
+    <div class="sbar" aria-hidden="true"><span id="sbTime"></span><span id="sbSt"></span></div>
     <nav class="apps" aria-label="Car screen apps">
       <button type="button" data-app="map" aria-pressed="true">Route</button>
       <button type="button" data-app="music" aria-pressed="false">Music</button>
@@ -1005,7 +1017,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     if (navigator.clipboard) navigator.clipboard.writeText('g2truong@uwaterloo.ca').then(ok).catch(() => jump('contact')); else jump('contact');
   });
   const clockEl = document.getElementById('clock');
-  const tick = () => { clockEl.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+  const sbTime = document.getElementById('sbTime');
+  const tick = () => { sbTime.textContent = clockEl.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
   const hands = ['hHand', 'mHand', 'sHand'].map(id => document.getElementById(id));
   const analog = () => {
     const d = new Date(), sec = d.getSeconds(), min = d.getMinutes() + sec / 60, hr = d.getHours() % 12 + min / 60;
@@ -1132,7 +1145,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     if (!isStation(id)) return;
     station = id; store('g2-station', id);
     const st = STATIONS[id];
-    document.getElementById('stName').textContent = st.name; document.getElementById('stSub').textContent = st.sub;
+    document.getElementById('stName').textContent = document.getElementById('sbSt').textContent = st.name; document.getElementById('stSub').textContent = st.sub;
     document.querySelectorAll('[data-station]').forEach(b => b.setAttribute('aria-pressed', b.dataset.station === id));
     if (ac) applyStation(false);
     if (announce) { toast.textContent = st.name + (compact.matches ? ' · tap Music for next' : ''); toast.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('show'), 1600); }
