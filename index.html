@@ -107,9 +107,9 @@ a { color: var(--ambient); }
 .stars { position: absolute; inset: 0 0 34% 0; overflow: hidden; }
 .side { position: absolute; top: 0; bottom: calc(var(--ch) - 38px); width: var(--pw); }
 .side.l { left: 0; } .side.r { right: 0; }
-.side svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.smir { display: none; position: absolute; bottom: 3%; width: 34%; aspect-ratio: 1.55; padding: 5px; background: linear-gradient(#1a1b20, #0b0c0f); border-radius: 46% 40% 34% 44% / 52% 46% 54% 48%; }
-.side.l .smir { left: 3%; } .side.r .smir { right: 3%; border-radius: 40% 46% 44% 34% / 46% 52% 48% 54%; }
+.side svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.smir { display: none; position: absolute; bottom: 2%; width: 44%; aspect-ratio: 1.55; padding: 5px; background: linear-gradient(#1a1b20, #0b0c0f); border-radius: 46% 40% 34% 44% / 52% 46% 54% 48%; }
+.side.l .smir { left: 2%; } .side.r .smir { right: 2%; border-radius: 40% 46% 44% 34% / 46% 52% 48% 54%; }
 .smir canvas { width: 100%; height: 100%; display: block; border-radius: inherit; filter: brightness(1.5) contrast(1.15) saturate(1.1); }
 @media (min-width: 1280px) { .smir { display: block; } }
 .overhead { position: absolute; top: 0; left: calc(50% + 4vw); transform: translateX(-50%); width: clamp(70px, 8vw, 120px); height: calc(var(--hh) * .3); background: linear-gradient(#0b0c0f, #15161b); border: 1px solid rgba(232,228,220,.08); border-top: 0; border-radius: 0 0 14px 14px; display: flex; justify-content: center; align-items: flex-end; gap: 22%; padding-bottom: 7px; }
@@ -457,34 +457,35 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     <defs>
       <linearGradient id="fabric" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08090b"/><stop offset=".7" stop-color="#0c0d11"/><stop offset="1" stop-color="#15161b"/></linearGradient>
       <linearGradient id="visorFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0f13"/><stop offset="1" stop-color="#1a1b21"/></linearGradient>
-      <linearGradient id="pillarL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050608"/><stop offset=".55" stop-color="#0c0d10"/><stop offset="1" stop-color="#17181d"/></linearGradient>
-      <linearGradient id="pillarR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#060709"/><stop offset=".6" stop-color="#0d0e12"/><stop offset="1" stop-color="#16171c"/></linearGradient>
+      <linearGradient id="pillarL" x1="0" y1=".3" x2=".75" y2="0"><stop offset="0" stop-color="#08090b"/><stop offset=".5" stop-color="#14151a"/><stop offset="1" stop-color="#22232a"/></linearGradient>
+      <linearGradient id="pillarR" x1="1" y1=".3" x2=".25" y2="0"><stop offset="0" stop-color="#08090b"/><stop offset=".55" stop-color="#121318"/><stop offset="1" stop-color="#1e1f25"/></linearGradient>
       <linearGradient id="glassL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".035"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
       <linearGradient id="glassR" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".03"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
     </defs>
   </svg>
   <div class="side l">
-    <div class="smir"><canvas class="mir" data-src="l"></canvas></div>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-      <path d="M0 0 H6 V100 H0 Z" fill="#060709"/>
-      <path d="M6 0 H72 C 70 40, 58 75, 40 100 H6 Z" fill="rgba(6,9,14,.42)"/>
-      <path d="M6 0 H72 C 70 40, 58 75, 40 100 H6 Z" fill="url(#glassL)"/>
-      <path d="M70 0 H100 C 99 40, 90 75, 74 100 H38 C 56 75, 68 40, 70 0 Z" fill="url(#pillarL)"/>
-      <path d="M100 0 C 99 40, 90 75, 74 100" fill="none" stroke="rgba(232,228,220,.16)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-      <path class="amb" fill="none" d="M97.6 0 C 96.6 40, 87.6 75, 71.6 100" stroke-width="1.5" stroke-opacity=".5" vector-effect="non-scaling-stroke"/>
-      <path d="M70 0 C 68 40, 56 75, 38 100" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      <path d="M0 0 H2 C 22 40, 52 75, 78 100 H0 Z" fill="rgba(6,9,14,.16)"/>
+      <path d="M0 0 H2 C 22 40, 52 75, 78 100 H0 Z" fill="url(#glassL)"/>
+      <path d="M0 0 H3 V100 H0 Z" fill="#060709"/>
+      <path d="M2 0 H40 C 58 40, 92 75, 118 100 H78 C 52 75, 22 40, 2 0 Z" fill="url(#pillarL)"/>
+      <path d="M40 0 C 58 40, 92 75, 118 100" fill="none" stroke="rgba(232,228,220,.2)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <path class="amb" fill="none" d="M37 0 C 55 40, 89 75, 115 100" stroke-width="1.5" stroke-opacity=".55" vector-effect="non-scaling-stroke"/>
+      <path d="M2 0 C 22 40, 52 75, 78 100" fill="none" stroke="#040506" stroke-width="4" vector-effect="non-scaling-stroke"/>
     </svg>
+    <div class="smir"><canvas class="mir" data-src="l"></canvas></div>
   </div>
   <div class="side r">
-    <div class="smir"><canvas class="mir" data-src="r"></canvas></div>
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-      <path d="M94 0 H100 V100 H94 Z" fill="#060709"/>
-      <path d="M20 0 H94 V100 H52 C 34 75, 22 40, 20 0 Z" fill="rgba(6,9,14,.42)"/>
-      <path d="M20 0 H94 V100 H52 C 34 75, 22 40, 20 0 Z" fill="url(#glassR)"/>
-      <path d="M0 0 H22 C 24 40, 36 75, 54 100 H34 C 12 75, 1 40, 0 0 Z" fill="url(#pillarR)"/>
-      <path d="M0 0 C 1 40, 12 75, 34 100" fill="none" stroke="rgba(232,228,220,.14)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-      <path class="amb" fill="none" d="M2 0 C 3 40, 14 75, 35.6 100" stroke-width="1.2" stroke-opacity=".4" vector-effect="non-scaling-stroke"/>
+      <path d="M100 0 V100 H40 C 60 75, 84 40, 98 0 Z" fill="rgba(6,9,14,.16)"/>
+      <path d="M100 0 V100 H40 C 60 75, 84 40, 98 0 Z" fill="url(#glassR)"/>
+      <path d="M97 0 H100 V100 H97 Z" fill="#060709"/>
+      <path d="M74 0 H98 C 84 40, 60 75, 40 100 H14 C 34 75, 60 40, 74 0 Z" fill="url(#pillarR)"/>
+      <path d="M74 0 C 60 40, 34 75, 14 100" fill="none" stroke="rgba(232,228,220,.17)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <path class="amb" fill="none" d="M76 0 C 62 40, 36 75, 16 100" stroke-width="1.2" stroke-opacity=".45" vector-effect="non-scaling-stroke"/>
+      <path d="M98 0 C 84 40, 60 75, 40 100" fill="none" stroke="#040506" stroke-width="4" vector-effect="non-scaling-stroke"/>
     </svg>
+    <div class="smir"><canvas class="mir" data-src="r"></canvas></div>
   </div>
   <svg class="glassedge" id="glassEdge" aria-hidden="true"></svg>
   <div class="roof">
@@ -1255,24 +1256,51 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   // the windshield's edge: rounded corners where the glass meets the pillars, roof and dash, and the dotted black frit band real windshields have
   function layoutGlass() {
     const el = document.getElementById('glassEdge'); if (!el) return;
-    const cs = getComputedStyle(document.documentElement), px = v => { const t = document.createElement('div'); t.style.cssText = `position:absolute;visibility:hidden;width:${v}`; document.body.appendChild(t); const w = t.getBoundingClientRect().width; t.remove(); return w; };
-    const VW = innerWidth, VH = innerHeight, pw = px('var(--pw)'), hh = px('var(--hh)'), ch = px('var(--ch)');
+    const px = v => { const t = document.createElement('div'); t.style.cssText = `position:absolute;visibility:hidden;width:${v}`; document.body.appendChild(t); const w = t.getBoundingClientRect().width; t.remove(); return w; };
+    const VW = innerWidth, VH = innerHeight, pw = px('var(--pw)'), hh = px('var(--hh)'), ch = px('var(--ch)'), sm = VW < 720;
     const h = VH - (ch - 38), R = Math.max(16, Math.min(110, Math.min(VW, VH) * .09));
-    const pil = t => { const u = 1 - t, x = u * u * u * 1 + 3 * u * u * t * .99 + 3 * u * t * t * .90 + t * t * t * .74, y = 3 * u * u * t * .4 + 3 * u * t * t * .75 + t * t * t; return [x * pw, y * h]; }; // the pillar's inner edge, same curve as its SVG
+    const PIL = { l: [.40, .58, .92, 1.18], r: [.26, .40, .66, .86] }; // each pillar's glass-side edge as a share of --pw, same curves as their SVGs: raked toward the dash, the driver's (left) one nearer the glass
+    const bez = (c, t) => { const u = 1 - t; return u * u * u * c[0] + 3 * u * u * t * c[1] + 3 * u * t * t * c[2] + t * t * t * c[3]; };
+    let pc = PIL.l; const pil = t => [bez(pc, t) * pw, bez([0, .4, .75, 1], t) * h];
     const roofY = x => { const t = x / VW, u = 1 - t; return hh * (u * u * u + 3 * u * u * t * .62 + 3 * u * t * t * .62 + t * t * t); }; // approximate: x tracks t closely enough here
     const at = y => { let lo = 0, hi = 1; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; pil(m)[1] < y ? lo = m : hi = m; } return pil(lo); };
     const dashY = VH - ch + ch * .17;
-    const side = mir => { const X = x => mir ? VW - x : x, f = n => n.toFixed(1);
-      const a = at(roofY(pw) + R * 1.3), c = [pw, roofY(pw)], b = [pw + R * 1.5, roofY(pw + R * 1.5)];
-      const d = at(h - R * 1.2), e = pil(1), k = [e[0] + R * 1.6, dashY + 2];
+    // the glass is a wide lens, not a rectangle: its top edge drops toward the pillars and the cowl rises to meet them
+    const span = VW / 2 - pw, e2 = x => Math.min(1, Math.pow((x - VW / 2) / span, 2));
+    const dropT = VH * (sm ? .025 : .04), liftB = VH * (sm ? .015 : .03);
+    const topY = x => roofY(x) + dropT * e2(x), botY = x => dashY - liftB * Math.pow(e2(x), 1.6);
+    const f = n => n.toFixed(1);
+    let top = `M${f(pw - 2)} 0`, bot = `M${f(pw - 2)} ${f(dashY + 2)}`, topLine = '', botLine = '';
+    for (let i = 0; i <= 80; i++) { const x = pw - 2 + (VW - 2 * pw + 4) * i / 80; top += ` L${f(x)} ${f(topY(x))}`; bot += ` L${f(x)} ${f(botY(x))}`; topLine += (i ? 'L' : 'M') + f(x) + ' ' + f(topY(x) + 7); botLine += (i ? 'L' : 'M') + f(x) + ' ' + f(botY(x)); }
+    top += ` L${f(VW - pw + 2)} 0 Z`; bot += ` L${f(VW - pw + 2)} ${f(dashY + 2)} Z`;
+    let o = `<path d="${top}" fill="#0c0d10"/>`;
+    o += `<path d="${bot}" fill="#121417"/><path d="${botLine}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"/>`;
+    const side = mir => { const X = x => mir ? VW - x : x; pc = mir ? PIL.r : PIL.l;
+      const yT = topY(pw), a = at(yT + R * 1.3), c = [at(yT)[0], yT], b = [pw + R * 1.5, topY(pw + R * 1.5)];
+      const yB = botY(pw);
       const fil = (p, q, r2) => `<path d="M${f(X(p[0]))} ${f(p[1])} L${f(X(q[0]))} ${f(q[1])} L${f(X(r2[0]))} ${f(r2[1])} Q${f(X(q[0]))} ${f(q[1])} ${f(X(p[0]))} ${f(p[1])} Z" fill="#0c0d10"/>`; // the sliver between a sharp corner and a rounded one
-      let o = fil(a, c, b) + (VW < 720 ? '' : fil(d, e, k)); // on phones the pillar is a sliver and the dash sits low: a bottom fillet there reads as a stray swoosh
-      let fr = ''; for (let i = 0; i <= 40; i++) { const p = pil(i / 40); if (p[1] > dashY - 4) break; fr += (i ? 'L' : 'M') + f(X(p[0] + 7)) + ' ' + f(p[1]); } // frit dots just inside the pillar
-      o += `<path d="${fr}" fill="none" stroke="rgba(0,0,0,${VW < 720 ? .35 : .55})" stroke-width="${VW < 720 ? 2 : 3}" stroke-dasharray="1.5 4.5" stroke-linecap="round"/>`;
-      return o; };
-    let roof = ''; for (let i = 0; i <= 60; i++) { const x = pw + (VW - 2 * pw) * i / 60; roof += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + (roofY(x) + 7).toFixed(1); }
+      let s2 = fil(a, c, b); // the raked pillar meets the cowl at a sharp angle, as in a real car: no rounded bottom corner
+      let fr = ''; for (let i = 0; i <= 40; i++) { const p = pil(i / 40); if (p[1] < yT + 4) continue; if (p[1] > yB - 4) break; fr += (fr ? 'L' : 'M') + f(X(p[0] + 7)) + ' ' + f(p[1]); } // frit dots just inside the pillar
+      if (fr) s2 += `<path d="${fr}" fill="none" stroke="rgba(0,0,0,${sm ? .35 : .55})" stroke-width="${sm ? 2 : 3}" stroke-dasharray="1.5 4.5" stroke-linecap="round"/>`;
+      return s2; };
     el.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
-    el.innerHTML = side(false) + side(true) + `<path d="${roof}" fill="none" stroke="rgba(0,0,0,${VW < 720 ? .3 : .5})" stroke-width="${VW < 720 ? 2 : 3}" stroke-dasharray="1.5 4.5" stroke-linecap="round"/>`;
+    el.innerHTML = o + side(false) + side(true) + `<path d="${topLine}" fill="none" stroke="rgba(0,0,0,${sm ? .3 : .5})" stroke-width="${sm ? 2 : 3}" stroke-dasharray="1.5 4.5" stroke-linecap="round"/>`;
+  }
+  // looking through curved glass: toward the sides the view is stretched away from the horizon, so straight lines bow
+  const warpCv = document.createElement('canvas');
+  function curveGlass() {
+    const Wp = cv.width, Hp = cv.height, Bp = Math.round(Wp * (phone ? .16 : .22)), N = phone ? 10 : 22, cy = horizon * DPR, k = phone ? .05 : .11;
+    if (warpCv.width !== Bp * 2 || warpCv.height !== Hp) { warpCv.width = Bp * 2; warpCv.height = Hp; }
+    const wc = warpCv.getContext('2d');
+    wc.drawImage(cv, 0, 0, Bp, Hp, 0, 0, Bp, Hp); wc.drawImage(cv, Wp - Bp, 0, Bp, Hp, Bp, 0, Bp, Hp);
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    const sw = Bp / N;
+    for (let i = 0; i < N; i++) {
+      const t = 1 - (i + .5) / N, s = 1 + k * t * t, x0 = Math.floor(i * sw), w = Math.min(Math.ceil(sw) + 1, Bp - x0); // never read past the band: the two halves sit side by side in warpCv
+      g.drawImage(warpCv, x0, 0, w, Hp, x0, cy - cy * s, w, Hp * s);
+      const xr = Bp * 2 - x0 - w; g.drawImage(warpCv, xr, 0, w, Hp, Wp - x0 - w, cy - cy * s, w, Hp * s);
+    }
+    g.restore();
   }
   function resize() {
     layoutGlass();
@@ -1727,6 +1755,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     });
     g.stroke();
 
+    curveGlass();
     drawCockpit(now);
     drawMirrors();
     if (game.flash > 0 && !reduce) { g.fillStyle = `rgba(242,239,230,${.35 * game.flash})`; g.fillRect(0, 0, W, H); }
