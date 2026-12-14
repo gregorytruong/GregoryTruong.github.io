@@ -153,12 +153,12 @@ a { color: var(--ambient); }
 @media (max-width: 720px) { .sweep { inset: 14% 0 0 0; } }
 @media (max-width: 800px) { .tsig.l { left: calc(50% - 40px); } .tsig.r { right: calc(50% - 40px); } .tsig { width: 11px; height: 9px; top: 7px; } }
 /* centre console: rotary gear selector and start button */
-.gearbox { position: absolute; bottom: 0; left: calc(var(--sl) + var(--sw) / 2); transform: translateX(-50%); width: clamp(80px, 7.4vw, 116px); height: 30%; z-index: 1; }
+.gearbox { position: absolute; bottom: 0; left: calc(var(--sl) + var(--sw) / 2); transform: translateX(-50%); width: clamp(80px, 7vw, 104px); height: 30%; z-index: 1; }
 .gearbox svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .gearbox text { font: 700 8.5px var(--f-mono); fill: #5f5c57; text-anchor: middle; }
 .gearbox text.on { fill: var(--cabin); transition: fill .3s; }
 .gearbox .amb { stroke: var(--cabin); }
-@media (max-width: 960px) { .gearbox { display: none; } }
+@media (max-width: 1279px) { .gearbox { display: none; } }
 .cockpit .leather { fill: var(--trim); transition: fill .4s; }
 .cockpit .amb { stroke: var(--cabin); transition: stroke .4s; }
 .cockpit .wash { stroke: var(--cabin); stroke-opacity: .14; transition: stroke .4s; }
@@ -177,7 +177,7 @@ a { color: var(--ambient); }
 .yoke .grip { stroke: var(--trim); transition: stroke .4s; }
 .yoke .dotlit { fill: var(--cabin); transition: fill .4s; }
 .cluster {
-  position: absolute; left: 13%; bottom: 30%; width: var(--cw); height: 50%;
+  position: absolute; left: 13%; bottom: 26%; width: var(--cw); height: 56%;
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px;
   padding: 10px 18px; overflow: hidden; border-radius: 6px;
   background: linear-gradient(172deg, #10131a, #07090d 60%);
@@ -203,14 +203,12 @@ a { color: var(--ambient); }
 }
 .yoke svg { width: 100%; height: auto; display: block; overflow: visible; }
 .screen {
-  position: absolute; left: var(--sl); bottom: 25%; width: var(--sw); height: 55%;
-  pointer-events: auto; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  position: absolute; left: var(--sl); bottom: 20%; width: var(--sw); height: 62%;
+  pointer-events: auto; display: grid; grid-template-rows: minmax(0, 1fr) auto;
   background: linear-gradient(172deg, #0a0f1a, #050810 60%); border: 1px solid rgba(214,216,222,.26); border-radius: 6px; overflow: hidden;
   box-shadow: 0 0 0 5px #08090b, 0 0 0 6px rgba(232,228,220,.07), inset 0 14px 14px -10px rgba(0,0,0,.75); z-index: 2;
 }
 .apps { display: flex; order: 3; border-top: 1px solid rgba(232,228,220,0.08); background: rgba(255,255,255,.02); }
-.sbar { display: flex; justify-content: space-between; padding: 7px 14px 6px; border-bottom: 1px solid rgba(232,228,220,.05); font: 500 10px/1 var(--f-mono); letter-spacing: .1em; color: var(--fog); font-variant-numeric: tabular-nums; }
-.sbar #sbSt { text-transform: uppercase; }
 /* a faint reflection across both screens' glass, cut off sharply the way a window's light falls on a display */
 .screen::after, .cluster::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
   background: linear-gradient(118deg, rgba(255,255,255,.05) 0 26%, rgba(255,255,255,0) 26.2%), linear-gradient(118deg, transparent 0 30%, rgba(255,255,255,.018) 30% 38%, transparent 38.2%); }
@@ -221,7 +219,7 @@ a { color: var(--ambient); }
 .apps button[aria-pressed="true"] { color: var(--ink); border-top-color: var(--cabin); background: rgba(255,255,255,.035); }
 .apps button:hover { color: var(--ink); }
 .apps button.live { color: var(--ambient); }
-.view { padding: 7px 14px 8px; overflow: auto; min-width: 0; display: grid; align-content: start; gap: 5px; font-size: 12px; color: var(--ink); scrollbar-width: thin; }
+.view { padding: 9px 14px 8px; overflow: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent); min-width: 0; display: grid; align-content: start; gap: 5px; font-size: 12px; color: var(--ink); scrollbar-width: thin; }
 .view .vhead { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--fog); }
 .view .vhead b { color: var(--ambient); font-weight: 600; }
 .view .vhead a { color: var(--ambient); text-decoration: none; }
@@ -253,7 +251,7 @@ a { color: var(--ambient); }
 main { position: relative; z-index: 2; }
 .chapter {
   min-height: 100vh; display: flex; align-items: center;
-  padding-block: max(10vh, calc(var(--hh) + 16px)) 30vh;
+  padding-block: max(10vh, calc(var(--hh) + 16px)) 36vh;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
@@ -373,7 +371,8 @@ html.intro { overflow: hidden; }
 .btn.big { font-size: 16px; padding: 16px 28px; }
 .wheel-best { font: 500 13px/1 var(--f-mono); letter-spacing: .06em; color: var(--fog); }
 html.driving { overflow: hidden; }
-.driving main, .driving footer, .driving .screen, .driving .keys { visibility: hidden; }
+.driving main, .driving footer, .driving .keys { visibility: hidden; }
+.driving .screen { opacity: .35; pointer-events: none; }
 .driving .route, .driving .mono-badge { display: none; }
 .game { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
 .ghud { position: absolute; top: calc(var(--hh) + 52px); left: 50%; transform: translateX(-50%); display: flex; gap: 22px; align-items: center; padding: 8px 10px 8px 18px;
@@ -428,6 +427,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   .cluster .col b { font-size: 12px; }
   .cluster .col > div:last-child { display: none; }
 }
+@media (max-width: 960px) and (min-width: 801px) { .cockpit { --cw: 250px; --sw: 320px; --sl: calc(100% - 390px); } }
 @media (max-width: 1150px) and (min-width: 801px) {
   .cluster .col.r { display: none; }
   .cluster { grid-template-columns: minmax(0, 1fr) auto; }
@@ -446,7 +446,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   .screen { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); bottom: 8px; width: auto; height: 44px; transform: none; grid-template-rows: 1fr; border-radius: 4px; }
   .apps { border-top: 0; height: 100%; background: none; }
   .apps button { border-top: 0; }
-  .sbar, .screen::after { display: none; }
+  .screen::after { display: none; }
 }
 @media (max-width: 720px) {
   .route { display: none; }
@@ -835,7 +835,6 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   </div>
 
   <div class="screen" id="screen">
-    <div class="sbar" aria-hidden="true"><span id="sbTime"></span><span id="sbSt"></span></div>
     <nav class="apps" aria-label="Car screen apps">
       <button type="button" data-app="map" aria-pressed="true">Route</button>
       <button type="button" data-app="music" aria-pressed="false">Music</button>
@@ -1018,8 +1017,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     if (navigator.clipboard) navigator.clipboard.writeText('g2truong@uwaterloo.ca').then(ok).catch(() => jump('contact')); else jump('contact');
   });
   const clockEl = document.getElementById('clock');
-  const sbTime = document.getElementById('sbTime');
-  const tick = () => { sbTime.textContent = clockEl.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+  const tick = () => { clockEl.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
   const hands = ['hHand', 'mHand', 'sHand'].map(id => document.getElementById(id));
   const analog = () => {
     const d = new Date(), sec = d.getSeconds(), min = d.getMinutes() + sec / 60, hr = d.getHours() % 12 + min / 60;
@@ -1146,7 +1144,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     if (!isStation(id)) return;
     station = id; store('g2-station', id);
     const st = STATIONS[id];
-    document.getElementById('stName').textContent = document.getElementById('sbSt').textContent = st.name; document.getElementById('stSub').textContent = st.sub;
+    document.getElementById('stName').textContent = st.name; document.getElementById('stSub').textContent = st.sub;
     document.querySelectorAll('[data-station]').forEach(b => b.setAttribute('aria-pressed', b.dataset.station === id));
     if (ac) applyStation(false);
     if (announce) { toast.textContent = st.name + (compact.matches ? ' · tap Music for next' : ''); toast.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('show'), 1600); }
@@ -1807,7 +1805,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     });
     g.stroke();
 
-    curveGlass();
+    if (!phone) curveGlass(); // on a phone the bend is too small to see and not worth the copy
     drawCockpit(now);
     drawMirrors();
     if (game.flash > 0 && !reduce) { g.fillStyle = `rgba(242,239,230,${.35 * game.flash})`; g.fillRect(0, 0, W, H); }
@@ -2124,7 +2122,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const kmh = Math.max(0, Math.min(320, Math.round(speed * 4))), parked = kmh < 1 && !game.on;
     const x = hudX || W / 2, y = dashTop + H * (phone ? -.03 : .02), fs = phone ? Math.max(18, Math.min(26, W * .065)) : Math.max(20, Math.min(40, H * .042));
     let covered = false; // a chapter card over the HUD: fade it out so nothing glows behind the text being read
-    if (!game.on) for (const c of cards) { const rc = c.getBoundingClientRect(); if (rc.bottom > y - fs * 1.4 && rc.top < y + fs && rc.left < x + fs * 3 && rc.right > x - fs * 3) { covered = true; break; } }
+    if (!game.on) for (const c of cards) { const rc = c.getBoundingClientRect(); if (rc.bottom > y - fs * .8 && rc.top < y + fs && rc.left < x + fs * 3 && rc.right > x - fs * 3) { covered = true; break; } }
     hudA += ((covered ? 0 : 1) - hudA) * .12; if (hudA < .02) return;
     const a = (parked ? .25 : .5) * hudA;
     g.save(); g.globalCompositeOperation = 'lighter'; g.textBaseline = 'alphabetic';
@@ -2145,7 +2143,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     band.addColorStop(0, 'rgba(8,14,28,.55)'); band.addColorStop(1, 'rgba(8,14,28,0)');
     g.fillStyle = band; g.fillRect(0, 0, W, H * .3);
     // ambient light reflecting in the lower windshield
-    const dashTop = phone ? H - Math.min(270, Math.max(170, H * .3)) * .6 : H - Math.min(275, Math.max(170, H * .3)) - H * .05; // matches --ch: the glass ends a little above the dash
+    const dashTop = phone ? H - Math.min(270, Math.max(170, H * .3)) * .6 : H - Math.min(275, Math.max(170, H * .3)) - H * .045; // matches --ch: the glass ends a little above the dash
     const pulse = Math.min(1, .75 + .25 * Math.sin(now / 1800) + boost * .4);
     const rg = g.createLinearGradient(0, dashTop - H * .14, 0, dashTop + 10), lift = H * .05; // follows the dash's curve, the way it mirrors in curved glass
     rg.addColorStop(0, 'rgba(214,161,92,0)'); rg.addColorStop(1, `rgba(214,161,92,${.06 * pulse})`);
