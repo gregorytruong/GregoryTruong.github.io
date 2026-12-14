@@ -1522,6 +1522,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
 
   // street buildings
   const blds = [];
+  // in free drive the street is mostly plain blocks: only some buildings keep a shop or a sign, so the road isn't a wall of neon
+  let sparse = false; const thin = b => { if (Math.random() < .68) b.blade = null; if (Math.random() < .6) b.board = null; if (b.screen && Math.random() < .5) b.screen = null; if (b.shop && Math.random() < .45) b.shop = null; };
   function makeBld(side, z) {
     const h = 14 + (innerWidth < 720 ? 46 : 81) * ((++towerN[side] * PHI) % 1), depth = rnd(9, 22), off = rnd(9.5, 13); // h_n = 14 + 81{nφ}
     const cols = Math.max(3, Math.round(depth / 1.8)), rows = Math.max(4, Math.round(h / 2.2));
@@ -1541,6 +1543,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       b.screen = { ya: 5, yb: 5 + sh, za: rnd(.3, 1.2), len: sl, text: pick(EN), color: pick(NEONS), bg: pick(NEONS) }; b.board = null;
       if (b.blade) { const zb = b.screen.za + sl + 1; if (zb < depth - .5) b.blade.zOff = zb; else b.blade = null; }
     }
+    if (sparse) thin(b);
     return b;
   }
   // the plaza you start parked in: a late-night car meet. Shopfronts on three sides, food kiosks, planters,
@@ -1643,13 +1646,14 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     if (!game.on) gameReturnY = scrollY;
     Object.assign(game, { on: true, over: false, t: 0, dist: 0, near: 0, bumps: 0, score: 0, combo: 0, lastNear: -9, steer: 0, x: 1.6, flash: 0, keys: {}, touch: 0 });
     CAMX = 1.6; YAW = 0; pullT = 1; speed = 30; boost = 0;
+    if (!sparse) { sparse = true; blds.forEach(thin); }
     cars.length = 0; for (let i = 0; i < 6; i++) spawnCar(true);
     document.documentElement.classList.add('driving'); gameEl.hidden = false; bestScore = Math.max(bestScore, storedBest()); gBest.textContent = fmt(bestScore); gScore.textContent = '0'; gNear.textContent = '0'; gPops.replaceChildren();
     gHelp.classList.remove('gone'); clearTimeout(helpTimer); helpTimer = setTimeout(() => gHelp.classList.add('gone'), 5000);
     document.getElementById('gExit').focus({ preventScroll: true });
   }
   function endGame() {
-    game.on = false; game.over = false; document.documentElement.classList.remove('driving'); gameEl.hidden = true;
+    sparse = false; game.on = false; game.over = false; document.documentElement.classList.remove('driving'); gameEl.hidden = true;
     CAMX = 1.6; cars.length = 0; for (let i = 0; i < 8; i++) spawnCar(true);
     saveBest();
     window.scrollTo(0, gameReturnY); document.getElementById('playGame').focus({ preventScroll: true }); showBest();
