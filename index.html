@@ -1400,15 +1400,16 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     <path d="${bandD}" fill="url(#fxAlu)"/><path d="${bandD}" fill="url(#brushed)"/>
     <path d="${edge(-19)}" fill="none" stroke="rgba(0,0,0,.75)" stroke-width="1.2" transform="translate(0 -1)"/><path d="${edge(-19)}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".8"/>
     <path d="${edge(-5)}" fill="none" stroke="rgba(0,0,0,.8)" stroke-width="1.4"/>
+    <path class="wash" d="${edge(-1)}" fill="none" stroke-width="12"/>
+    <path class="amb" d="${edge(-2)}" fill="none" stroke-width="2.2"/>
+    <path class="wash" d="${door(false)} ${door(true)}" fill="none" stroke-width="10"/><path class="amb" d="${door(false)} ${door(true)}" fill="none" stroke-width="1.8"/>
+    <!-- the screen housings sit proud of the trim band and the light strip, so both run behind them -->
     <path d="${p1.d}" fill="rgba(0,0,0,.45)" transform="translate(0 5)"/><path d="${p2.d}" fill="rgba(0,0,0,.45)" transform="translate(0 5)"/>
     <path d="${p1.d}" fill="none" stroke="url(#fxRim)" stroke-width="7"/><path d="${p2.d}" fill="none" stroke="url(#fxRim)" stroke-width="7"/>
     <path d="${p1.d}" fill="url(#fxPocket)"/><path d="${p2.d}" fill="url(#fxPocket)"/>
     <path d="${p1.d}" fill="none" stroke="rgba(0,0,0,.85)" stroke-width="2"/><path d="${p2.d}" fill="none" stroke="rgba(0,0,0,.85)" stroke-width="2"/>
     <path d="${lip(p1)}" stroke="rgba(255,255,255,.14)" stroke-width="1"/><path d="${lip(p2)}" stroke="rgba(255,255,255,.14)" stroke-width="1"/>
     ${sw}
-    <path class="wash" d="${edge(-1)}" fill="none" stroke-width="12"/>
-    <path class="amb" d="${edge(-2)}" fill="none" stroke-width="2.2"/>
-    <path class="wash" d="${door(false)} ${door(true)}" fill="none" stroke-width="10"/><path class="amb" d="${door(false)} ${door(true)}" fill="none" stroke-width="1.8"/>
     <path class="wash" d="M${f(sL + 3)} ${f(sT + 10)} V${f(CH)} M${f(sR - 3)} ${f(sT + 10)} V${f(CH)}" fill="none" stroke-width="12"/>
     <path d="${slab}" fill="url(#fxSlab)"/><path d="${slab}" fill="none" stroke="rgba(0,0,0,.9)" stroke-width="2.5" transform="translate(0 -1)"/><path d="${slab}" fill="none" stroke="url(#chromeEdge)" stroke-width="1" stroke-opacity=".7"/>
     <path class="amb" d="M${f(sL + 1)} ${f(sT + 12)} V${f(CH)} M${f(sR - 1)} ${f(sT + 12)} V${f(CH)}" fill="none" stroke-width="1.4"/>
