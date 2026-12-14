@@ -199,7 +199,7 @@ a { color: var(--ambient); }
 .cockpit.boost .dial .fill { stroke: #f2efe6; }
 .yoke {
   position: absolute; left: calc(13% + var(--cw) / 2); bottom: -40%;
-  width: calc(var(--cw) * 1.62); transform: translateX(-50%); transform-origin: 50% 70%; z-index: 1;
+  width: calc(var(--cw) * 1.62); transform: translateX(-50%); transform-origin: 50% 70%; z-index: 3; /* the wheel is nearer than either screen: it turns in front of them */
 }
 .yoke svg { width: 100%; height: auto; display: block; overflow: visible; }
 .screen {
