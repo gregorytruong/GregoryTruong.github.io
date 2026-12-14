@@ -179,7 +179,7 @@ a { color: var(--ambient); }
 .cluster {
   position: absolute; left: 13%; bottom: 26%; width: var(--cw); height: 56%;
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px;
-  padding: 10px 18px; overflow: hidden; border-radius: 6px;
+  padding: 10px clamp(18px, 4.6vw, 64px); overflow: hidden; border-radius: 6px; /* clear of the wheel's grips, which sit in front */
   background: linear-gradient(172deg, #10131a, #07090d 60%);
   border: 1px solid rgba(214,216,222,.26); box-shadow: 0 0 0 5px #08090b, 0 0 0 6px rgba(232,228,220,.07), inset 0 14px 14px -10px rgba(0,0,0,.75); /* glass in a black bezel, shaded under the brow with a thin bright edge, like the centre screen */
   color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 2;
@@ -199,7 +199,7 @@ a { color: var(--ambient); }
 .cockpit.boost .dial .fill { stroke: #f2efe6; }
 .yoke {
   position: absolute; left: calc(13% + var(--cw) / 2); bottom: -40%;
-  width: calc(var(--cw) * 1.62); transform: translateX(-50%); transform-origin: 50% 70%; z-index: 1;
+  width: calc(var(--cw) * 1.62); transform: translateX(-50%); transform-origin: 50% 70%; z-index: 3; /* the wheel is nearer than either screen: it turns in front of them */
 }
 .yoke svg { width: 100%; height: auto; display: block; overflow: visible; }
 .screen {
@@ -422,7 +422,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
 @media (max-height: 960px) and (min-width: 801px) {
   .yoke { bottom: -60%; }
   :root { --hh: calc(64px + 5vh + env(safe-area-inset-top, 0px)); }
-  .cluster { padding: 8px 12px; }
+  .cluster { padding: 8px clamp(18px, 4.6vw, 64px); }
   .cluster .col { gap: 4px; font-size: 9px; }
   .cluster .col b { font-size: 12px; }
   .cluster .col > div:last-child { display: none; }
