@@ -98,7 +98,7 @@ a { color: var(--ambient); }
 
 /* ---------- cabin: starlight roof, A-pillars ---------- */
 /* the frame around the glass: headliner with sun visors, A-pillars with a slice of side window and mirror, rear-view mirror */
-:root { --ch: clamp(150px, 25vh, 230px); --hh: calc(70px + 7vh + env(safe-area-inset-top, 0px)); --pw: clamp(14px, calc((100vw - 1080px) / 2 - 2px), 170px); }
+:root { --ch: clamp(170px, 30vh, 275px); --hh: calc(70px + 7vh + env(safe-area-inset-top, 0px)); --pw: clamp(14px, calc((100vw - 1080px) / 2 - 2px), 170px); }
 .cabin { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
 .cabin .defs { position: absolute; }
 .glassedge { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -153,12 +153,12 @@ a { color: var(--ambient); }
 @media (max-width: 720px) { .sweep { inset: 14% 0 0 0; } }
 @media (max-width: 800px) { .tsig.l { left: calc(50% - 40px); } .tsig.r { right: calc(50% - 40px); } .tsig { width: 11px; height: 9px; top: 7px; } }
 /* centre console: rotary gear selector and start button */
-.gearbox { position: absolute; bottom: 0; left: calc(var(--sl) + var(--sw) + 22px); width: clamp(72px, 6.2vw, 96px); height: 28%; z-index: 1; }
+.gearbox { position: absolute; bottom: 0; left: calc(var(--sl) + var(--sw) / 2); transform: translateX(-50%); width: clamp(80px, 7.4vw, 116px); height: 30%; z-index: 1; }
 .gearbox svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .gearbox text { font: 700 8.5px var(--f-mono); fill: #5f5c57; text-anchor: middle; }
 .gearbox text.on { fill: var(--cabin); transition: fill .3s; }
 .gearbox .amb { stroke: var(--cabin); }
-@media (max-width: 1199px) { .gearbox { display: none; } }
+@media (max-width: 960px) { .gearbox { display: none; } }
 .cockpit .leather { fill: var(--trim); transition: fill .4s; }
 .cockpit .amb { stroke: var(--cabin); transition: stroke .4s; }
 .cockpit .wash { stroke: var(--cabin); stroke-opacity: .14; transition: stroke .4s; }
@@ -166,9 +166,10 @@ a { color: var(--ambient); }
 .vent.l { left: 1.6%; } .vent.r { right: 1.6%; }
 .vent svg { width: 100%; height: 100%; display: block; }
 .vent .ring { fill: none; stroke: var(--cabin); stroke-width: 2.5; transition: stroke .4s; }
-.keys { position: absolute; left: var(--sl); bottom: 1.5%; width: var(--sw); height: 9%; min-height: 20px; pointer-events: auto;
-  display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; box-sizing: border-box; background: #08090b; border: 1px solid rgba(214,216,222,.16); border-radius: 4px; font: 500 9px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fog); }
-.keys span { margin-left: 10px; }
+.keys { position: absolute; left: var(--sl); bottom: 4%; width: var(--sw); height: 9%; min-height: 20px; pointer-events: none; display: flex; justify-content: space-between; align-items: center; }
+.keys .kg { pointer-events: auto; height: 100%; display: flex; align-items: center; gap: 6px; padding: 0 10px; box-sizing: border-box; background: #08090b; border: 1px solid rgba(214,216,222,.16); border-radius: 4px;
+  font: 500 9px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fog); }
+.keys span { margin-right: 4px; }
 .keys button { width: 24px; height: 100%; max-height: 20px; padding: 0; border: 1px solid rgba(232,228,220,.16); border-radius: 3px; background: #0d0f12; cursor: pointer; display: grid; place-items: center; }
 .keys button::after { content: ""; width: 10px; height: 3px; border-radius: 1px; background: var(--c); }
 .keys button[aria-pressed="true"] { border-color: var(--ink); }
@@ -176,7 +177,7 @@ a { color: var(--ambient); }
 .yoke .grip { stroke: var(--trim); transition: stroke .4s; }
 .yoke .dotlit { fill: var(--cabin); transition: fill .4s; }
 .cluster {
-  position: absolute; left: 13%; bottom: 18%; width: var(--cw); height: 60%;
+  position: absolute; left: 13%; bottom: 30%; width: var(--cw); height: 50%;
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px;
   padding: 10px 18px; overflow: hidden; border-radius: 6px;
   background: linear-gradient(172deg, #10131a, #07090d 60%);
@@ -202,7 +203,7 @@ a { color: var(--ambient); }
 }
 .yoke svg { width: 100%; height: auto; display: block; overflow: visible; }
 .screen {
-  position: absolute; left: var(--sl); bottom: 12%; width: var(--sw); height: 66%;
+  position: absolute; left: var(--sl); bottom: 25%; width: var(--sw); height: 55%;
   pointer-events: auto; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
   background: linear-gradient(172deg, #0a0f1a, #050810 60%); border: 1px solid rgba(214,216,222,.26); border-radius: 6px; overflow: hidden;
   box-shadow: 0 0 0 5px #08090b, 0 0 0 6px rgba(232,228,220,.07), inset 0 14px 14px -10px rgba(0,0,0,.75); z-index: 2;
@@ -823,14 +824,14 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   </div>
 
   <div class="keys" role="group" aria-label="Cabin settings">
-    <span>Ambient</span>
+    <div class="kg"><span>Ambient</span>
     <button type="button" data-cabin="ocean" style="--c:#4a72ff" aria-label="Ocean blue ambient light"></button>
     <button type="button" data-cabin="amber" style="--c:#d6a15c" aria-label="Amber ambient light"></button>
-    <button type="button" data-cabin="crimson" style="--c:#e0453c" aria-label="Crimson ambient light"></button>
-    <span>Trim</span>
+    <button type="button" data-cabin="crimson" style="--c:#e0453c" aria-label="Crimson ambient light"></button></div>
+    <div class="kg"><span>Trim</span>
     <button type="button" data-trim="cognac" style="--c:#8a5532" aria-label="Cognac leather"></button>
     <button type="button" data-trim="onyx" style="--c:#2a2b2f" aria-label="Onyx leather"></button>
-    <button type="button" data-trim="ivory" style="--c:#cfc6b6" aria-label="Ivory leather"></button>
+    <button type="button" data-trim="ivory" style="--c:#cfc6b6" aria-label="Ivory leather"></button></div>
   </div>
 
   <div class="screen" id="screen">
@@ -2144,7 +2145,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     band.addColorStop(0, 'rgba(8,14,28,.55)'); band.addColorStop(1, 'rgba(8,14,28,0)');
     g.fillStyle = band; g.fillRect(0, 0, W, H * .3);
     // ambient light reflecting in the lower windshield
-    const dashTop = H - Math.min(270, Math.max(170, H * .3)) * (phone ? .6 : 1);
+    const dashTop = phone ? H - Math.min(270, Math.max(170, H * .3)) * .6 : H - Math.min(275, Math.max(170, H * .3)) - H * .05; // matches --ch: the glass ends a little above the dash
     const pulse = Math.min(1, .75 + .25 * Math.sin(now / 1800) + boost * .4);
     const rg = g.createLinearGradient(0, dashTop - H * .14, 0, dashTop + 10), lift = H * .05; // follows the dash's curve, the way it mirrors in curved glass
     rg.addColorStop(0, 'rgba(214,161,92,0)'); rg.addColorStop(1, `rgba(214,161,92,${.06 * pulse})`);
