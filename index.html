@@ -137,6 +137,7 @@ a { color: var(--ambient); }
 .cockpit .dash { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .fascia { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; z-index: 0; }
 .fascia .leather { fill: var(--trim); }
+.fascia.hood { z-index: 2; pointer-events: none; } /* the leather hood over both screens: drawn after them, so it hangs over the top of the glass */
 .fascia .cab { stop-color: var(--cabin); } .fascia .ambf { fill: var(--cabin); }
 @media (max-width: 800px) { .fascia { display: none; } }
 .aclock { position: absolute; bottom: 44%; left: calc(var(--sl) + var(--sw) + 30px); width: clamp(50px, 4.4vw, 64px); aspect-ratio: 1; z-index: 1; }
@@ -210,9 +211,9 @@ a { color: var(--ambient); }
   background: linear-gradient(172deg, #0a0f1a, #050810 60%); border: 1px solid rgba(214,216,222,.26); border-radius: 6px; overflow: hidden;
   box-shadow: 0 0 0 5px #08090b, 0 0 0 6px rgba(232,228,220,.07), inset 0 14px 14px -10px rgba(0,0,0,.75); z-index: 2;
 }
-/* the gauge screen gets the same treatment: swept top-left corner where the brow falls to the door, leaned back and turned to face the driver */
+/* the gauge screen gets the same treatment: swept top-left corner where the brow falls toward the door */
 @media (min-width: 801px) {
-  .cluster { border-top-left-radius: var(--scr-rx) var(--scr-ry); transform: perspective(1000px) rotateY(7deg) rotateX(9deg); transform-origin: 0% 60%;
+  .cluster { border-top-left-radius: var(--scr-rx) var(--scr-ry);
     background: radial-gradient(120% 90% at 70% 0%, rgba(120,150,200,.06), transparent 60%), linear-gradient(172deg, #10131a, #07090d 60%);
     box-shadow: 0 0 0 4px #050607, 0 0 0 5px rgba(232,228,220,.1), inset 0 16px 16px -10px rgba(0,0,0,.8), inset 0 -1px 0 rgba(255,255,255,.05); }
 }
@@ -231,9 +232,7 @@ a { color: var(--ambient); }
 /* on a laptop or desktop the apps are a row of real switches set into the trim under the screen, each one labelled; the lit bar marks the one that's on */
 @media (min-width: 801px) {
   /* the top-right corner sweeps down and away, following the leather brow as it falls toward the door */
-  /* and it is laid into the dash in 3D: leaned back with the dash top and turned to face the driver, its near edge larger */
   .screen { overflow: visible; grid-template-rows: minmax(0, 1fr); border-top-right-radius: var(--scr-rx) var(--scr-ry);
-    transform: perspective(1000px) rotateY(-10deg) rotateX(9deg); transform-origin: 100% 60%;
     background: radial-gradient(120% 90% at 30% 0%, rgba(120,150,200,.07), transparent 60%), linear-gradient(172deg, #0a0f1a, #050810 60%);
     box-shadow: 0 0 0 4px #050607, 0 0 0 5px rgba(232,228,220,.1), inset 0 16px 16px -10px rgba(0,0,0,.8), inset 0 -1px 0 rgba(255,255,255,.05); }
   .screen .view { border-radius: inherit; }
@@ -1371,10 +1370,13 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       const tl = sweepLeft ? arc(x0 + rx, y0 + ry, rx, ry, PI, 1.5 * PI, 12) : arc(x0 + R, y0 + R, R, R, PI, 1.5 * PI);
       const tr = sweepLeft ? arc(x1 - R, y0 + R, R, R, 1.5 * PI, 2 * PI) : arc(x1 - rx, y0 + ry, rx, ry, 1.5 * PI, 2 * PI, 12);
       const housing = pts([...tl, ...tr, ...arc(x1 - R, y1 - R, R, R, 0, .5 * PI), ...arc(x0 + R, y1 - R, R, R, .5 * PI, PI)]);
+      const G = 6, gR = R + G, otl = sweepLeft ? arc(x0 + rx, y0 + ry, rx + G, ry + G, PI, 1.5 * PI, 12) : arc(x0 + R, y0 + R, gR, gR, PI, 1.5 * PI);
+      const otr = sweepLeft ? arc(x1 - R, y0 + R, gR, gR, 1.5 * PI, 2 * PI) : arc(x1 - rx, y0 + ry, rx + G, ry + G, 1.5 * PI, 2 * PI, 12);
+      const outer = pts([...otl, ...otr, [x1 + G, h * .6], [x0 - G, h * .6]]), top0 = pts([[0, 0]])[0][1];
       // the brow runs 6px outside the top edge and wraps the swept corner
       const brow = pts(sweepLeft ? [...arc(x0 + rx, y0 + ry, rx + 6, ry + 6, PI, 1.5 * PI, 12), [w + 6, y0 - 6]] : [[-6, y0 - 6], ...arc(x1 - rx, y0 + ry, rx + 6, ry + 6, 1.5 * PI, 2 * PI, 12)]);
       const lp = pts([[x0 + 10, y1 - .5], [x1 - 10, y1 - .5], [4, h + 4.5], [w - 4, h + 4.5]]);
-      return { d: poly(housing) + ' Z', brow, lip: `M${f(lp[0][0])} ${f(lp[0][1])} L${f(lp[1][0])} ${f(lp[1][1])}`, hair: `M${f(lp[2][0])} ${f(lp[2][1])} L${f(lp[3][0])} ${f(lp[3][1])}` };
+      return { d: poly(housing) + ' Z', outer: poly(outer) + ' Z', top0, brow, lip: `M${f(lp[0][0])} ${f(lp[0][1])} L${f(lp[1][0])} ${f(lp[1][1])}`, hair: `M${f(lp[2][0])} ${f(lp[2][1])} L${f(lp[3][0])} ${f(lp[3][1])}` };
     };
     const p1 = trace('.cluster', P, true), p2 = trace('.screen', 42, false);
     const S = p1.brow[0], cE = p1.brow[p1.brow.length - 1], fYL = Math.max(ySide, S[1] + 4);
@@ -1444,6 +1446,22 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     <path class="amb" d="M${f(sL + 1)} ${f(sT + 12)} V${f(CH)} M${f(sR - 1)} ${f(sT + 12)} V${f(CH)}" fill="none" stroke-width="1.4"/>
     ${pad}
     <rect x="${f(mid - gw / 2)}" y="${f(gy)}" width="${f(gw)}" height="9" rx="4.5" fill="url(#perfF)" stroke="rgba(214,216,222,.3)" stroke-width=".8"/>`;
+    // the hood: the leather brow carries on down over each screen and hangs a few pixels over the top of the glass,
+    // with a rolled lip catching the light and its shadow falling across the top of the display
+    let hood = document.getElementById('hood');
+    if (!hood) { hood = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); hood.id = 'hood'; hood.setAttribute('class', 'fascia hood'); hood.setAttribute('aria-hidden', 'true'); ck.appendChild(hood); }
+    hood.setAttribute('viewBox', `0 0 ${f(W2)} ${f(CH)}`);
+    const hoodOf = (p, r, k) => { const lipY = p.top0 + 5; return `<clipPath id="hc${k}"><rect x="0" y="0" width="${f(W2)}" height="${f(lipY)}"/></clipPath>
+      <clipPath id="hg${k}"><rect x="${f(r.l)}" y="${f(lipY)}" width="${f(r.r - r.l)}" height="26"/></clipPath>
+      <g clip-path="url(#hg${k})"><rect x="${f(r.l)}" y="${f(lipY)}" width="${f(r.r - r.l)}" height="26" fill="url(#hShade)"/></g>
+      <g clip-path="url(#hc${k})"><path class="leather" d="${p.outer}"/><path d="${p.outer}" fill="url(#hLth)"/>
+        <path d="${p.outer}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+        <path d="${p.outer}" fill="none" stroke="rgba(236,214,186,.28)" stroke-width="1" stroke-dasharray="3 4" transform="translate(0 6)"/></g>
+      <path d="M${f(r.l - P - 6)} ${f(lipY - 2.5)} H${f(r.r + P + 6)}" stroke="rgba(255,255,255,.16)" stroke-width="1" clip-path="url(#hc${k})"/>`; };
+    hood.innerHTML = `<defs>
+      <linearGradient id="hLth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".08" stop-color="#fff" stop-opacity=".03"/><stop offset=".16" stop-color="#000" stop-opacity=".25"/><stop offset=".3" stop-color="#000" stop-opacity=".6"/></linearGradient>
+      <linearGradient id="hShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset=".35" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+    </defs>${hoodOf(p1, c, 1)}${hoodOf(p2, sc, 2)}`;
   }
   function resize() {
     layoutGlass();
