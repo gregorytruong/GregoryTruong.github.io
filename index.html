@@ -223,14 +223,14 @@ a { color: var(--ambient); }
 /* on a laptop or desktop the apps are a row of real switches set into the trim under the screen, each one labelled; the lit bar marks the one that's on */
 @media (min-width: 801px) {
   .screen { overflow: visible; grid-template-rows: minmax(0, 1fr); }
-  .apps { position: absolute; left: 50%; top: calc(100% + 18px); transform: translateX(-50%); height: 26px; gap: 8px; border: 0; background: none; }
-  .apps button { flex: none; height: 26px; padding: 0 16px; border: 1px solid rgba(214,216,222,.42); border-radius: 3px; background: linear-gradient(#26282d, #0b0c0e);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 1px 0 rgba(0,0,0,.85); font: 600 12px/1 var(--f-cond); letter-spacing: .12em; color: #b9b4aa; }
-  .apps button[aria-pressed="true"] { color: var(--ink); border-color: rgba(214,216,222,.7); background: linear-gradient(#2e3035, #121316); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -2px 0 var(--cabin); }
+  .apps { position: absolute; left: 0; right: 0; top: calc(100% + 9px); height: 26px; gap: 4px; border: 0; background: none; }
+  .apps button { flex: 1 1 0; height: 26px; padding: 0 6px; border: 1px solid rgba(214,216,222,.2); border-radius: 3px; background: linear-gradient(#17191d, #0a0b0d);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08); font: 600 12px/1 var(--f-cond); letter-spacing: .12em; color: #b9b4aa; }
+  .apps button[aria-pressed="true"] { color: var(--ink); border-color: rgba(214,216,222,.38); background: linear-gradient(#22242a, #0f1013); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -2px 0 var(--cabin); }
   .apps button:active { transform: translateY(1px); }
 }
-@media (max-width: 1100px) and (min-width: 801px) { .apps { gap: 5px; } .apps button { padding: 0 9px; font-size: 11px; letter-spacing: .06em; } }
-@media (max-width: 900px) and (min-width: 801px) { .apps button { padding: 0 6px; font-size: 10px; } }
+@media (max-width: 1100px) and (min-width: 801px) { .apps { gap: 3px; } .apps button { padding: 0 3px; font-size: 11px; letter-spacing: .06em; } }
+@media (max-width: 900px) and (min-width: 801px) { .apps button { font-size: 10px; } }
 .view { padding: 9px 14px 8px; overflow: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent); min-width: 0; display: grid; align-content: start; gap: 5px; font-size: 12px; color: var(--ink); scrollbar-width: thin; }
 .view .vhead { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--fog); }
 .view .vhead b { color: var(--ambient); font-weight: 600; }
@@ -1341,13 +1341,13 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const rel = q => { const r = document.querySelector(q).getBoundingClientRect(); return { l: r.left - cb.left, r: r.right - cb.left, t: r.top - cb.top, b: r.bottom - cb.top }; };
     const c = rel('.cluster'), sc = rel('.screen'), f = n => n.toFixed(1), P = 13;
     const b1 = c.t - P - 6, b2 = sc.t - P - 6, mid = (c.r + sc.l) / 2, dip = Math.max(b1, b2) + CH * .1, ySide = Math.min(b1, b2) + CH * .16;
-    const yLow = Math.max(c.b, sc.b + 39) + P + 13, ySideLow = CH * .72;
+    const yLow = Math.max(c.b, sc.b + 34) + P + 13, ySideLow = CH * .72;
     // top edge: from the door, up over the cluster, down between the screens, up over the centre screen, back down to the other door
     const top = `M0 ${f(ySide)} C${f(c.l * .45)} ${f(ySide)}, ${f(c.l - 46)} ${f(b1)}, ${f(c.l - 6)} ${f(b1)} L${f(c.r + 6)} ${f(b1)} C${f(c.r + 34)} ${f(b1)}, ${f(mid - 16)} ${f(dip)}, ${f(mid)} ${f(dip)} C${f(mid + 16)} ${f(dip)}, ${f(sc.l - 34)} ${f(b2)}, ${f(sc.l - 6)} ${f(b2)} L${f(sc.r + 6)} ${f(b2)} C${f(sc.r + 46)} ${f(b2)}, ${f(W2 - (W2 - sc.r) * .45)} ${f(ySide)}, ${f(W2)} ${f(ySide)}`;
     const low = `L${f(W2)} ${f(ySideLow)} C${f(W2 * .8)} ${f(yLow)}, ${f(W2 * .2)} ${f(yLow)}, 0 ${f(ySideLow)} Z`;
     const lowEdge = `M0 ${f(ySideLow)} C${f(W2 * .2)} ${f(yLow)}, ${f(W2 * .8)} ${f(yLow)}, ${f(W2)} ${f(ySideLow)}`;
     const pocket = (r, rad) => { const x = r.l - P, y = r.t - P, w = r.r - r.l + 2 * P, h = r.b - r.t + 2 * P; return { x, y, w, h, d: `M${f(x + rad)} ${f(y)} H${f(x + w - rad)} Q${f(x + w)} ${f(y)} ${f(x + w)} ${f(y + rad)} V${f(y + h - rad)} Q${f(x + w)} ${f(y + h)} ${f(x + w - rad)} ${f(y + h)} H${f(x + rad)} Q${f(x)} ${f(y + h)} ${f(x)} ${f(y + h - rad)} V${f(y + rad)} Q${f(x)} ${f(y)} ${f(x + rad)} ${f(y)} Z` }; };
-    const p1 = pocket(c, 16), p2 = pocket(sc, 16);
+    const ap = rel('.apps'), p1 = pocket(c, 16), p2 = pocket(ap.r > ap.l ? { l: sc.l, r: sc.r, t: sc.t, b: Math.max(sc.b, ap.b - P + 7) } : sc, 16);
     const lip = p => `M${f(p.x + 10)} ${f(p.y + p.h - .5)} H${f(p.x + p.w - 10)}`;
     // the trim band, lit ambient strip and soft-touch lower panel all follow the fascia's lower edge
     const bz = (t, a0, a1, a2, a3) => { const u = 1 - t; return u * u * u * a0 + 3 * u * u * t * a1 + 3 * u * t * t * a2 + t * t * t * a3; };
@@ -1356,8 +1356,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const bandD = `M0 ${f(ySideLow - 19)} C${f(W2 * .2)} ${f(yLow - 19)}, ${f(W2 * .8)} ${f(yLow - 19)}, ${f(W2)} ${f(ySideLow - 19)} L${f(W2)} ${f(ySideLow - 5)} C${f(W2 * .8)} ${f(yLow - 5)}, ${f(W2 * .2)} ${f(yLow - 5)}, 0 ${f(ySideLow - 5)} Z`;
     const spill = `${edge(2)} L${f(W2)} ${f(ySideLow + CH * .14)} C${f(W2 * .8)} ${f(yLow + CH * .14)}, ${f(W2 * .2)} ${f(yLow + CH * .14)}, 0 ${f(ySideLow + CH * .14)} Z`;
     const lower = `${edge(0)} L${f(W2)} ${f(CH + 2)} L0 ${f(CH + 2)} Z`;
-    // the app switches are real buttons: sink them into a bezel in the trim band
-    const ap = rel('.apps'), sw = ap.r - ap.l > 0 ? `<rect x="${f(ap.l - 5)}" y="${f(ap.t - 4)}" width="${f(ap.r - ap.l + 10)}" height="${f(ap.b - ap.t + 8)}" rx="5" fill="#050607" stroke="url(#chromeEdge)" stroke-width=".8" stroke-opacity=".8"/>` : '';
+    // the app keys sit in the same cut-out as the screen, under a hairline
+    const sw = ap.r > ap.l ? `<path d="M${f(sc.l + 4)} ${f(sc.b + 4.5)} H${f(sc.r - 4)}" stroke="rgba(255,255,255,.07)" stroke-width="1"/>` : '';
     const cx = (sc.l + sc.r) / 2;
     // a floating console under the centre screen: a slab lit from underneath, with a wireless charging pad in the middle
     const sL = sc.l + 4, sR = sc.r - 4, sT = yLow + 3, padW = Math.min(96, W2 * .94 - sc.r - 40), padH = 24, padY = CH * .79, pcx = sc.r + 28 + padW / 2;
