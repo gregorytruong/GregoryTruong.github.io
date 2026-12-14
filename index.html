@@ -128,6 +128,7 @@ a { color: var(--ambient); }
 
 /* ---------- cockpit: dash, yoke, cluster, centre screen ---------- */
 .cockpit {
+  --scr-rx: 46px; --scr-ry: 22px; /* the centre screen's swept top-right corner (CSS and the dash cut-out share it) */
   --cw: min(clamp(300px, 30vw, 440px), calc(var(--ch) * 1.95));
   --sl: max(calc(13% + var(--cw) * 1.27), 46%); --sw: min(clamp(320px, 33vw, 500px), calc(100% - var(--sl) - 80px)); /* the centre touchscreen: set into the middle of the dash, just past the wheel's rim */
   position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--ch) + env(safe-area-inset-bottom, 0px));
@@ -222,7 +223,12 @@ a { color: var(--ambient); }
 .apps button.live { color: var(--ambient); }
 /* on a laptop or desktop the apps are a row of real switches set into the trim under the screen, each one labelled; the lit bar marks the one that's on */
 @media (min-width: 801px) {
-  .screen { overflow: visible; grid-template-rows: minmax(0, 1fr); }
+  /* the top-right corner sweeps down and away, following the leather brow as it falls toward the door */
+  .screen { overflow: visible; grid-template-rows: minmax(0, 1fr); border-top-right-radius: var(--scr-rx) var(--scr-ry);
+    background: radial-gradient(120% 90% at 30% 0%, rgba(120,150,200,.07), transparent 60%), linear-gradient(172deg, #0a0f1a, #050810 60%);
+    box-shadow: 0 0 0 4px #050607, 0 0 0 5px rgba(232,228,220,.1), inset 0 16px 16px -10px rgba(0,0,0,.8), inset 0 -1px 0 rgba(255,255,255,.05); }
+  .screen .view { border-radius: inherit; }
+  .screen .vhead { padding-right: calc(var(--scr-rx) * .5); }
   .apps { position: absolute; left: 0; right: 0; top: calc(100% + 9px); height: 26px; gap: 4px; border: 0; background: none; }
   .apps button { flex: 1 1 0; height: 26px; padding: 0 6px; border: 1px solid rgba(214,216,222,.2); border-radius: 3px; background: linear-gradient(#17191d, #0a0b0d);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.08); font: 600 12px/1 var(--f-cond); letter-spacing: .12em; color: #b9b4aa; }
@@ -1342,12 +1348,15 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const c = rel('.cluster'), sc = rel('.screen'), f = n => n.toFixed(1), P = 13;
     const b1 = c.t - P - 6, b2 = sc.t - P - 6, mid = (c.r + sc.l) / 2, dip = Math.max(b1, b2) + CH * .1, ySide = Math.min(b1, b2) + CH * .16;
     const yLow = Math.max(c.b, sc.b + 34) + P + 13, ySideLow = CH * .72;
+    // the centre screen's swept top-right corner, grown by the cut-out's margin so the pocket and the brow wrap it evenly
+    const cs = getComputedStyle(ck), rx = (parseFloat(cs.getPropertyValue('--scr-rx')) || 0) + P, ry = (parseFloat(cs.getPropertyValue('--scr-ry')) || 0) + P;
+    const xR = sc.r + P, eY = b2 + 6 + ry, fY = Math.max(ySide, eY + 4);
     // top edge: from the door, up over the cluster, down between the screens, up over the centre screen, back down to the other door
-    const top = `M0 ${f(ySide)} C${f(c.l * .45)} ${f(ySide)}, ${f(c.l - 46)} ${f(b1)}, ${f(c.l - 6)} ${f(b1)} L${f(c.r + 6)} ${f(b1)} C${f(c.r + 34)} ${f(b1)}, ${f(mid - 16)} ${f(dip)}, ${f(mid)} ${f(dip)} C${f(mid + 16)} ${f(dip)}, ${f(sc.l - 34)} ${f(b2)}, ${f(sc.l - 6)} ${f(b2)} L${f(sc.r + 6)} ${f(b2)} C${f(sc.r + 46)} ${f(b2)}, ${f(W2 - (W2 - sc.r) * .45)} ${f(ySide)}, ${f(W2)} ${f(ySide)}`;
+    const top = `M0 ${f(ySide)} C${f(c.l * .45)} ${f(ySide)}, ${f(c.l - 46)} ${f(b1)}, ${f(c.l - 6)} ${f(b1)} L${f(c.r + 6)} ${f(b1)} C${f(c.r + 34)} ${f(b1)}, ${f(mid - 16)} ${f(dip)}, ${f(mid)} ${f(dip)} C${f(mid + 16)} ${f(dip)}, ${f(sc.l - 34)} ${f(b2)}, ${f(sc.l - 6)} ${f(b2)} L${f(xR - rx)} ${f(b2)} A${f(rx + 6)} ${f(ry + 6)} 0 0 1 ${f(xR + 6)} ${f(eY)} C${f(xR + 6)} ${f(eY + 7)}, ${f(xR + 16)} ${f(fY)}, ${f(xR + 40)} ${f(fY)} C${f(xR + (W2 - xR) * .45)} ${f(fY)}, ${f(W2 - (W2 - xR) * .2)} ${f(ySide)}, ${f(W2)} ${f(ySide)}`;
     const low = `L${f(W2)} ${f(ySideLow)} C${f(W2 * .8)} ${f(yLow)}, ${f(W2 * .2)} ${f(yLow)}, 0 ${f(ySideLow)} Z`;
     const lowEdge = `M0 ${f(ySideLow)} C${f(W2 * .2)} ${f(yLow)}, ${f(W2 * .8)} ${f(yLow)}, ${f(W2)} ${f(ySideLow)}`;
-    const pocket = (r, rad) => { const x = r.l - P, y = r.t - P, w = r.r - r.l + 2 * P, h = r.b - r.t + 2 * P; return { x, y, w, h, d: `M${f(x + rad)} ${f(y)} H${f(x + w - rad)} Q${f(x + w)} ${f(y)} ${f(x + w)} ${f(y + rad)} V${f(y + h - rad)} Q${f(x + w)} ${f(y + h)} ${f(x + w - rad)} ${f(y + h)} H${f(x + rad)} Q${f(x)} ${f(y + h)} ${f(x)} ${f(y + h - rad)} V${f(y + rad)} Q${f(x)} ${f(y)} ${f(x + rad)} ${f(y)} Z` }; };
-    const ap = rel('.apps'), p1 = pocket(c, 16), p2 = pocket(ap.r > ap.l ? { l: sc.l, r: sc.r, t: sc.t, b: Math.max(sc.b, ap.b - P + 7) } : sc, 16);
+    const pocket = (r, rad, tx = rad, ty = rad) => { const x = r.l - P, y = r.t - P, w = r.r - r.l + 2 * P, h = r.b - r.t + 2 * P; return { x, y, w, h, d: `M${f(x + rad)} ${f(y)} H${f(x + w - tx)} A${f(tx)} ${f(ty)} 0 0 1 ${f(x + w)} ${f(y + ty)} V${f(y + h - rad)} Q${f(x + w)} ${f(y + h)} ${f(x + w - rad)} ${f(y + h)} H${f(x + rad)} Q${f(x)} ${f(y + h)} ${f(x)} ${f(y + h - rad)} V${f(y + rad)} Q${f(x)} ${f(y)} ${f(x + rad)} ${f(y)} Z` }; };
+    const ap = rel('.apps'), p1 = pocket(c, 16), p2 = pocket(ap.r > ap.l ? { l: sc.l, r: sc.r, t: sc.t, b: Math.max(sc.b, ap.b - P + 7) } : sc, 16, rx, ry);
     const lip = p => `M${f(p.x + 10)} ${f(p.y + p.h - .5)} H${f(p.x + p.w - 10)}`;
     // the trim band, lit ambient strip and soft-touch lower panel all follow the fascia's lower edge
     const bz = (t, a0, a1, a2, a3) => { const u = 1 - t; return u * u * u * a0 + 3 * u * u * t * a1 + 3 * u * t * t * a2 + t * t * t * a3; };
@@ -1377,6 +1386,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       <linearGradient id="fxLow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16171a"/><stop offset="1" stop-color="#060607"/></linearGradient>
       <linearGradient id="fxSpill" x1="0" y1="0" x2="0" y2="1"><stop class="cab" offset="0" stop-opacity=".3"/><stop class="cab" offset=".35" stop-opacity=".1"/><stop class="cab" offset="1" stop-opacity="0"/></linearGradient>
       <linearGradient id="fxSlab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1f24"/><stop offset=".12" stop-color="#0d0e11"/><stop offset="1" stop-color="#050506"/></linearGradient>
+      <linearGradient id="fxRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a625a"/><stop offset=".12" stop-color="#2a2725"/><stop offset=".85" stop-color="#121214"/><stop offset="1" stop-color="#3a3836"/></linearGradient>
       <linearGradient id="fxKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25272c"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient>
     </defs>
     <path d="${lower}" fill="url(#fxLow)"/>
@@ -1390,6 +1400,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     <path d="${bandD}" fill="url(#fxAlu)"/><path d="${bandD}" fill="url(#brushed)"/>
     <path d="${edge(-19)}" fill="none" stroke="rgba(0,0,0,.75)" stroke-width="1.2" transform="translate(0 -1)"/><path d="${edge(-19)}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".8"/>
     <path d="${edge(-5)}" fill="none" stroke="rgba(0,0,0,.8)" stroke-width="1.4"/>
+    <path d="${p1.d}" fill="rgba(0,0,0,.45)" transform="translate(0 5)"/><path d="${p2.d}" fill="rgba(0,0,0,.45)" transform="translate(0 5)"/>
+    <path d="${p1.d}" fill="none" stroke="url(#fxRim)" stroke-width="7"/><path d="${p2.d}" fill="none" stroke="url(#fxRim)" stroke-width="7"/>
     <path d="${p1.d}" fill="url(#fxPocket)"/><path d="${p2.d}" fill="url(#fxPocket)"/>
     <path d="${p1.d}" fill="none" stroke="rgba(0,0,0,.85)" stroke-width="2"/><path d="${p2.d}" fill="none" stroke="rgba(0,0,0,.85)" stroke-width="2"/>
     <path d="${lip(p1)}" stroke="rgba(255,255,255,.14)" stroke-width="1"/><path d="${lip(p2)}" stroke="rgba(255,255,255,.14)" stroke-width="1"/>
