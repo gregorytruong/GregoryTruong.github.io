@@ -154,12 +154,12 @@ a { color: var(--ambient); }
 @media (max-width: 720px) { .sweep { inset: 14% 0 0 0; } }
 @media (max-width: 800px) { .tsig.l { left: calc(50% - 40px); } .tsig.r { right: calc(50% - 40px); } .tsig { width: 11px; height: 9px; top: 7px; } }
 /* centre console: rotary gear selector and start button */
-.gearbox { position: absolute; bottom: 0; left: calc(var(--sl) + var(--sw) / 2); transform: translateX(-50%); width: clamp(80px, 7vw, 104px); height: 30%; z-index: 1; }
+.gearbox { position: absolute; bottom: 0; left: calc(var(--sl) + var(--sw) / 2); transform: translateX(-50%); width: clamp(64px, 5.6vw, 80px); height: 20%; z-index: 1; }
 .gearbox svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .gearbox text { font: 700 8.5px var(--f-mono); fill: #5f5c57; text-anchor: middle; }
 .gearbox text.on { fill: var(--cabin); transition: fill .3s; }
 .gearbox .amb { stroke: var(--cabin); }
-.gearbox { display: none; } /* the gear selector is a stalk on the steering column now; this keeps the P R N D labels for the script */
+@media (max-width: 1279px) { .gearbox { display: none; } }
 .cockpit .leather { fill: var(--trim); transition: fill .4s; }
 .cockpit .amb { stroke: var(--cabin); transition: stroke .4s; }
 .cockpit .wash { stroke: var(--cabin); stroke-opacity: .14; transition: stroke .4s; }
@@ -167,7 +167,7 @@ a { color: var(--ambient); }
 .vent.l { left: 1.6%; } .vent.r { right: 1.6%; }
 .vent svg { width: 100%; height: 100%; display: block; }
 .vent .ring { fill: none; stroke: var(--cabin); stroke-width: 1.3; stroke-opacity: .9; transition: stroke .4s; }
-.keys { position: absolute; left: var(--sl); bottom: 2.5%; width: var(--sw); height: 9%; min-height: 20px; pointer-events: none; display: flex; justify-content: space-between; align-items: center; }
+.keys { position: absolute; left: var(--sl); bottom: 1%; width: var(--sw); height: 8%; min-height: 20px; pointer-events: none; display: flex; justify-content: space-between; align-items: center; }
 .keys .kg { pointer-events: auto; height: 100%; display: flex; align-items: center; gap: 6px; padding: 0 10px; box-sizing: border-box; background: linear-gradient(#0d0e11, #060708); border: 1px solid rgba(214,216,222,.22); border-radius: 4px;
   font: 500 9px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fog); }
 .keys span { margin-right: 4px; }
@@ -198,14 +198,13 @@ a { color: var(--ambient); }
 .dial .num b { font-size: clamp(22px, 2.1vw, 32px); line-height: 1; font-weight: 600; color: var(--ink); }
 .dial .num small { font-size: 9px; letter-spacing: .18em; color: var(--fog); margin-top: 4px; }
 .cockpit.boost .dial .fill { stroke: #f2efe6; }
-.yoke, .stalk {
-  position: absolute; left: calc(13% + var(--cw) / 2); bottom: calc(var(--ch) * .1 - var(--cw) * .625);
-  width: calc(var(--cw) * 1.25); transform: translateX(-50%); transform-origin: 50% 50%; z-index: 4; /* the wheel is nearer than either screen: it turns in front of them */
+.yoke {
+  position: absolute; left: calc(13% + var(--cw) / 2); bottom: -40%;
+  width: calc(var(--cw) * 1.62); transform: translateX(-50%); transform-origin: 50% 70%; z-index: 3; /* the wheel is nearer than either screen: it turns in front of them */
 }
-.stalk { z-index: 3; } /* the gear stalk is on the column, behind the rim, and doesn't turn with it */
-.yoke svg, .stalk svg { width: 100%; height: auto; display: block; overflow: visible; }
+.yoke svg { width: 100%; height: auto; display: block; overflow: visible; }
 .screen {
-  position: absolute; left: var(--sl); bottom: 26%; width: var(--sw); height: 56%;
+  position: absolute; left: var(--sl); bottom: 32%; width: var(--sw); height: 50%;
   pointer-events: auto; display: grid; grid-template-rows: minmax(0, 1fr) auto;
   background: linear-gradient(172deg, #0a0f1a, #050810 60%); border: 1px solid rgba(214,216,222,.26); border-radius: 6px; overflow: hidden;
   box-shadow: 0 0 0 5px #08090b, 0 0 0 6px rgba(232,228,220,.07), inset 0 14px 14px -10px rgba(0,0,0,.75); z-index: 2;
@@ -221,6 +220,16 @@ a { color: var(--ambient); }
 .apps button[aria-pressed="true"] { color: var(--ink); border-top-color: var(--cabin); background: rgba(255,255,255,.035); }
 .apps button:hover { color: var(--ink); }
 .apps button.live { color: var(--ambient); }
+/* on a laptop or desktop the apps are a row of real switches set into the trim under the screen, each one labelled; the lit bar marks the one that's on */
+@media (min-width: 801px) {
+  .screen { overflow: visible; grid-template-rows: minmax(0, 1fr); }
+  .apps { position: absolute; left: 50%; top: calc(100% + 18px); transform: translateX(-50%); height: 18px; gap: 6px; border: 0; background: none; }
+  .apps button { flex: none; height: 18px; padding: 0 11px; border: 1px solid rgba(214,216,222,.42); border-radius: 3px; background: linear-gradient(#26282d, #0b0c0e);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.15), 0 1px 0 rgba(0,0,0,.85); font: 600 9.5px/1 var(--f-cond); letter-spacing: .12em; color: #b9b4aa; }
+  .apps button[aria-pressed="true"] { color: var(--ink); border-color: rgba(214,216,222,.7); background: linear-gradient(#2e3035, #121316); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -2px 0 var(--cabin); }
+  .apps button:active { transform: translateY(1px); }
+}
+@media (max-width: 960px) and (min-width: 801px) { .apps { gap: 4px; } .apps button { padding: 0 6px; letter-spacing: .06em; } }
 .view { padding: 9px 14px 8px; overflow: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent); min-width: 0; display: grid; align-content: start; gap: 5px; font-size: 12px; color: var(--ink); scrollbar-width: thin; }
 .view .vhead { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--fog); }
 .view .vhead b { color: var(--ambient); font-weight: 600; }
@@ -422,20 +431,21 @@ html.driving { overflow: hidden; }
 footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12px; font: 400 12px/1.5 var(--f-mono); color: var(--fog); }
 
 @media (max-height: 960px) and (min-width: 801px) {
+  .yoke { bottom: -60%; }
   :root { --hh: calc(64px + 5vh + env(safe-area-inset-top, 0px)); }
   .cluster { padding: 8px clamp(18px, 4.6vw, 64px); }
   .cluster .col { gap: 4px; font-size: 9px; }
   .cluster .col b { font-size: 12px; }
   .cluster .col > div:last-child { display: none; }
 }
-@media (max-width: 960px) and (min-width: 801px) { .cockpit { --cw: 250px; --sw: 320px; --sl: calc(100% - 390px); } .yoke, .stalk { width: calc(var(--cw) * 1.45); bottom: calc(var(--ch) * .17 - var(--cw) * .725); } }
+@media (max-width: 960px) and (min-width: 801px) { .cockpit { --cw: 250px; --sw: 320px; --sl: calc(100% - 390px); } }
 @media (max-width: 1150px) and (min-width: 801px) {
   .cluster .col.r { display: none; }
   .cluster { grid-template-columns: minmax(0, 1fr) auto; }
 }
 @media (max-width: 800px) {
   :root { --ch: 132px; --hh: calc(58px + 3vh + env(safe-area-inset-top, 0px)); }
-  .yoke, .stalk, .cluster .col, .view, .vent, .keys, .aclock, .tweeter { display: none; }
+  .yoke, .cluster .col, .view, .vent, .keys, .aclock, .tweeter { display: none; }
   .visors path:not(.amb) { display: none; }
   .overhead { display: none; }
   .mirror { left: 50%; top: calc(env(safe-area-inset-top, 0px) + 48px); width: 84px; aspect-ratio: auto; height: 40px; }
@@ -811,21 +821,23 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     </svg>
   </div>
 
-  <div class="stalk" aria-hidden="true"><svg viewBox="0 0 400 400"><ellipse cx="200" cy="232" rx="40" ry="22" fill="#08090b"/><path d="M234 190 L318 156 Q330 151 334 158 Q337 166 326 170 L240 204 Z" fill="#16171b" stroke="rgba(214,216,222,.3)"/><path d="M318 156 Q330 151 334 158" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.5"/><rect x="321" y="157" width="8" height="6" rx="2" fill="#2b2d32" transform="rotate(-22 325 160)"/></svg></div>
   <div class="yoke" id="yoke" aria-hidden="true">
-    <svg viewBox="0 0 400 400">
-      <circle cx="200" cy="200" r="180" fill="none" stroke="#0d0e11" stroke-width="22"/>
-      <path class="grip" d="M50.8 99.3 A180 180 0 0 0 50.8 300.7" fill="none" stroke-width="22" stroke-opacity=".9"/>
-      <path class="grip" d="M349.2 99.3 A180 180 0 0 1 349.2 300.7" fill="none" stroke-width="22" stroke-opacity=".9"/>
-      <path d="M50.8 99.3 A180 180 0 0 0 50.8 300.7 M349.2 99.3 A180 180 0 0 1 349.2 300.7" fill="none" stroke="rgba(236,214,186,.38)" stroke-width="1" stroke-dasharray="3 4"/>
-      <path d="M53.7 77.2 A191 191 0 0 1 346.3 77.2" fill="none" stroke="rgba(232,228,220,.16)" stroke-width="1.5"/>
-      <path class="lit" d="M190.6 20.2 A180 180 0 0 1 209.4 20.2" fill="none" stroke-width="4"/>
-      <path d="M28 186 C 80 184, 130 182, 164 180 L 164 222 C 130 220, 80 218, 30 216 Z" fill="#121317" stroke="rgba(232,228,220,.10)"/>
-      <path d="M372 186 C 320 184, 270 182, 236 180 L 236 222 C 270 220, 320 218, 370 216 Z" fill="#121317" stroke="rgba(232,228,220,.10)"/>
-      <path d="M34 187.5 C 82 185.5, 130 183.5, 162 181.5 M366 187.5 C 318 185.5, 270 183.5, 238 181.5" fill="none" stroke="rgba(214,216,222,.5)" stroke-width="1.2"/>
-      <rect x="66" y="190" width="60" height="22" rx="7" fill="#07080a" stroke="rgba(232,228,220,.18)"/><circle cx="82" cy="201" r="5.2" fill="none" stroke="rgba(232,228,220,.32)"/><circle class="dotlit" cx="82" cy="201" r="1.6"/><path d="M98 201 h9 M102.5 196.5 v9 M112 201 h6" stroke="rgba(232,228,220,.32)" stroke-width="1.4" stroke-linecap="round"/><rect x="274" y="190" width="60" height="22" rx="7" fill="#07080a" stroke="rgba(232,228,220,.18)"/><circle cx="290" cy="201" r="5.2" fill="none" stroke="rgba(232,228,220,.32)"/><circle class="dotlit" cx="290" cy="201" r="1.6"/><path d="M306 201 h9 M310.5 196.5 v9 M320 201 h6" stroke="rgba(232,228,220,.32)" stroke-width="1.4" stroke-linecap="round"/>
-      <circle cx="200" cy="204" r="46" fill="#0c0d10" stroke="url(#chromeEdge)" stroke-width="2"/>
-      <circle cx="200" cy="204" r="34" fill="#111216" stroke="rgba(232,228,220,.07)"/>
+    <svg viewBox="0 0 400 210">
+      <path d="M70 40 Q38 40 38 78 L38 150 Q38 192 84 192 L316 192 Q362 192 362 150 L362 78 Q362 40 330 40" fill="none" stroke="#121316" stroke-width="30" stroke-linecap="round"/>
+      <path class="grip" d="M38 74 L38 152" fill="none" stroke-width="24" stroke-linecap="round" stroke-opacity=".9"/>
+      <path class="grip" d="M362 74 L362 152" fill="none" stroke-width="24" stroke-linecap="round" stroke-opacity=".9"/>
+      <path d="M38 76 L38 150 M362 76 L362 150" stroke="rgba(236,214,186,.35)" stroke-width="1" stroke-dasharray="3 4"/>
+      <path d="M58 36 Q28 40 26 78 L26 150" fill="none" stroke="rgba(232,228,220,.14)" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M342 36 Q372 40 374 78 L374 150" fill="none" stroke="rgba(232,228,220,.14)" stroke-width="1.5" stroke-linecap="round"/>
+      <path class="lit" d="M62 34 L78 34" stroke-width="3" stroke-linecap="round"/>
+      <path class="lit" d="M322 34 L338 34" stroke-width="3" stroke-linecap="round"/>
+      <path d="M52 150 L150 150 M250 150 L348 150" stroke="#0d0e10" stroke-width="16" stroke-linecap="round"/>
+      <rect x="84" y="143" width="22" height="14" rx="3" fill="#1a1b1f"/><rect x="112" y="143" width="22" height="14" rx="3" fill="#1a1b1f"/>
+      <rect x="266" y="143" width="22" height="14" rx="3" fill="#1a1b1f"/><rect x="294" y="143" width="22" height="14" rx="3" fill="#1a1b1f"/>
+      <circle class="dotlit" cx="95" cy="150" r="1.8"/><circle class="dotlit" cx="305" cy="150" r="1.8"/>
+      <rect x="140" y="118" width="120" height="66" rx="20" fill="#0f1013" stroke="rgba(232,228,220,.14)"/>
+      <text x="200" y="158" text-anchor="middle" font-family="Michroma, sans-serif" font-size="19" letter-spacing="2" fill="#e8e4dc">G2</text>
+      <path class="lit" d="M184 168 L216 168" stroke-width="2" stroke-linecap="round"/>
     </svg>
   </div>
 
@@ -1292,7 +1304,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     for (let i = 0; i <= 80; i++) { const x = pw - 2 + (VW - 2 * pw + 4) * i / 80; top += ` L${f(x)} ${f(topY(x))}`; bot += ` L${f(x)} ${f(botY(x))}`; topLine += (i ? 'L' : 'M') + f(x) + ' ' + f(topY(x) + 7); botLine += (i ? 'L' : 'M') + f(x) + ' ' + f(botY(x)); }
     top += ` L${f(VW - pw + 2)} 0 Z`; bot += ` L${f(VW - pw + 2)} ${f(dashY + 2)} Z`;
     let o = `<path d="${top}" fill="#0c0d10"/>`;
-    o += `<path d="${bot}" fill="#121417"/><path d="${botLine}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"/>`;
+    // no fill along the bottom of the glass: it sits in the windshield layer, above the steering wheel, and drew a grey band across the rim
     const side = mir => { const X = x => mir ? VW - x : x; pc = mir ? PIL.r : PIL.l;
       const yT = topY(pw), a = at(yT + R * 1.3), c = [at(yT)[0], yT], b = [pw + R * 1.5, topY(pw + R * 1.5)];
       const yB = botY(pw);
@@ -1328,7 +1340,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const rel = q => { const r = document.querySelector(q).getBoundingClientRect(); return { l: r.left - cb.left, r: r.right - cb.left, t: r.top - cb.top, b: r.bottom - cb.top }; };
     const c = rel('.cluster'), sc = rel('.screen'), f = n => n.toFixed(1), P = 13;
     const b1 = c.t - P - 6, b2 = sc.t - P - 6, mid = (c.r + sc.l) / 2, dip = Math.max(b1, b2) + CH * .1, ySide = Math.min(b1, b2) + CH * .16;
-    const yLow = Math.max(c.b, sc.b) + P + 24, ySideLow = CH * .72;
+    const yLow = Math.max(c.b, sc.b + 31) + P + 13, ySideLow = CH * .72;
     // top edge: from the door, up over the cluster, down between the screens, up over the centre screen, back down to the other door
     const top = `M0 ${f(ySide)} C${f(c.l * .45)} ${f(ySide)}, ${f(c.l - 46)} ${f(b1)}, ${f(c.l - 6)} ${f(b1)} L${f(c.r + 6)} ${f(b1)} C${f(c.r + 34)} ${f(b1)}, ${f(mid - 16)} ${f(dip)}, ${f(mid)} ${f(dip)} C${f(mid + 16)} ${f(dip)}, ${f(sc.l - 34)} ${f(b2)}, ${f(sc.l - 6)} ${f(b2)} L${f(sc.r + 6)} ${f(b2)} C${f(sc.r + 46)} ${f(b2)}, ${f(W2 - (W2 - sc.r) * .45)} ${f(ySide)}, ${f(W2)} ${f(ySide)}`;
     const low = `L${f(W2)} ${f(ySideLow)} C${f(W2 * .8)} ${f(yLow)}, ${f(W2 * .2)} ${f(yLow)}, 0 ${f(ySideLow)} Z`;
@@ -1343,22 +1355,15 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const bandD = `M0 ${f(ySideLow - 19)} C${f(W2 * .2)} ${f(yLow - 19)}, ${f(W2 * .8)} ${f(yLow - 19)}, ${f(W2)} ${f(ySideLow - 19)} L${f(W2)} ${f(ySideLow - 5)} C${f(W2 * .8)} ${f(yLow - 5)}, ${f(W2 * .2)} ${f(yLow - 5)}, 0 ${f(ySideLow - 5)} Z`;
     const spill = `${edge(2)} L${f(W2)} ${f(ySideLow + CH * .14)} C${f(W2 * .8)} ${f(yLow + CH * .14)}, ${f(W2 * .2)} ${f(yLow + CH * .14)}, 0 ${f(ySideLow + CH * .14)} Z`;
     const lower = `${edge(0)} L${f(W2)} ${f(CH + 2)} L0 ${f(CH + 2)} Z`;
-    // a row of physical switches set into the trim band under the centre screen
-    const cx = (sc.l + sc.r) / 2, by = yAt(cx) - 12, glyph = [
-      x => `<path d="M${f(x)} ${f(by - 2.6)} l3 5.2 h-6 Z" fill="none" stroke="#e0453c" stroke-opacity=".8" stroke-width=".9"/>`,
-      x => `<path d="M${f(x - 3)} ${f(by - 1.5)} q1.5 -1.5 3 0 t3 0 M${f(x - 3)} ${f(by + 1)} q1.5 -1.5 3 0 t3 0" fill="none" stroke="rgba(232,228,220,.55)" stroke-width=".8"/>`,
-      x => `<circle cx="${f(x)}" cy="${f(by)}" r="2.6" fill="none" stroke="rgba(232,228,220,.55)" stroke-width=".8"/><path d="M${f(x)} ${f(by - 2.6)} v5.2" stroke="rgba(232,228,220,.55)" stroke-width=".8"/>`,
-      x => `<rect x="${f(x - 2.4)}" y="${f(by - .6)}" width="4.8" height="3.4" rx=".6" fill="none" stroke="rgba(232,228,220,.55)" stroke-width=".8"/><path d="M${f(x - 1.4)} ${f(by - .6)} v-1.2 a1.4 1.4 0 0 1 2.8 0 v1.2" fill="none" stroke="rgba(232,228,220,.55)" stroke-width=".8"/>`,
-      x => `<path d="M${f(x - 3)} ${f(by + 2)} q1 -4 2 0 t2 0 t2 0" fill="none" stroke="rgba(232,228,220,.55)" stroke-width=".8"/>`,
-      x => `<text x="${f(x)}" y="${f(by + 2.4)}" text-anchor="middle" font-family="sans-serif" font-size="6.5" font-weight="700" fill="rgba(232,228,220,.55)">P</text>`];
-    let sw = ''; const bw = 22, gap = 5, n = glyph.length, x0 = cx - (n * bw + (n - 1) * gap) / 2;
-    glyph.forEach((gl, i) => { const x = x0 + i * (bw + gap); sw += `<rect x="${f(x)}" y="${f(by - 5.5)}" width="${bw}" height="11" rx="2.5" fill="url(#fxKey)" stroke="url(#chromeEdge)" stroke-width=".9"/>` + gl(x + bw / 2); });
+    // the app switches are real buttons: sink them into a bezel in the trim band
+    const ap = rel('.apps'), sw = ap.r - ap.l > 0 ? `<rect x="${f(ap.l - 5)}" y="${f(ap.t - 4)}" width="${f(ap.r - ap.l + 10)}" height="${f(ap.b - ap.t + 8)}" rx="5" fill="#050607" stroke="url(#chromeEdge)" stroke-width=".8" stroke-opacity=".8"/>` : '';
+    const cx = (sc.l + sc.r) / 2;
     // a floating console under the centre screen: a slab lit from underneath, with a wireless charging pad in the middle
-    const sL = sc.l + 4, sR = sc.r - 4, sT = yLow + 3, padW = Math.min(118, (sR - sL) * .27), padH = Math.max(12, Math.min(24, CH - sT - 10)), padY = sT + (CH - sT - padH) / 2;
+    const sL = sc.l + 4, sR = sc.r - 4, sT = yLow + 3, padW = Math.min(96, W2 * .94 - sc.r - 40), padH = 24, padY = CH * .79, pcx = sc.r + 28 + padW / 2;
     const slab = `M${f(sL)} ${f(CH + 2)} V${f(sT + 7)} Q${f(sL)} ${f(sT)} ${f(sL + 7)} ${f(sT)} H${f(sR - 7)} Q${f(sR)} ${f(sT)} ${f(sR)} ${f(sT + 7)} V${f(CH + 2)} Z`;
-    const pad = `<rect x="${f(cx - padW / 2)}" y="${f(padY)}" width="${f(padW)}" height="${f(padH)}" rx="5" fill="#050607" stroke="url(#chromeEdge)" stroke-width="1"/>`
-      + `<ellipse cx="${f(cx)}" cy="${f(padY + padH / 2)}" rx="${f(padH * .62)}" ry="${f(padH * .3)}" fill="none" stroke="rgba(232,228,220,.14)"/><ellipse cx="${f(cx)}" cy="${f(padY + padH / 2)}" rx="${f(padH * .34)}" ry="${f(padH * .16)}" fill="none" stroke="rgba(232,228,220,.1)"/>`
-      + `<circle class="ambf" cx="${f(cx + padW / 2 - 7)}" cy="${f(padY + 5)}" r="1.4"/>`;
+    const pad = padW < 60 ? '' : `<rect x="${f(pcx - padW / 2)}" y="${f(padY)}" width="${f(padW)}" height="${f(padH)}" rx="5" fill="#050607" stroke="url(#chromeEdge)" stroke-width="1"/>`
+      + `<ellipse cx="${f(pcx)}" cy="${f(padY + padH / 2)}" rx="${f(padH * .62)}" ry="${f(padH * .3)}" fill="none" stroke="rgba(232,228,220,.14)"/><ellipse cx="${f(pcx)}" cy="${f(padY + padH / 2)}" rx="${f(padH * .34)}" ry="${f(padH * .16)}" fill="none" stroke="rgba(232,228,220,.1)"/>`
+      + `<circle class="ambf" cx="${f(pcx + padW / 2 - 7)}" cy="${f(padY + 5)}" r="1.4"/>`;
     // the ambient strip runs on down each door, and a slim speaker grille sits on the dash top between the screens
     const door = mir => { const X = x => mir ? W2 - x : x; return `M${f(X(0))} ${f(ySideLow)} C${f(X(W2 * .012))} ${f(ySideLow + CH * .06)}, ${f(X(W2 * .03))} ${f(CH * .86)}, ${f(X(W2 * .036))} ${f(CH + 2)}`; };
     const gy = Math.max(6, dip - CH * .2), gw = Math.min(150, (sc.l - c.r) * 1.1);
