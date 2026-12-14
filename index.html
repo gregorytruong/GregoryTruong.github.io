@@ -210,7 +210,13 @@ a { color: var(--ambient); }
   background: linear-gradient(172deg, #0a0f1a, #050810 60%); border: 1px solid rgba(214,216,222,.26); border-radius: 6px; overflow: hidden;
   box-shadow: 0 0 0 5px #08090b, 0 0 0 6px rgba(232,228,220,.07), inset 0 14px 14px -10px rgba(0,0,0,.75); z-index: 2;
 }
-.screen .mk { position: absolute; width: 0; height: 0; pointer-events: none; }
+/* the gauge screen gets the same treatment: swept top-left corner where the brow falls to the door, leaned back and turned to face the driver */
+@media (min-width: 801px) {
+  .cluster { border-top-left-radius: var(--scr-rx) var(--scr-ry); transform: perspective(1000px) rotateY(7deg) rotateX(9deg); transform-origin: 0% 60%;
+    background: radial-gradient(120% 90% at 70% 0%, rgba(120,150,200,.06), transparent 60%), linear-gradient(172deg, #10131a, #07090d 60%);
+    box-shadow: 0 0 0 4px #050607, 0 0 0 5px rgba(232,228,220,.1), inset 0 16px 16px -10px rgba(0,0,0,.8), inset 0 -1px 0 rgba(255,255,255,.05); }
+}
+.screen .mk, .cluster .mk { position: absolute; width: 0; height: 0; pointer-events: none; }
 .apps { display: flex; order: 3; border-top: 1px solid rgba(232,228,220,0.08); background: rgba(255,255,255,.02); }
 /* a faint reflection across both screens' glass, cut off sharply the way a window's light falls on a display */
 .screen::after, .cluster::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
@@ -225,9 +231,9 @@ a { color: var(--ambient); }
 /* on a laptop or desktop the apps are a row of real switches set into the trim under the screen, each one labelled; the lit bar marks the one that's on */
 @media (min-width: 801px) {
   /* the top-right corner sweeps down and away, following the leather brow as it falls toward the door */
-  /* and it is laid into the dash in 3D: leaned back with the dash top and turned toward the driver, so its far edge falls away with the brow */
+  /* and it is laid into the dash in 3D: leaned back with the dash top and turned to face the driver, its near edge larger */
   .screen { overflow: visible; grid-template-rows: minmax(0, 1fr); border-top-right-radius: var(--scr-rx) var(--scr-ry);
-    transform: perspective(1000px) rotateY(12deg) rotateX(10deg); transform-origin: 0% 60%;
+    transform: perspective(1000px) rotateY(-10deg) rotateX(9deg); transform-origin: 100% 60%;
     background: radial-gradient(120% 90% at 30% 0%, rgba(120,150,200,.07), transparent 60%), linear-gradient(172deg, #0a0f1a, #050810 60%);
     box-shadow: 0 0 0 4px #050607, 0 0 0 5px rgba(232,228,220,.1), inset 0 16px 16px -10px rgba(0,0,0,.8), inset 0 -1px 0 rgba(255,255,255,.05); }
   .screen .view { border-radius: inherit; }
@@ -1353,26 +1359,34 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const yLow = Math.max(c.b, sc.b + 34) + P + 13, ySideLow = CH * .72;
     // the centre screen's swept top-right corner, grown by the cut-out's margin so the pocket and the brow wrap it evenly
     const cs = getComputedStyle(ck), rx = (parseFloat(cs.getPropertyValue('--scr-rx')) || 0) + P, ry = (parseFloat(cs.getPropertyValue('--scr-ry')) || 0) + P;
-    // the screen is turned in 3D, so trace its cut-out in the screen's own plane: a marker placed at each local point reports where it lands on the page
-    const scr = document.querySelector('.screen'), sw0 = scr.offsetWidth, sh0 = scr.offsetHeight, hb = sh0 + 42;
-    let mk = scr.querySelector('.mk'); if (!mk) { mk = document.createElement('i'); mk.className = 'mk'; mk.setAttribute('aria-hidden', 'true'); scr.appendChild(mk); }
-    const proj = (x, y) => { mk.style.left = (x - 1) + 'px'; mk.style.top = (y - 1) + 'px'; const r = mk.getBoundingClientRect(); return [r.left - cb.left, r.top - cb.top]; };
+    // both screens are turned in 3D, so each cut-out is traced in its screen's own plane: a marker placed at a local point reports where it lands on the page
     const arc = (cx0, cy0, ax, ay, a0, a1, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx0 + ax * Math.cos(a), cy0 + ay * Math.sin(a)]; });
-    const PI = Math.PI, pts = l => l.map(([x, y]) => proj(x, y)), poly = a => a.map((q, i) => `${i ? 'L' : 'M'}${f(q[0])} ${f(q[1])}`).join(' ');
-    // the housing outline: rounded corners, with the swept corner at top right; it reaches down past the app keys
-    const R = 16, hx0 = -P, hx1 = sw0 + P, hy0 = -P, hy1 = hb;
-    const housing = pts([...arc(hx0 + R, hy0 + R, R, R, PI, 1.5 * PI), ...arc(hx1 - rx, hy0 + ry, rx, ry, 1.5 * PI, 2 * PI, 12), ...arc(hx1 - R, hy1 - R, R, R, 0, .5 * PI), ...arc(hx0 + R, hy1 - R, R, R, .5 * PI, PI)]);
-    // the brow follows the top edge and the swept corner, 6px further out
-    const browP = pts([[-6, hy0 - 6], ...arc(hx1 - rx, hy0 + ry, rx + 6, ry + 6, 1.5 * PI, 2 * PI, 12)]);
-    const [eX, eY] = browP[browP.length - 1], xR = eX - 6, fY = Math.max(ySide, eY + 4);
-    const bL = browP[0];
-    // top edge: from the door, up over the cluster, down between the screens, up over the centre screen, back down to the other door
-    const top = `M0 ${f(ySide)} C${f(c.l * .45)} ${f(ySide)}, ${f(c.l - 46)} ${f(b1)}, ${f(c.l - 6)} ${f(b1)} L${f(c.r + 6)} ${f(b1)} C${f(c.r + 34)} ${f(b1)}, ${f(mid - 16)} ${f(dip)}, ${f(mid)} ${f(dip)} C${f(mid + 16)} ${f(dip)}, ${f(bL[0] - 28)} ${f(bL[1])}, ${f(bL[0])} ${f(bL[1])} ${poly(browP.slice(1)).replace(/^M/, 'L')} C${f(xR + 6)} ${f(eY + 7)}, ${f(xR + 16)} ${f(fY)}, ${f(xR + 40)} ${f(fY)} C${f(xR + (W2 - xR) * .45)} ${f(fY)}, ${f(W2 - (W2 - xR) * .2)} ${f(ySide)}, ${f(W2)} ${f(ySide)}`;
+    const PI = Math.PI, R = 16, poly = a => a.map((q, i) => `${i ? 'L' : 'M'}${f(q[0])} ${f(q[1])}`).join(' ');
+    const trace = (q, extra, sweepLeft) => {
+      const e = document.querySelector(q), w = e.offsetWidth, h = e.offsetHeight;
+      let mk = e.querySelector('.mk'); if (!mk) { mk = document.createElement('i'); mk.className = 'mk'; mk.setAttribute('aria-hidden', 'true'); e.appendChild(mk); }
+      const pts = l => l.map(([x, y]) => { mk.style.left = (x - 1) + 'px'; mk.style.top = (y - 1) + 'px'; const r = mk.getBoundingClientRect(); return [r.left - cb.left, r.top - cb.top]; });
+      const x0 = -P, x1 = w + P, y0 = -P, y1 = h + extra;
+      // the housing: rounded corners, with the swept corner on the side where the brow falls away toward the door
+      const tl = sweepLeft ? arc(x0 + rx, y0 + ry, rx, ry, PI, 1.5 * PI, 12) : arc(x0 + R, y0 + R, R, R, PI, 1.5 * PI);
+      const tr = sweepLeft ? arc(x1 - R, y0 + R, R, R, 1.5 * PI, 2 * PI) : arc(x1 - rx, y0 + ry, rx, ry, 1.5 * PI, 2 * PI, 12);
+      const housing = pts([...tl, ...tr, ...arc(x1 - R, y1 - R, R, R, 0, .5 * PI), ...arc(x0 + R, y1 - R, R, R, .5 * PI, PI)]);
+      // the brow runs 6px outside the top edge and wraps the swept corner
+      const brow = pts(sweepLeft ? [...arc(x0 + rx, y0 + ry, rx + 6, ry + 6, PI, 1.5 * PI, 12), [w + 6, y0 - 6]] : [[-6, y0 - 6], ...arc(x1 - rx, y0 + ry, rx + 6, ry + 6, 1.5 * PI, 2 * PI, 12)]);
+      const lp = pts([[x0 + 10, y1 - .5], [x1 - 10, y1 - .5], [4, h + 4.5], [w - 4, h + 4.5]]);
+      return { d: poly(housing) + ' Z', brow, lip: `M${f(lp[0][0])} ${f(lp[0][1])} L${f(lp[1][0])} ${f(lp[1][1])}`, hair: `M${f(lp[2][0])} ${f(lp[2][1])} L${f(lp[3][0])} ${f(lp[3][1])}` };
+    };
+    const p1 = trace('.cluster', P, true), p2 = trace('.screen', 42, false);
+    const S = p1.brow[0], cE = p1.brow[p1.brow.length - 1], fYL = Math.max(ySide, S[1] + 4);
+    const bL = p2.brow[0], [eX, eY] = p2.brow[p2.brow.length - 1], xR = eX - 6, fY = Math.max(ySide, eY + 4);
+    // top edge: from the door, up round the cluster, down between the screens, up round the centre screen, back down to the other door
+    const top = `M0 ${f(ySide)} C${f((S[0] - 34) * .3)} ${f(ySide)}, ${f((S[0] - 34) * .6)} ${f(fYL)}, ${f(S[0] - 34)} ${f(fYL)} C${f(S[0] - 10)} ${f(fYL)}, ${f(S[0])} ${f(S[1] + 7)}, ${f(S[0])} ${f(S[1])} ${poly(p1.brow.slice(1)).replace(/^M/, 'L')}`
+      + ` C${f(cE[0] + 28)} ${f(cE[1])}, ${f(mid - 16)} ${f(dip)}, ${f(mid)} ${f(dip)} C${f(mid + 16)} ${f(dip)}, ${f(bL[0] - 28)} ${f(bL[1])}, ${f(bL[0])} ${f(bL[1])} ${poly(p2.brow.slice(1)).replace(/^M/, 'L')}`
+      + ` C${f(xR + 6)} ${f(eY + 7)}, ${f(xR + 16)} ${f(fY)}, ${f(xR + 40)} ${f(fY)} C${f(xR + (W2 - xR) * .45)} ${f(fY)}, ${f(W2 - (W2 - xR) * .2)} ${f(ySide)}, ${f(W2)} ${f(ySide)}`;
     const low = `L${f(W2)} ${f(ySideLow)} C${f(W2 * .8)} ${f(yLow)}, ${f(W2 * .2)} ${f(yLow)}, 0 ${f(ySideLow)} Z`;
     const lowEdge = `M0 ${f(ySideLow)} C${f(W2 * .2)} ${f(yLow)}, ${f(W2 * .8)} ${f(yLow)}, ${f(W2)} ${f(ySideLow)}`;
-    const pocket = (r, rad, tx = rad, ty = rad) => { const x = r.l - P, y = r.t - P, w = r.r - r.l + 2 * P, h = r.b - r.t + 2 * P; return { x, y, w, h, d: `M${f(x + rad)} ${f(y)} H${f(x + w - tx)} A${f(tx)} ${f(ty)} 0 0 1 ${f(x + w)} ${f(y + ty)} V${f(y + h - rad)} Q${f(x + w)} ${f(y + h)} ${f(x + w - rad)} ${f(y + h)} H${f(x + rad)} Q${f(x)} ${f(y + h)} ${f(x)} ${f(y + h - rad)} V${f(y + rad)} Q${f(x)} ${f(y)} ${f(x + rad)} ${f(y)} Z` }; };
-    const ap = rel('.apps'), p1 = pocket(c, 16), hb2 = pts([[hx0 + 10, hy1 - .5], [hx1 - 10, hy1 - .5]]), p2 = { d: poly(housing) + ' Z', lip: `M${f(hb2[0][0])} ${f(hb2[0][1])} L${f(hb2[1][0])} ${f(hb2[1][1])}` };
-    const lip = p => p.lip || `M${f(p.x + 10)} ${f(p.y + p.h - .5)} H${f(p.x + p.w - 10)}`;
+    const ap = rel('.apps');
+    const lip = p => p.lip;
     // the trim band, lit ambient strip and soft-touch lower panel all follow the fascia's lower edge
     const bz = (t, a0, a1, a2, a3) => { const u = 1 - t; return u * u * u * a0 + 3 * u * u * t * a1 + 3 * u * t * t * a2 + t * t * t * a3; };
     const yAt = x => { let lo = 0, hi = 1; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; bz(m, 0, W2 * .2, W2 * .8, W2) < x ? lo = m : hi = m; } return bz(lo, ySideLow, yLow, yLow, ySideLow); };
@@ -1381,8 +1395,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const spill = `${edge(2)} L${f(W2)} ${f(ySideLow + CH * .14)} C${f(W2 * .8)} ${f(yLow + CH * .14)}, ${f(W2 * .2)} ${f(yLow + CH * .14)}, 0 ${f(ySideLow + CH * .14)} Z`;
     const lower = `${edge(0)} L${f(W2)} ${f(CH + 2)} L0 ${f(CH + 2)} Z`;
     // the app keys sit in the same cut-out as the screen, under a hairline
-    const hl = pts([[4, sh0 + 4.5], [sw0 - 4, sh0 + 4.5]]);
-    const sw = ap.r > ap.l ? `<path d="M${f(hl[0][0])} ${f(hl[0][1])} L${f(hl[1][0])} ${f(hl[1][1])}" stroke="rgba(255,255,255,.07)" stroke-width="1"/>` : '';
+    const sw = ap.r > ap.l ? `<path d="${p2.hair}" stroke="rgba(255,255,255,.07)" stroke-width="1"/>` : '';
     const cx = (sc.l + sc.r) / 2;
     // a floating console under the centre screen: a slab lit from underneath, with a wireless charging pad in the middle
     const sL = sc.l + 4, sR = sc.r - 4, sT = yLow + 3, padW = Math.min(96, W2 * .94 - sc.r - 40), padH = 24, padY = CH * .79, pcx = sc.r + 28 + padW / 2;
