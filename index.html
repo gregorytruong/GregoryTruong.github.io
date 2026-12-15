@@ -211,6 +211,24 @@ a { color: var(--ambient); }
   background: linear-gradient(172deg, #0a0f1a, #050810 60%); border: 1px solid rgba(214,216,222,.26); border-radius: 6px; overflow: hidden;
   box-shadow: 0 0 0 5px #08090b, 0 0 0 6px rgba(232,228,220,.07), inset 0 14px 14px -10px rgba(0,0,0,.75); z-index: 2;
 }
+/* the strip of glass between the gauges and the touchscreen shows what's playing */
+.np { display: none; }
+@media (min-width: 961px) {
+  .cockpit .np { position: absolute; left: calc(13% + var(--cw) + 12px); width: calc(var(--sl) - 13% - var(--cw) - 24px); bottom: 43%; height: 40%; z-index: 2;
+    display: flex; flex-direction: column; justify-content: flex-start; padding-top: 14px; box-sizing: border-box; align-items: center; gap: 5px; text-align: center; border-radius: 8px;
+    background: linear-gradient(172deg, #0b0e14, #040508 60%); box-shadow: inset 0 10px 12px -8px rgba(0,0,0,.7);
+    font: 500 8px/1.2 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fog); white-space: nowrap; overflow: hidden; }
+  .np b { font: 600 11px/1.2 var(--f-mono); letter-spacing: .02em; text-transform: none; color: var(--ink); }
+  .np em { font-style: normal; }
+  .np .eq { display: flex; align-items: flex-end; gap: 3px; height: 16px; }
+  .np .eq u { width: 3px; height: 100%; background: var(--cabin); opacity: .35; transform: scaleY(.25); transform-origin: bottom; transition: background .4s; }
+  .np.on .eq u { opacity: .9; animation: eq 1.1s ease-in-out infinite alternate; }
+  .np.on .eq u:nth-child(2) { animation-delay: -.4s; animation-duration: .8s; } .np.on .eq u:nth-child(3) { animation-delay: -.7s; animation-duration: 1.3s; }
+  .np.on .eq u:nth-child(4) { animation-delay: -.2s; animation-duration: .9s; } .np.on .eq u:nth-child(5) { animation-delay: -.9s; animation-duration: 1.2s; }
+}
+@keyframes eq { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .np.on .eq u { animation: none; transform: scaleY(.7); } }
+.driving .np { opacity: .35; }
 .apps { display: flex; order: 3; border-top: 1px solid rgba(232,228,220,0.08); background: rgba(255,255,255,.02); }
 /* a faint reflection across both screens' glass, cut off sharply the way a window's light falls on a display */
 .screen::after, .cluster::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
@@ -862,6 +880,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     <button type="button" data-trim="ivory" style="--c:#cfc6b6" aria-label="Ivory leather"></button></div>
   </div>
 
+  <div class="np" id="np" aria-hidden="true"><span>Now playing</span><b id="npName">Neon Exit</b><i class="eq"><u></u><u></u><u></u><u></u><u></u></i><em id="npState">Paused</em></div>
   <div class="screen" id="screen">
     <nav class="apps" aria-label="Car screen apps">
       <button type="button" data-app="map" aria-pressed="true">Route</button>
@@ -1172,7 +1191,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     if (!isStation(id)) return;
     station = id; store('g2-station', id);
     const st = STATIONS[id];
-    document.getElementById('stName').textContent = st.name; document.getElementById('stSub').textContent = st.sub;
+    document.getElementById('stName').textContent = st.name; document.getElementById('npName').textContent = st.name; document.getElementById('stSub').textContent = st.sub;
     document.querySelectorAll('[data-station]').forEach(b => b.setAttribute('aria-pressed', b.dataset.station === id));
     if (ac) applyStation(false);
     if (announce) { toast.textContent = st.name + (compact.matches ? ' · tap Music for next' : ''); toast.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('show'), 1600); }
@@ -1211,6 +1230,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     if (ac) { if (on) ac.resume(); master.gain.setTargetAtTime(on ? .6 : 0, ac.currentTime, .6); if (!on) setTimeout(() => { if (!soundOn) ac.suspend(); }, 2500); }
     soundBtn.setAttribute('aria-pressed', on); soundBtn.textContent = on ? 'Sound on' : 'Sound off';
     document.getElementById('musicState').textContent = on ? 'Playing' : 'Paused';
+    document.getElementById('npState').textContent = on ? 'Playing' : 'Paused'; document.getElementById('np').classList.toggle('on', on);
     document.getElementById('playIcon').setAttribute('d', on ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z');
     document.getElementById('playBtn').setAttribute('aria-label', on ? 'Pause music' : 'Play music');
     const mb = document.querySelector('[data-app="music"]'); mb.classList.toggle('live', on); mb.textContent = on ? 'Music on' : 'Music';
