@@ -215,7 +215,7 @@ a { color: var(--ambient); }
 @media (min-width: 801px) {
   .cluster { border-top-left-radius: var(--scr-rx) var(--scr-ry);
     background: radial-gradient(120% 90% at 70% 0%, rgba(120,150,200,.06), transparent 60%), linear-gradient(172deg, #10131a, #07090d 60%);
-    box-shadow: 0 0 0 4px #050607, 0 0 0 5px rgba(232,228,220,.1), inset 0 16px 16px -10px rgba(0,0,0,.8), inset 0 -1px 0 rgba(255,255,255,.05); }
+    box-shadow: 0 0 0 4px #050607, 0 0 0 5px rgba(232,228,220,.1), inset 0 16px 16px -10px rgba(0,0,0,.8), inset 12px 0 14px -10px rgba(0,0,0,.7), inset -12px 0 14px -10px rgba(0,0,0,.7), inset 0 -1px 0 rgba(255,255,255,.05); }
 }
 .screen .mk, .cluster .mk { position: absolute; width: 0; height: 0; pointer-events: none; }
 .apps { display: flex; order: 3; border-top: 1px solid rgba(232,228,220,0.08); background: rgba(255,255,255,.02); }
@@ -234,8 +234,8 @@ a { color: var(--ambient); }
   /* the top-right corner sweeps down and away, following the leather brow as it falls toward the door */
   .screen { overflow: visible; grid-template-rows: minmax(0, 1fr); border-top-right-radius: var(--scr-rx) var(--scr-ry);
     background: radial-gradient(120% 90% at 30% 0%, rgba(120,150,200,.07), transparent 60%), linear-gradient(172deg, #0a0f1a, #050810 60%);
-    box-shadow: 0 0 0 4px #050607, 0 0 0 5px rgba(232,228,220,.1), inset 0 16px 16px -10px rgba(0,0,0,.8), inset 0 -1px 0 rgba(255,255,255,.05); }
-  .screen .view { border-radius: inherit; }
+    box-shadow: 0 0 0 4px #050607, 0 0 0 5px rgba(232,228,220,.1), inset 0 16px 16px -10px rgba(0,0,0,.8), inset 12px 0 14px -10px rgba(0,0,0,.7), inset -12px 0 14px -10px rgba(0,0,0,.7), inset 0 -1px 0 rgba(255,255,255,.05); }
+  .screen .view { border-radius: inherit; padding-top: 13px; } .screen .stops { row-gap: 2px; } /* clear of the hood that hangs over the top of the glass */
   .screen .vhead { padding-right: calc(var(--scr-rx) * .5); }
   .apps { position: absolute; left: 0; right: 0; top: calc(100% + 9px); height: 26px; gap: 4px; border: 0; background: none; }
   .apps button { flex: 1 1 0; height: 26px; padding: 0 6px; border: 1px solid rgba(214,216,222,.2); border-radius: 3px; background: linear-gradient(#17191d, #0a0b0d);
@@ -1438,6 +1438,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     <path d="${p1.d}" fill="rgba(0,0,0,.45)" transform="translate(0 5)"/><path d="${p2.d}" fill="rgba(0,0,0,.45)" transform="translate(0 5)"/>
     <path d="${p1.d}" fill="none" stroke="url(#fxRim)" stroke-width="7"/><path d="${p2.d}" fill="none" stroke="url(#fxRim)" stroke-width="7"/>
     <path d="${p1.d}" fill="url(#fxPocket)"/><path d="${p2.d}" fill="url(#fxPocket)"/>
+    <clipPath id="pk1"><path d="${p1.d}"/></clipPath><clipPath id="pk2"><path d="${p2.d}"/></clipPath>
+    <path d="${p1.d}" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="22" clip-path="url(#pk1)"/><path d="${p2.d}" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="22" clip-path="url(#pk2)"/>
     <path d="${p1.d}" fill="none" stroke="rgba(0,0,0,.85)" stroke-width="2"/><path d="${p2.d}" fill="none" stroke="rgba(0,0,0,.85)" stroke-width="2"/>
     <path d="${lip(p1)}" stroke="rgba(255,255,255,.14)" stroke-width="1"/><path d="${lip(p2)}" stroke="rgba(255,255,255,.14)" stroke-width="1"/>
     ${sw}
@@ -1451,16 +1453,16 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     let hood = document.getElementById('hood');
     if (!hood) { hood = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); hood.id = 'hood'; hood.setAttribute('class', 'fascia hood'); hood.setAttribute('aria-hidden', 'true'); ck.appendChild(hood); }
     hood.setAttribute('viewBox', `0 0 ${f(W2)} ${f(CH)}`);
-    const hoodOf = (p, r, k) => { const lipY = p.top0 + 5; return `<clipPath id="hc${k}"><rect x="0" y="0" width="${f(W2)}" height="${f(lipY)}"/></clipPath>
-      <clipPath id="hg${k}"><rect x="${f(r.l)}" y="${f(lipY)}" width="${f(r.r - r.l)}" height="26"/></clipPath>
-      <g clip-path="url(#hg${k})"><rect x="${f(r.l)}" y="${f(lipY)}" width="${f(r.r - r.l)}" height="26" fill="url(#hShade)"/></g>
+    const hoodOf = (p, r, k) => { const lipY = p.top0 + 9; return `<clipPath id="hc${k}"><rect x="0" y="0" width="${f(W2)}" height="${f(lipY)}"/></clipPath>
+      <clipPath id="hg${k}"><rect x="${f(r.l)}" y="${f(lipY)}" width="${f(r.r - r.l)}" height="44"/></clipPath>
+      <g clip-path="url(#hg${k})"><rect x="${f(r.l)}" y="${f(lipY)}" width="${f(r.r - r.l)}" height="44" fill="url(#hShade)"/></g>
       <g clip-path="url(#hc${k})"><path class="leather" d="${p.outer}"/><path d="${p.outer}" fill="url(#hLth)"/>
         <path d="${p.outer}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
         <path d="${p.outer}" fill="none" stroke="rgba(236,214,186,.28)" stroke-width="1" stroke-dasharray="3 4" transform="translate(0 6)"/></g>
       <path d="M${f(r.l - P - 6)} ${f(lipY - 2.5)} H${f(r.r + P + 6)}" stroke="rgba(255,255,255,.16)" stroke-width="1" clip-path="url(#hc${k})"/>`; };
     hood.innerHTML = `<defs>
       <linearGradient id="hLth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".08" stop-color="#fff" stop-opacity=".03"/><stop offset=".16" stop-color="#000" stop-opacity=".25"/><stop offset=".3" stop-color="#000" stop-opacity=".6"/></linearGradient>
-      <linearGradient id="hShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset=".35" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+      <linearGradient id="hShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset=".3" stop-color="#000" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
     </defs>${hoodOf(p1, c, 1)}${hoodOf(p2, sc, 2)}`;
   }
   function resize() {
