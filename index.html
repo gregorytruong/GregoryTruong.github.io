@@ -105,7 +105,7 @@ a { color: var(--ambient); }
 .roof { position: absolute; top: 0; left: 0; right: 0; height: var(--hh); }
 .roof svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .stars { position: absolute; inset: 0 0 34% 0; overflow: hidden; }
-.side { position: absolute; top: 0; bottom: calc(var(--ch) - 38px); width: var(--pw); }
+.side { position: absolute; top: 0; bottom: calc(var(--ch) - 2px); width: var(--pw); }
 .side.l { left: 0; } .side.r { right: 0; }
 .side svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .smir { display: none; position: absolute; bottom: 2%; width: 44%; aspect-ratio: 1.55; padding: 5px; background: linear-gradient(#1a1b20, #0b0c0f); border-radius: 46% 40% 34% 44% / 52% 46% 54% 48%; }
@@ -128,20 +128,23 @@ a { color: var(--ambient); }
 
 /* ---------- cockpit: dash, yoke, cluster, centre screen ---------- */
 .cockpit {
+  --scr-rx: 46px; --scr-ry: 22px; /* the centre screen's swept top-right corner (CSS and the dash cut-out share it) */
   --cw: min(clamp(300px, 30vw, 440px), calc(var(--ch) * 1.95));
-  --sl: max(calc(13% + var(--cw) * 1.27), 46%); --sw: min(clamp(320px, 33vw, 500px), calc(100% - var(--sl) - 80px)); /* the centre touchscreen: set into the middle of the dash, just past the wheel's rim */
+  --sl: calc(13% + var(--cw) * 1.27); --sw: max(340px, min(clamp(340px, 33vw, 480px), calc(82% - var(--sl)))); /* the touchscreen: right after the gauges in the same glass, ending just past the middle of the dash */
   position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--ch) + env(safe-area-inset-bottom, 0px));
   z-index: 3; pointer-events: none; font-family: var(--f-mono);
 }
 .cockpit .dash { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .fascia { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; z-index: 0; }
 .fascia .leather { fill: var(--trim); }
+.fascia .ring { fill: none; stroke: var(--cabin); stroke-width: 1.3; stroke-opacity: .9; transition: stroke .4s; }
+.fascia.hood { z-index: 2; pointer-events: none; } /* the leather hood over both screens: drawn after them, so it hangs over the top of the glass */
+.fascia .cab { stop-color: var(--cabin); } .fascia .ambf { fill: var(--cabin); }
 @media (max-width: 800px) { .fascia { display: none; } }
-.aclock { position: absolute; bottom: 44%; left: calc(var(--sl) + var(--sw) + 30px); width: clamp(50px, 4.4vw, 64px); aspect-ratio: 1; z-index: 1; }
+.aclock { position: absolute; top: 77.5%; left: calc(var(--sl) + var(--sw) / 2); transform: translate(-50%, -50%); width: calc(var(--ch) * .14); aspect-ratio: 1; z-index: 1; } /* between the centre vents */
 .aclock svg { width: 100%; height: 100%; display: block; }
 .aclock .hand { stroke: #e8e4dc; stroke-linecap: round; }
 .aclock .sec { stroke: var(--cabin); transition: stroke .4s; }
-@media (max-width: 1199px) { .aclock { display: none; } }
 /* neon from the street sweeping over the dash as signs go by */
 .sweep { position: absolute; inset: 6% 0 0 0; -webkit-mask-image: linear-gradient(transparent, #000 16%); mask-image: linear-gradient(transparent, #000 16%); pointer-events: none; z-index: 1; mix-blend-mode: screen; opacity: var(--sa, 0);
   background: radial-gradient(42% 150% at var(--sx, 50%) 10%, var(--sc, #000), transparent 72%); }
@@ -153,7 +156,7 @@ a { color: var(--ambient); }
 @media (max-width: 720px) { .sweep { inset: 14% 0 0 0; } }
 @media (max-width: 800px) { .tsig.l { left: calc(50% - 40px); } .tsig.r { right: calc(50% - 40px); } .tsig { width: 11px; height: 9px; top: 7px; } }
 /* centre console: rotary gear selector and start button */
-.gearbox { position: absolute; bottom: 0; left: calc(var(--sl) + var(--sw) / 2); transform: translateX(-50%); width: clamp(80px, 7vw, 104px); height: 30%; z-index: 1; }
+.gearbox { position: absolute; bottom: 0; left: calc(var(--sl) + var(--sw) / 2); transform: translateX(-50%); width: clamp(56px, 5vw, 72px); height: 7.5%; z-index: 1; }
 .gearbox svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .gearbox text { font: 700 8.5px var(--f-mono); fill: #5f5c57; text-anchor: middle; }
 .gearbox text.on { fill: var(--cabin); transition: fill .3s; }
@@ -165,12 +168,12 @@ a { color: var(--ambient); }
 .vent { position: absolute; bottom: 50%; width: clamp(44px, 4.2vw, 62px); aspect-ratio: 1; z-index: 0; }
 .vent.l { left: 1.6%; } .vent.r { right: 1.6%; }
 .vent svg { width: 100%; height: 100%; display: block; }
-.vent .ring { fill: none; stroke: var(--cabin); stroke-width: 2.5; transition: stroke .4s; }
-.keys { position: absolute; left: var(--sl); bottom: 4%; width: var(--sw); height: 9%; min-height: 20px; pointer-events: none; display: flex; justify-content: space-between; align-items: center; }
-.keys .kg { pointer-events: auto; height: 100%; display: flex; align-items: center; gap: 6px; padding: 0 10px; box-sizing: border-box; background: #08090b; border: 1px solid rgba(214,216,222,.16); border-radius: 4px;
+.vent .ring { fill: none; stroke: var(--cabin); stroke-width: 1.3; stroke-opacity: .9; transition: stroke .4s; }
+.keys { position: absolute; left: var(--sl); bottom: 0; width: var(--sw); height: 6.5%; min-height: 17px; pointer-events: none; display: flex; justify-content: space-between; align-items: center; }
+.keys .kg { pointer-events: auto; height: 100%; display: flex; align-items: center; gap: 6px; padding: 0 10px; box-sizing: border-box; background: linear-gradient(#0d0e11, #060708); border: 1px solid rgba(214,216,222,.22); border-radius: 4px;
   font: 500 9px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fog); }
 .keys span { margin-right: 4px; }
-.keys button { width: 24px; height: 100%; max-height: 20px; padding: 0; border: 1px solid rgba(232,228,220,.16); border-radius: 3px; background: #0d0f12; cursor: pointer; display: grid; place-items: center; }
+.keys button { width: 24px; height: 100%; max-height: 20px; padding: 0; border: 1px solid rgba(214,216,222,.38); border-radius: 3px; background: linear-gradient(#1c1e22, #0a0b0d); box-shadow: inset 0 1px 0 rgba(255,255,255,.14); cursor: pointer; display: grid; place-items: center; }
 .keys button::after { content: ""; width: 10px; height: 3px; border-radius: 1px; background: var(--c); }
 .keys button[aria-pressed="true"] { border-color: var(--ink); }
 .yoke .lit { stroke: var(--cabin); transition: stroke .4s; }
@@ -189,7 +192,7 @@ a { color: var(--ambient); }
 .cluster .col.r { text-align: right; }
 .gears { display: flex; gap: 6px; font-size: 12px; letter-spacing: 0; }
 .gears span.on { color: var(--cabin); font-weight: 600; }
-.dial { position: relative; width: min(clamp(110px, 10vw, 150px), calc(var(--ch) * .5)); aspect-ratio: 1; max-width: 100%; }
+.dial { position: relative; width: min(clamp(96px, 10vw, 150px), calc(var(--ch) * .36)); aspect-ratio: 1; max-width: 100%; }
 .dial svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .dial .track { fill: none; stroke: rgba(232,228,220,.12); stroke-width: 6; stroke-linecap: round; }
 .dial .fill { fill: none; stroke: var(--cabin); stroke-width: 6; stroke-linecap: round; transition: stroke .3s; }
@@ -203,11 +206,29 @@ a { color: var(--ambient); }
 }
 .yoke svg { width: 100%; height: auto; display: block; overflow: visible; }
 .screen {
-  position: absolute; left: var(--sl); bottom: 20%; width: var(--sw); height: 62%;
+  position: absolute; left: var(--sl); bottom: 34%; width: var(--sw); height: 48%;
   pointer-events: auto; display: grid; grid-template-rows: minmax(0, 1fr) auto;
   background: linear-gradient(172deg, #0a0f1a, #050810 60%); border: 1px solid rgba(214,216,222,.26); border-radius: 6px; overflow: hidden;
   box-shadow: 0 0 0 5px #08090b, 0 0 0 6px rgba(232,228,220,.07), inset 0 14px 14px -10px rgba(0,0,0,.75); z-index: 2;
 }
+/* the strip of glass between the gauges and the touchscreen shows what's playing */
+.nowp { display: none; }
+@media (min-width: 961px) {
+  .nowp { position: absolute; left: calc(13% + var(--cw) + 12px); width: calc(var(--sl) - 13% - var(--cw) - 24px); bottom: 42%; height: 44%; z-index: 2;
+    display: flex; flex-direction: column; justify-content: flex-start; padding-top: 14px; box-sizing: border-box; align-items: center; gap: 5px; text-align: center; border-radius: 8px;
+    background: linear-gradient(172deg, #0b0e14, #040508 60%); box-shadow: inset 0 10px 12px -8px rgba(0,0,0,.7);
+    font: 500 8px/1.2 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fog); white-space: nowrap; overflow: hidden; }
+  .nowp b { font: 600 11px/1.2 var(--f-mono); letter-spacing: .02em; text-transform: none; color: var(--ink); }
+  .nowp em { font-style: normal; }
+  .nowp .eq { display: flex; align-items: flex-end; gap: 3px; height: 16px; }
+  .nowp .eq u { width: 3px; height: 100%; background: var(--cabin); opacity: .35; transform: scaleY(.25); transform-origin: bottom; transition: background .4s; }
+  .nowp.on .eq u { opacity: .9; animation: eq 1.1s ease-in-out infinite alternate; }
+  .nowp.on .eq u:nth-child(2) { animation-delay: -.4s; animation-duration: .8s; } .nowp.on .eq u:nth-child(3) { animation-delay: -.7s; animation-duration: 1.3s; }
+  .nowp.on .eq u:nth-child(4) { animation-delay: -.2s; animation-duration: .9s; } .nowp.on .eq u:nth-child(5) { animation-delay: -.9s; animation-duration: 1.2s; }
+}
+@keyframes eq { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .nowp.on .eq u { animation: none; transform: scaleY(.7); } }
+.driving .nowp { opacity: .35; }
 .apps { display: flex; order: 3; border-top: 1px solid rgba(232,228,220,0.08); background: rgba(255,255,255,.02); }
 /* a faint reflection across both screens' glass, cut off sharply the way a window's light falls on a display */
 .screen::after, .cluster::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
@@ -219,6 +240,24 @@ a { color: var(--ambient); }
 .apps button[aria-pressed="true"] { color: var(--ink); border-top-color: var(--cabin); background: rgba(255,255,255,.035); }
 .apps button:hover { color: var(--ink); }
 .apps button.live { color: var(--ambient); }
+/* on a laptop or desktop both screens sit behind one long sheet of glass high on the dash (the black frame is drawn with the dash),
+   and the apps are a row of chrome piano-key switches on the lower band, under the vents; the lit bar marks the one that's on */
+@media (min-width: 801px) {
+  .cluster, .screen { bottom: 42%; height: 44%; border: 0; border-radius: 8px; background: linear-gradient(172deg, #0b0e14, #040508 60%);
+    box-shadow: inset 0 10px 12px -8px rgba(0,0,0,.7); }
+  .screen { overflow: visible; grid-template-rows: minmax(0, 1fr); border-top-right-radius: var(--scr-rx) var(--scr-ry); }
+  .screen .view { border-radius: inherit; gap: 3px; }
+  .screen .stops { grid-template-rows: repeat(3, auto); grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 0; column-gap: 4px; } .screen .stops button { padding: 2px 0; white-space: nowrap; overflow: hidden; min-width: 0; } /* a wide, short display: the stops run in three columns */
+  .screen .vhead { padding-right: calc(var(--scr-rx) * .5); }
+  .screen .view { padding-top: 8px; padding-bottom: 6px; } .screen .view h4 { font-size: 13px; } .screen .view .fine { font-size: 9.5px; line-height: 1.35; }
+  .apps { position: absolute; left: 4%; right: 4%; top: 162%; height: clamp(18px, 12%, 24px); gap: 3px; border: 0; background: none; }
+  .apps button { flex: 1 1 0; height: 100%; padding: 0 6px; border: 1px solid rgba(236,238,242,.45); border-radius: 2px; background: linear-gradient(#5b5f66, #2c2f34 48%, #1c1e22 52%, #34373d);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 3px rgba(0,0,0,.6); font: 600 11px/1 var(--f-cond); letter-spacing: .12em; color: #e4e1da; text-shadow: 0 1px 0 rgba(0,0,0,.6); }
+  .apps button[aria-pressed="true"] { color: #fff; border-color: rgba(246,246,248,.7); background: linear-gradient(#6a6e76, #34373d 48%, #24262b 52%, #3c3f45); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 0 var(--cabin), 0 2px 3px rgba(0,0,0,.6); }
+  .apps button:active { transform: translateY(1px); }
+}
+@media (max-width: 1100px) and (min-width: 801px) { .apps { gap: 3px; } .apps button { padding: 0 3px; font-size: 11px; letter-spacing: .06em; } }
+@media (max-width: 900px) and (min-width: 801px) { .apps button { font-size: 10px; } }
 .view { padding: 9px 14px 8px; overflow: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent); min-width: 0; display: grid; align-content: start; gap: 5px; font-size: 12px; color: var(--ink); scrollbar-width: thin; }
 .view .vhead { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--fog); }
 .view .vhead b { color: var(--ambient); font-weight: 600; }
@@ -427,7 +466,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   .cluster .col b { font-size: 12px; }
   .cluster .col > div:last-child { display: none; }
 }
-@media (max-width: 960px) and (min-width: 801px) { .cockpit { --cw: 250px; --sw: 320px; --sl: calc(100% - 390px); } }
+@media (max-width: 960px) and (min-width: 801px) { .cockpit { --cw: 250px; --sl: calc(13% + 318px); --sw: calc(100% - var(--sl) - 60px); } }
 @media (max-width: 1150px) and (min-width: 801px) {
   .cluster .col.r { display: none; }
   .cluster { grid-template-columns: minmax(0, 1fr) auto; }
@@ -472,6 +511,13 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       <linearGradient id="pillarR" x1="1" y1=".3" x2=".25" y2="0"><stop offset="0" stop-color="#08090b"/><stop offset=".55" stop-color="#121318"/><stop offset="1" stop-color="#1e1f25"/></linearGradient>
       <linearGradient id="glassL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".035"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
       <linearGradient id="glassR" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".03"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <linearGradient id="ventRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b4b7be"/><stop offset=".35" stop-color="#4a4d53"/><stop offset=".55" stop-color="#17181c"/><stop offset=".8" stop-color="#6d7077"/><stop offset="1" stop-color="#2a2c31"/></linearGradient>
+      <radialGradient id="ventHub" cx=".38" cy=".34" r=".8"><stop offset="0" stop-color="#d8dbe0"/><stop offset=".45" stop-color="#6c6f76"/><stop offset="1" stop-color="#1f2125"/></radialGradient>
+      <linearGradient id="ventFin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2e3035"/><stop offset="1" stop-color="#0d0e11"/></linearGradient>
+      <linearGradient id="chromeEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4d7dc"/><stop offset=".5" stop-color="#5c5f65"/><stop offset="1" stop-color="#9da0a7"/></linearGradient>
+      <pattern id="perfD" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#1a1b1f"/><circle cx="1.5" cy="1.5" r=".85" fill="#030304"/></pattern>
+      <pattern id="perfF" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#1b1c20"/><circle cx="2" cy="2" r="1.05" fill="#030304"/></pattern>
+      <pattern id="brushed" width="240" height="2" patternUnits="userSpaceOnUse"><rect width="240" height="2" fill="none"/><path d="M0 .5 H90 M120 .5 H240 M30 1.5 H200" stroke="#fff" stroke-opacity=".07" stroke-width=".6"/></pattern>
     </defs>
   </svg>
   <div class="side l">
@@ -720,17 +766,17 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       <path class="amb" d="M0 22 C 22 25, 37 48, 46 200" fill="none" stroke-width="1.6" stroke-opacity=".75" vector-effect="non-scaling-stroke"/>
       <path class="wash" d="M0 22 C 22 25, 37 48, 46 200" fill="none" stroke-width="10" vector-effect="non-scaling-stroke"/>
       <path d="M10 116 C 20 116, 28 122, 32 134" fill="none" stroke="#9a968e" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-      <ellipse cx="18" cy="160" rx="14" ry="22" fill="#08090b" stroke="rgba(232,228,220,.18)" stroke-dasharray="1 2" vector-effect="non-scaling-stroke"/>
+      <ellipse cx="18" cy="160" rx="14" ry="22" fill="url(#perfD)" stroke="rgba(214,216,222,.35)" vector-effect="non-scaling-stroke"/>
       <path class="leather" d="M1000 6 C 974 9, 956 34, 944 200 L1000 200 Z"/><path d="M1000 6 C 974 9, 956 34, 944 200 L1000 200 Z" fill="url(#leatherShade)"/>
       <path d="M1000 6 C 974 9, 956 34, 944 200" fill="none" stroke="rgba(232,228,220,.14)" stroke-width="1" vector-effect="non-scaling-stroke"/>
       <path class="amb" d="M1000 22 C 978 25, 963 48, 954 200" fill="none" stroke-width="1.6" stroke-opacity=".75" vector-effect="non-scaling-stroke"/>
       <path class="wash" d="M1000 22 C 978 25, 963 48, 954 200" fill="none" stroke-width="10" vector-effect="non-scaling-stroke"/>
       <path d="M990 116 C 980 116, 972 122, 968 134" fill="none" stroke="#9a968e" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-      <ellipse cx="982" cy="160" rx="14" ry="22" fill="#08090b" stroke="rgba(232,228,220,.18)" stroke-dasharray="1 2" vector-effect="non-scaling-stroke"/>
+      <ellipse cx="982" cy="160" rx="14" ry="22" fill="url(#perfD)" stroke="rgba(214,216,222,.35)" vector-effect="non-scaling-stroke"/>
     </g>
     <g class="tweeter" fill="none" stroke="rgba(232,228,220,.22)" stroke-dasharray="1 2" vector-effect="non-scaling-stroke">
-      <ellipse cx="106" cy="52" rx="34" ry="8" fill="#060607" stroke="rgba(214,216,222,.42)" stroke-dasharray="none" vector-effect="non-scaling-stroke"/><ellipse cx="106" cy="52" rx="26" ry="6" vector-effect="non-scaling-stroke"/><ellipse cx="106" cy="52" rx="18" ry="4.2" vector-effect="non-scaling-stroke"/><ellipse cx="106" cy="52" rx="10" ry="2.4" vector-effect="non-scaling-stroke"/>
-      <ellipse cx="894" cy="52" rx="34" ry="8" fill="#060607" stroke="rgba(214,216,222,.42)" stroke-dasharray="none" vector-effect="non-scaling-stroke"/><ellipse cx="894" cy="52" rx="26" ry="6" vector-effect="non-scaling-stroke"/><ellipse cx="894" cy="52" rx="18" ry="4.2" vector-effect="non-scaling-stroke"/><ellipse cx="894" cy="52" rx="10" ry="2.4" vector-effect="non-scaling-stroke"/>
+      <ellipse cx="106" cy="52" rx="34" ry="8" fill="url(#perfD)" stroke="rgba(214,216,222,.42)" stroke-dasharray="none" vector-effect="non-scaling-stroke"/><ellipse cx="106" cy="52" rx="26" ry="6" vector-effect="non-scaling-stroke"/><ellipse cx="106" cy="52" rx="18" ry="4.2" vector-effect="non-scaling-stroke"/><ellipse cx="106" cy="52" rx="10" ry="2.4" vector-effect="non-scaling-stroke"/>
+      <ellipse cx="894" cy="52" rx="34" ry="8" fill="url(#perfD)" stroke="rgba(214,216,222,.42)" stroke-dasharray="none" vector-effect="non-scaling-stroke"/><ellipse cx="894" cy="52" rx="26" ry="6" vector-effect="non-scaling-stroke"/><ellipse cx="894" cy="52" rx="18" ry="4.2" vector-effect="non-scaling-stroke"/><ellipse cx="894" cy="52" rx="10" ry="2.4" vector-effect="non-scaling-stroke"/>
     </g>
     <linearGradient id="leatherShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></linearGradient>
     <path class="leather" d="M0 92 C 300 70, 700 70, 1000 92 L1000 200 L0 200 Z"/>
@@ -753,8 +799,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
 
   <svg class="fascia" id="fascia" aria-hidden="true"></svg>
   <div class="sweep" id="sweep" aria-hidden="true"></div>
-  <div class="vent l" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#08090b" stroke="#24262a" stroke-width="3"/><circle class="ring" cx="50" cy="50" r="40"/><g stroke="#2c2e33" stroke-width="3" stroke-linecap="round"><path d="M50 50 L50 14" transform="rotate(0 50 50)"/><path d="M50 50 L50 14" transform="rotate(30 50 50)"/><path d="M50 50 L50 14" transform="rotate(60 50 50)"/><path d="M50 50 L50 14" transform="rotate(90 50 50)"/><path d="M50 50 L50 14" transform="rotate(120 50 50)"/><path d="M50 50 L50 14" transform="rotate(150 50 50)"/><path d="M50 50 L50 14" transform="rotate(180 50 50)"/><path d="M50 50 L50 14" transform="rotate(210 50 50)"/><path d="M50 50 L50 14" transform="rotate(240 50 50)"/><path d="M50 50 L50 14" transform="rotate(270 50 50)"/><path d="M50 50 L50 14" transform="rotate(300 50 50)"/><path d="M50 50 L50 14" transform="rotate(330 50 50)"/></g><circle cx="50" cy="50" r="11" fill="#141518" stroke="#2c2e33" stroke-width="2"/></svg></div>
-  <div class="vent r" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#08090b" stroke="#24262a" stroke-width="3"/><circle class="ring" cx="50" cy="50" r="40"/><g stroke="#2c2e33" stroke-width="3" stroke-linecap="round"><path d="M50 50 L50 14" transform="rotate(0 50 50)"/><path d="M50 50 L50 14" transform="rotate(30 50 50)"/><path d="M50 50 L50 14" transform="rotate(60 50 50)"/><path d="M50 50 L50 14" transform="rotate(90 50 50)"/><path d="M50 50 L50 14" transform="rotate(120 50 50)"/><path d="M50 50 L50 14" transform="rotate(150 50 50)"/><path d="M50 50 L50 14" transform="rotate(180 50 50)"/><path d="M50 50 L50 14" transform="rotate(210 50 50)"/><path d="M50 50 L50 14" transform="rotate(240 50 50)"/><path d="M50 50 L50 14" transform="rotate(270 50 50)"/><path d="M50 50 L50 14" transform="rotate(300 50 50)"/><path d="M50 50 L50 14" transform="rotate(330 50 50)"/></g><circle cx="50" cy="50" r="11" fill="#141518" stroke="#2c2e33" stroke-width="2"/></svg></div>
+  <div class="vent l" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#030304"/><circle cx="50" cy="50" r="46.5" fill="url(#ventRing)"/><circle cx="50" cy="50" r="41.5" fill="#050607"/><circle class="ring" cx="50" cy="50" r="40.6"/><circle cx="50" cy="50" r="38.8" fill="#08090b"/><g><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(0.0 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(25.7 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(51.4 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(77.1 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(102.9 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(128.6 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(154.3 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(180.0 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(205.7 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(231.4 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(257.1 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(282.9 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(308.6 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(334.3 50 50)"/></g><circle cx="50" cy="50" r="13" fill="url(#ventHub)" stroke="#060708" stroke-width="1.2"/><circle cx="50" cy="50" r="4" fill="#111215" stroke="rgba(255,255,255,.25)" stroke-width=".6"/><path d="M14 30 A40 40 0 0 1 32 13" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/></svg></div>
+  <div class="vent r" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#030304"/><circle cx="50" cy="50" r="46.5" fill="url(#ventRing)"/><circle cx="50" cy="50" r="41.5" fill="#050607"/><circle class="ring" cx="50" cy="50" r="40.6"/><circle cx="50" cy="50" r="38.8" fill="#08090b"/><g><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(0.0 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(25.7 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(51.4 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(77.1 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(102.9 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(128.6 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(154.3 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(180.0 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(205.7 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(231.4 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(257.1 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(282.9 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(308.6 50 50)"/><path d="M48.6 38.2 Q52 26 57.6 12.6 L64.2 15 Q57.6 27.4 53.8 38.9 Z" fill="url(#ventFin)" stroke="rgba(255,255,255,.12)" stroke-width=".5" transform="rotate(334.3 50 50)"/></g><circle cx="50" cy="50" r="13" fill="url(#ventHub)" stroke="#060708" stroke-width="1.2"/><circle cx="50" cy="50" r="4" fill="#111215" stroke="rgba(255,255,255,.25)" stroke-width=".6"/><path d="M14 30 A40 40 0 0 1 32 13" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/></svg></div>
 
   <div class="aclock" aria-hidden="true">
     <svg viewBox="0 0 100 100">
@@ -834,6 +880,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     <button type="button" data-trim="ivory" style="--c:#cfc6b6" aria-label="Ivory leather"></button></div>
   </div>
 
+  <div class="nowp" id="np" aria-hidden="true"><span>Now playing</span><b id="npName">Neon Exit</b><i class="eq"><u></u><u></u><u></u><u></u><u></u></i><em id="npState">Paused</em></div>
   <div class="screen" id="screen">
     <nav class="apps" aria-label="Car screen apps">
       <button type="button" data-app="map" aria-pressed="true">Route</button>
@@ -1144,7 +1191,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     if (!isStation(id)) return;
     station = id; store('g2-station', id);
     const st = STATIONS[id];
-    document.getElementById('stName').textContent = st.name; document.getElementById('stSub').textContent = st.sub;
+    document.getElementById('stName').textContent = st.name; document.getElementById('npName').textContent = st.name; document.getElementById('stSub').textContent = st.sub;
     document.querySelectorAll('[data-station]').forEach(b => b.setAttribute('aria-pressed', b.dataset.station === id));
     if (ac) applyStation(false);
     if (announce) { toast.textContent = st.name + (compact.matches ? ' · tap Music for next' : ''); toast.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('show'), 1600); }
@@ -1183,6 +1230,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     if (ac) { if (on) ac.resume(); master.gain.setTargetAtTime(on ? .6 : 0, ac.currentTime, .6); if (!on) setTimeout(() => { if (!soundOn) ac.suspend(); }, 2500); }
     soundBtn.setAttribute('aria-pressed', on); soundBtn.textContent = on ? 'Sound on' : 'Sound off';
     document.getElementById('musicState').textContent = on ? 'Playing' : 'Paused';
+    document.getElementById('npState').textContent = on ? 'Playing' : 'Paused'; document.getElementById('np').classList.toggle('on', on);
     document.getElementById('playIcon').setAttribute('d', on ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z');
     document.getElementById('playBtn').setAttribute('aria-label', on ? 'Pause music' : 'Play music');
     const mb = document.querySelector('[data-app="music"]'); mb.classList.toggle('live', on); mb.textContent = on ? 'Music on' : 'Music';
@@ -1270,7 +1318,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const el = document.getElementById('glassEdge'); if (!el) return;
     const px = v => { const t = document.createElement('div'); t.style.cssText = `position:absolute;visibility:hidden;width:${v}`; document.body.appendChild(t); const w = t.getBoundingClientRect().width; t.remove(); return w; };
     const VW = innerWidth, VH = innerHeight, pw = px('var(--pw)'), hh = px('var(--hh)'), ch = px('var(--ch)'), sm = VW < 720;
-    const h = VH - (ch - 38), R = Math.max(16, Math.min(110, Math.min(VW, VH) * .09));
+    const h = VH - (ch - 2), R = Math.max(16, Math.min(110, Math.min(VW, VH) * .09));
     const PIL = { l: [.40, .58, .92, 1.18], r: [.26, .40, .66, .86] }; // each pillar's glass-side edge as a share of --pw, same curves as their SVGs: raked toward the dash, the driver's (left) one nearer the glass
     const bez = (c, t) => { const u = 1 - t; return u * u * u * c[0] + 3 * u * u * t * c[1] + 3 * u * t * t * c[2] + t * t * t * c[3]; };
     let pc = PIL.l; const pil = t => [bez(pc, t) * pw, bez([0, .4, .75, 1], t) * h];
@@ -1286,7 +1334,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     for (let i = 0; i <= 80; i++) { const x = pw - 2 + (VW - 2 * pw + 4) * i / 80; top += ` L${f(x)} ${f(topY(x))}`; bot += ` L${f(x)} ${f(botY(x))}`; topLine += (i ? 'L' : 'M') + f(x) + ' ' + f(topY(x) + 7); botLine += (i ? 'L' : 'M') + f(x) + ' ' + f(botY(x)); }
     top += ` L${f(VW - pw + 2)} 0 Z`; bot += ` L${f(VW - pw + 2)} ${f(dashY + 2)} Z`;
     let o = `<path d="${top}" fill="#0c0d10"/>`;
-    o += `<path d="${bot}" fill="#121417"/><path d="${botLine}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1"/>`;
+    // no fill along the bottom of the glass: it sits in the windshield layer, above the steering wheel, and drew a grey band across the rim
     const side = mir => { const X = x => mir ? VW - x : x; pc = mir ? PIL.r : PIL.l;
       const yT = topY(pw), a = at(yT + R * 1.3), c = [at(yT)[0], yT], b = [pw + R * 1.5, topY(pw + R * 1.5)];
       const yB = botY(pw);
@@ -1314,43 +1362,97 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     }
     g.restore();
   }
-  // the dash fascia: a sculpted leather panel that rises into a brow over each screen, with each screen sunk into its own cut-out
+  // the dash, in horizontal layers: a leather upper whose brow runs slightly over one long glass panel (gauges behind the wheel,
+  // touchscreen to just past the middle), a wood band under it that wraps into the doors, then a dark lower band with a row of
+  // round vents and the clock, and the switch row below that
   function layoutDash() {
     const el = document.getElementById('fascia'), ck = document.querySelector('.cockpit'); if (!el || !ck) return;
+    let hood = document.getElementById('hood');
+    if (!hood) { hood = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); hood.id = 'hood'; hood.setAttribute('class', 'fascia hood'); hood.setAttribute('aria-hidden', 'true'); ck.appendChild(hood); }
     const cb = ck.getBoundingClientRect(), W2 = cb.width, CH = cb.height;
-    if (W2 <= 800) { el.innerHTML = ''; return; }
+    if (W2 <= 800) { el.innerHTML = ''; hood.innerHTML = ''; return; }
     const rel = q => { const r = document.querySelector(q).getBoundingClientRect(); return { l: r.left - cb.left, r: r.right - cb.left, t: r.top - cb.top, b: r.bottom - cb.top }; };
-    const c = rel('.cluster'), sc = rel('.screen'), f = n => n.toFixed(1), P = 13;
-    const b1 = c.t - P - 6, b2 = sc.t - P - 6, mid = (c.r + sc.l) / 2, dip = Math.max(b1, b2) + CH * .1, ySide = Math.min(b1, b2) + CH * .16;
-    const yLow = Math.max(c.b, sc.b) + P + 8, ySideLow = CH * .72;
-    // top edge: from the door, up over the cluster, down between the screens, up over the centre screen, back down to the other door
-    const top = `M0 ${f(ySide)} C${f(c.l * .45)} ${f(ySide)}, ${f(c.l - 46)} ${f(b1)}, ${f(c.l - 6)} ${f(b1)} L${f(c.r + 6)} ${f(b1)} C${f(c.r + 34)} ${f(b1)}, ${f(mid - 16)} ${f(dip)}, ${f(mid)} ${f(dip)} C${f(mid + 16)} ${f(dip)}, ${f(sc.l - 34)} ${f(b2)}, ${f(sc.l - 6)} ${f(b2)} L${f(sc.r + 6)} ${f(b2)} C${f(sc.r + 46)} ${f(b2)}, ${f(W2 - (W2 - sc.r) * .45)} ${f(ySide)}, ${f(W2)} ${f(ySide)}`;
+    const c = rel('.cluster'), sc = rel('.screen'), f = n => n.toFixed(1), P = 12, PI = Math.PI;
+    const cs = getComputedStyle(ck), rx = (parseFloat(cs.getPropertyValue('--scr-rx')) || 0) + P, ry = (parseFloat(cs.getPropertyValue('--scr-ry')) || 0) + P;
+    // the glass panel: one sheet framed in gloss black, from the left edge of the gauges to the right edge of the touchscreen
+    const g = { l: c.l - P, r: sc.r + P, t: Math.min(c.t, sc.t) - P, b: Math.max(c.b, sc.b) + P }, R = 12;
+    const arc = (x0, y0, ax, ay, a0, a1, n = 10) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [x0 + ax * Math.cos(a), y0 + ay * Math.sin(a)]; });
+    const poly = a => a.map((q, i) => `${i ? 'L' : 'M'}${f(q[0])} ${f(q[1])}`).join(' ');
+    const outline = k => poly([...arc(g.l + R, g.t + R, R + k, R + k, PI, 1.5 * PI), ...arc(g.r - rx, g.t + ry, rx + k, ry + k, 1.5 * PI, 2 * PI, 14),
+      ...arc(g.r - R, g.b - R, R + k, R + k, 0, .5 * PI), ...arc(g.l + R, g.b - R, R + k, R + k, .5 * PI, PI)]) + ' Z';
+    const panel = outline(0), frame = outline(6);
+    // the brow: leather from the door rises to wrap the panel's top edge and its swept corner, then falls away to the other door
+    const bT = g.t - 6 - CH * .045, ySide = bT + CH * .16, eX = g.r + 6, eY = g.t + ry, fY = Math.max(ySide, eY + 4), sX = g.l - 6;
+    const top = `M0 ${f(ySide)} C${f(sX * .35)} ${f(ySide)}, ${f(sX - 30)} ${f(bT)}, ${f(g.l + R)} ${f(bT)} L${f(g.r - rx)} ${f(bT)} A${f(rx + 6)} ${f(ry + 6 + (g.t - 6 - bT))} 0 0 1 ${f(eX)} ${f(eY)}`
+      + ` C${f(eX)} ${f(eY + 7)}, ${f(eX + 10)} ${f(fY)}, ${f(eX + 34)} ${f(fY)} C${f(eX + (W2 - eX) * .45)} ${f(fY)}, ${f(W2 - (W2 - eX) * .2)} ${f(ySide)}, ${f(W2)} ${f(ySide)}`;
+    // the wood band sits right under the panel in the middle and curves down into the doors
+    const ySideLow = CH * .74, wT = g.b + 3, wH = Math.max(15, CH * .065);
+    const yLow = (wT - .25 * ySideLow) / .75; // the band's top edge passes wT at the middle of the dash
+    const edge = k => `M0 ${f(ySideLow + k)} C${f(W2 * .2)} ${f(yLow + k)}, ${f(W2 * .8)} ${f(yLow + k)}, ${f(W2)} ${f(ySideLow + k)}`;
+    const band = (k0, k1) => `M0 ${f(ySideLow + k0)} C${f(W2 * .2)} ${f(yLow + k0)}, ${f(W2 * .8)} ${f(yLow + k0)}, ${f(W2)} ${f(ySideLow + k0)} L${f(W2)} ${f(ySideLow + k1)} C${f(W2 * .8)} ${f(yLow + k1)}, ${f(W2 * .2)} ${f(yLow + k1)}, 0 ${f(ySideLow + k1)} Z`;
     const low = `L${f(W2)} ${f(ySideLow)} C${f(W2 * .8)} ${f(yLow)}, ${f(W2 * .2)} ${f(yLow)}, 0 ${f(ySideLow)} Z`;
-    const lowEdge = `M0 ${f(ySideLow)} C${f(W2 * .2)} ${f(yLow)}, ${f(W2 * .8)} ${f(yLow)}, ${f(W2)} ${f(ySideLow)}`;
-    const pocket = (r, rad) => { const x = r.l - P, y = r.t - P, w = r.r - r.l + 2 * P, h = r.b - r.t + 2 * P; return { x, y, w, h, d: `M${f(x + rad)} ${f(y)} H${f(x + w - rad)} Q${f(x + w)} ${f(y)} ${f(x + w)} ${f(y + rad)} V${f(y + h - rad)} Q${f(x + w)} ${f(y + h)} ${f(x + w - rad)} ${f(y + h)} H${f(x + rad)} Q${f(x)} ${f(y + h)} ${f(x)} ${f(y + h - rad)} V${f(y + rad)} Q${f(x)} ${f(y)} ${f(x + rad)} ${f(y)} Z` }; };
-    const p1 = pocket(c, 16), p2 = pocket(sc, 16);
-    const lip = p => `M${f(p.x + 10)} ${f(p.y + p.h - .5)} H${f(p.x + p.w - 10)}`;
-    // a console tower rising under the centre screen
-    const cx = (sc.l + sc.r) / 2, tw = (sc.r - sc.l) * .34, tb = (sc.r - sc.l) * .5;
-    const tower = `M${f(cx - tw)} ${f(yLow - 10)} C${f(cx - tw)} ${f(CH * .96)}, ${f(cx - tb)} ${f(CH * .9)}, ${f(cx - tb)} ${f(CH + 2)} H${f(cx + tb)} C${f(cx + tb)} ${f(CH * .9)}, ${f(cx + tw)} ${f(CH * .96)}, ${f(cx + tw)} ${f(yLow - 10)} Z`;
+    const wood = band(0, wH), lower = `${edge(wH)} L${f(W2)} ${f(CH + 2)} L0 ${f(CH + 2)} Z`;
+    const spill = `${edge(wH + 2)} L${f(W2)} ${f(ySideLow + wH + CH * .14)} C${f(W2 * .8)} ${f(yLow + wH + CH * .14)}, ${f(W2 * .2)} ${f(yLow + wH + CH * .14)}, 0 ${f(ySideLow + wH + CH * .14)} Z`;
+    // round vents across the lower band, two each side of the clock, centred under the touchscreen
+    const cx = (sc.l + sc.r) / 2, vy = CH * .775, vd = Math.min(CH * .12, (sc.r - sc.l) / 8.5), cd = CH * .14, gap = Math.max(8, vd * .3);
+    const ventSvg = (document.querySelector('.vent svg') || {}).innerHTML || '';
+    const vents = [-2, -1, 1, 2].map(i => { const x = cx + Math.sign(i) * (cd / 2 + gap + vd / 2 + (Math.abs(i) - 1) * (vd + gap)); return `<svg x="${f(x - vd / 2)}" y="${f(vy - vd / 2)}" width="${f(vd)}" height="${f(vd)}" viewBox="0 0 100 100">${ventSvg}</svg>`; }).join('');
+    const vRow = { l: cx - (cd / 2 + gap * 2 + vd * 2) - 10, r: cx + (cd / 2 + gap * 2 + vd * 2) + 10 };
+    // wireless charging pad on the lower band, past the right end of the panel
+    const padW = Math.min(96, W2 * .94 - sc.r - 40), padH = 24, padY = CH * .8, pcx = sc.r + 30 + padW / 2;
+    const pad = padW < 60 ? '' : `<rect x="${f(pcx - padW / 2)}" y="${f(padY)}" width="${f(padW)}" height="${f(padH)}" rx="5" fill="#050607" stroke="rgba(214,216,222,.35)" stroke-width="1"/>`
+      + `<ellipse cx="${f(pcx)}" cy="${f(padY + padH / 2)}" rx="${f(padH * .62)}" ry="${f(padH * .3)}" fill="none" stroke="rgba(232,228,220,.14)"/><ellipse cx="${f(pcx)}" cy="${f(padY + padH / 2)}" rx="${f(padH * .34)}" ry="${f(padH * .16)}" fill="none" stroke="rgba(232,228,220,.1)"/>`
+      + `<circle class="ambf" cx="${f(pcx + padW / 2 - 7)}" cy="${f(padY + 5)}" r="1.4"/>`;
+    const door = mir => { const X = x => mir ? W2 - x : x; return `M${f(X(0))} ${f(ySideLow + wH + 3)} C${f(X(W2 * .012))} ${f(ySideLow + wH + CH * .06)}, ${f(X(W2 * .03))} ${f(CH * .88)}, ${f(X(W2 * .036))} ${f(CH + 2)}`; };
+    // open-grain wood: a few long wavy grain lines repeated along the band
+    const grain = Array.from({ length: 7 }, (_, i) => { const y = 2 + i * 2.6, a = (i % 3) - 1; return `<path d="M0 ${f(y)} C40 ${f(y + a * 1.4)}, 80 ${f(y - a * 1.2)}, 120 ${f(y)} S200 ${f(y + a)}, 240 ${f(y)}" stroke="${i % 2 ? 'rgba(255,240,220,.1)' : 'rgba(0,0,0,.35)'}" stroke-width="${i % 3 ? .6 : 1.2}" fill="none"/>`; }).join('');
     el.setAttribute('viewBox', `0 0 ${f(W2)} ${f(CH)}`);
     el.innerHTML = `<defs>
-      <linearGradient id="fxV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".1" stop-color="#fff" stop-opacity=".04"/><stop offset=".45" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></linearGradient>
+      <linearGradient id="fxV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".1" stop-color="#fff" stop-opacity=".04"/><stop offset=".45" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
       <linearGradient id="fxH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".14" stop-color="#000" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
-      <linearGradient id="fxPocket" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".35" stop-color="#040506"/><stop offset="1" stop-color="#0d0e11"/></linearGradient>
-      <linearGradient id="fxTower" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#050607"/><stop offset=".5" stop-color="#121418"/><stop offset="1" stop-color="#050607"/></linearGradient>
+      <linearGradient id="fxTop" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${f(Math.max(ySide, bT + 4))}"><stop offset="0" stop-color="#000" stop-opacity=".8"/><stop offset="${f(Math.max(.2, Math.min(.9, bT / Math.max(ySide, bT + 4))))}" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+      <linearGradient id="fxGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0c0f"/><stop offset=".5" stop-color="#030304"/><stop offset="1" stop-color="#070809"/></linearGradient>
+      <linearGradient id="fxGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset=".5" stop-color="#fff" stop-opacity=".015"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="fxWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b625a"/><stop offset=".45" stop-color="#4a433c"/><stop offset="1" stop-color="#2a2622"/></linearGradient>
+      <pattern id="fxGrain" width="240" height="18" patternUnits="userSpaceOnUse">${grain}</pattern>
+      <linearGradient id="fxLow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141518"/><stop offset="1" stop-color="#060607"/></linearGradient>
+      <linearGradient id="fxSpill" x1="0" y1="0" x2="0" y2="1"><stop class="cab" offset="0" stop-opacity=".3"/><stop class="cab" offset=".35" stop-opacity=".1"/><stop class="cab" offset="1" stop-opacity="0"/></linearGradient>
     </defs>
-    <path d="${tower}" fill="url(#fxTower)"/><path d="${tower}" fill="none" stroke="rgba(214,216,222,.22)" stroke-width="1"/>
+    <path d="${top} L${f(W2)} -3 L0 -3 Z" class="leather"/><path d="${top} L${f(W2)} -3 L0 -3 Z" fill="url(#fxTop)"/>
+    <path d="M0 0.5 H${f(W2)}" stroke="rgba(0,0,0,.85)" stroke-width="2"/>
+    <rect x="${f(W2 * .12)}" y="${f(Math.max(3, bT * .35))}" width="${f(W2 * .76)}" height="${f(Math.max(2, bT * .18))}" rx="1.5" fill="url(#perfF)" opacity=".7"/>
+    <path d="${lower}" fill="url(#fxLow)"/>
+    <path d="${spill}" fill="url(#fxSpill)"/>
     <path d="${top} ${low}" fill="rgba(0,0,0,.55)" transform="translate(0 5)"/>
     <path class="leather" d="${top} ${low}"/><path d="${top} ${low}" fill="url(#fxV)"/><path d="${top} ${low}" fill="url(#fxH)"/>
+    <path d="${top}" fill="none" stroke="rgba(0,0,0,.8)" stroke-width="1.6" transform="translate(0 -1.5)"/>
     <path d="${top}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
-    <path d="${top}" fill="none" stroke="rgba(236,214,186,.26)" stroke-width="1" stroke-dasharray="3 4" transform="translate(0 6)"/>
-    <path d="${p1.d}" fill="url(#fxPocket)"/><path d="${p2.d}" fill="url(#fxPocket)"/>
-    <path d="${p1.d}" fill="none" stroke="rgba(0,0,0,.85)" stroke-width="2"/><path d="${p2.d}" fill="none" stroke="rgba(0,0,0,.85)" stroke-width="2"/>
-    <path d="${lip(p1)}" stroke="rgba(255,255,255,.14)" stroke-width="1"/><path d="${lip(p2)}" stroke="rgba(255,255,255,.14)" stroke-width="1"/>
-    <path d="${lowEdge}" fill="none" stroke="rgba(214,216,222,.5)" stroke-width="1.5"/>
-    <path class="amb" d="${lowEdge}" fill="none" stroke-width="2" transform="translate(0 4)"/>
-    <path class="wash" d="${lowEdge}" fill="none" stroke-width="10" transform="translate(0 6)"/>`;
+    <path d="${top}" fill="none" stroke="rgba(236,214,186,.3)" stroke-width="1" stroke-dasharray="3 4" transform="translate(0 6)"/>
+    <path d="${wood}" fill="url(#fxWood)"/><path d="${wood}" fill="url(#fxGrain)"/>
+    <path d="${edge(0)}" fill="none" stroke="rgba(0,0,0,.8)" stroke-width="1.4" transform="translate(0 -1)"/><path d="${edge(0)}" fill="none" stroke="rgba(226,228,232,.55)" stroke-width=".9"/>
+    <path d="${edge(wH)}" fill="none" stroke="rgba(226,228,232,.4)" stroke-width=".8"/>
+    <path class="wash" d="${edge(wH + 3)}" fill="none" stroke-width="12"/>
+    <path class="amb" d="${edge(wH + 2.5)}" fill="none" stroke-width="2"/>
+    <path class="wash" d="${door(false)} ${door(true)}" fill="none" stroke-width="10"/><path class="amb" d="${door(false)} ${door(true)}" fill="none" stroke-width="1.8"/>
+    <path d="${frame}" fill="rgba(0,0,0,.5)" transform="translate(0 4)"/>
+    <path d="${frame}" fill="#050506" stroke="rgba(0,0,0,.9)" stroke-width="1.5"/>
+    <path d="${panel}" fill="url(#fxGlass)"/>
+    <path d="${panel}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+    <rect x="${f(vRow.l)}" y="${f(vy - vd / 2 - 6)}" width="${f(vRow.r - vRow.l)}" height="${f(vd + 12)}" rx="${f(vd / 2 + 6)}" fill="rgba(0,0,0,.35)"/>
+    ${vents}
+    ${pad}`;
+    // the hood: the leather brow hangs just over the top of the glass, a slim lip that catches the light and shades the top edge
+    hood.setAttribute('viewBox', `0 0 ${f(W2)} ${f(CH)}`);
+    const lipY = g.t + 4;
+    hood.innerHTML = `<defs>
+      <linearGradient id="hShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".8"/><stop offset=".4" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+      <linearGradient id="hLth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".5" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+      <clipPath id="hcl"><path d="${panel}"/></clipPath>
+    </defs>
+    <g clip-path="url(#hcl)"><rect x="${f(g.l)}" y="${f(g.t)}" width="${f(g.r - g.l)}" height="${f(P + 16)}" fill="url(#hShade)"/>
+      <path d="${panel}" fill="url(#fxGloss)" opacity=".6"/>
+      <rect class="leather" x="${f(g.l)}" y="${f(g.t - 2)}" width="${f(g.r - g.l)}" height="${f(lipY - g.t + 2)}"/><rect x="${f(g.l)}" y="${f(g.t - 2)}" width="${f(g.r - g.l)}" height="${f(lipY - g.t + 2)}" fill="url(#hLth)"/>
+      <path d="M${f(g.l)} ${f(lipY - .5)} H${f(g.r)}" stroke="rgba(255,255,255,.18)" stroke-width="1"/></g>`;
   }
   function resize() {
     layoutGlass();
@@ -1429,6 +1531,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
 
   // street buildings
   const blds = [];
+  // in free drive the street is mostly plain blocks: only some buildings keep a shop or a sign, so the road isn't a wall of neon
+  let sparse = false; const thin = b => { b.full = { blade: b.blade, board: b.board, screen: b.screen, shop: b.shop }; if (Math.random() < .68) b.blade = null; if (Math.random() < .6) b.board = null; if (b.screen && Math.random() < .5) b.screen = null; if (b.shop && Math.random() < .45) b.shop = null; };
   function makeBld(side, z) {
     const h = 14 + (innerWidth < 720 ? 46 : 81) * ((++towerN[side] * PHI) % 1), depth = rnd(9, 22), off = rnd(9.5, 13); // h_n = 14 + 81{nφ}
     const cols = Math.max(3, Math.round(depth / 1.8)), rows = Math.max(4, Math.round(h / 2.2));
@@ -1448,6 +1552,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       b.screen = { ya: 5, yb: 5 + sh, za: rnd(.3, 1.2), len: sl, text: pick(EN), color: pick(NEONS), bg: pick(NEONS) }; b.board = null;
       if (b.blade) { const zb = b.screen.za + sl + 1; if (zb < depth - .5) b.blade.zOff = zb; else b.blade = null; }
     }
+    if (sparse) thin(b);
     return b;
   }
   // the plaza you start parked in: a late-night car meet. Shopfronts on three sides, food kiosks, planters,
@@ -1550,13 +1655,14 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     if (!game.on) gameReturnY = scrollY;
     Object.assign(game, { on: true, over: false, t: 0, dist: 0, near: 0, bumps: 0, score: 0, combo: 0, lastNear: -9, steer: 0, x: 1.6, flash: 0, keys: {}, touch: 0 });
     CAMX = 1.6; YAW = 0; pullT = 1; speed = 30; boost = 0;
+    if (!sparse) { sparse = true; blds.forEach(thin); }
     cars.length = 0; for (let i = 0; i < 6; i++) spawnCar(true);
     document.documentElement.classList.add('driving'); gameEl.hidden = false; bestScore = Math.max(bestScore, storedBest()); gBest.textContent = fmt(bestScore); gScore.textContent = '0'; gNear.textContent = '0'; gPops.replaceChildren();
     gHelp.classList.remove('gone'); clearTimeout(helpTimer); helpTimer = setTimeout(() => gHelp.classList.add('gone'), 5000);
     document.getElementById('gExit').focus({ preventScroll: true });
   }
   function endGame() {
-    game.on = false; game.over = false; document.documentElement.classList.remove('driving'); gameEl.hidden = true;
+    sparse = false; blds.forEach(b => { if (b.full) { Object.assign(b, b.full); b.full = null; } }); game.on = false; game.over = false; document.documentElement.classList.remove('driving'); gameEl.hidden = true;
     CAMX = 1.6; cars.length = 0; for (let i = 0; i < 8; i++) spawnCar(true);
     saveBest();
     window.scrollTo(0, gameReturnY); document.getElementById('playGame').focus({ preventScroll: true }); showBest();
@@ -2126,7 +2232,9 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     hudA += ((covered ? 0 : 1) - hudA) * .12; if (hudA < .02) return;
     const a = (parked ? .25 : .5) * hudA;
     g.save(); g.globalCompositeOperation = 'lighter'; g.textBaseline = 'alphabetic';
-    g.fillStyle = `rgba(150,232,255,${a})`; g.font = `600 ${fs}px ${MONO}`; g.textAlign = 'right'; g.fillText(String(kmh), x + fs * .25, y);
+    g.fillStyle = `rgba(150,232,255,${a})`; g.font = `600 ${fs}px ${MONO}`; g.textAlign = 'right';
+    g.strokeStyle = `rgba(110,210,255,${a * .22})`; g.lineWidth = fs * .16; g.lineJoin = 'round'; g.strokeText(String(kmh), x + fs * .25, y); // projected light blooms a little on the glass (a soft stroke: a blur filter costs too much per frame)
+    g.fillText(String(kmh), x + fs * .25, y);
     g.font = `500 ${fs * .32}px ${MONO}`; g.textAlign = 'left'; g.fillStyle = `rgba(150,232,255,${a * .7})`; g.fillText('KM/H', x + fs * .4, y - fs * .05);
     const nx = (nextEl.textContent || '').toUpperCase(), label = game.on ? 'FREE DRIVE' : nx === 'ARRIVED' ? 'ARRIVED' : 'NEXT  ' + nx;
     g.font = `500 ${fs * .34}px ${MONO}`; g.textAlign = 'center'; g.fillText(label, x, y + fs * .62);
@@ -2143,7 +2251,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     band.addColorStop(0, 'rgba(8,14,28,.55)'); band.addColorStop(1, 'rgba(8,14,28,0)');
     g.fillStyle = band; g.fillRect(0, 0, W, H * .3);
     // ambient light reflecting in the lower windshield
-    const dashTop = phone ? H - Math.min(270, Math.max(170, H * .3)) * .6 : H - Math.min(275, Math.max(170, H * .3)) - H * .045; // matches --ch: the glass ends a little above the dash
+    const dashTop = phone ? H - Math.min(270, Math.max(170, H * .3)) * .6 : H - Math.min(275, Math.max(170, H * .3)) - H * .065; // matches --ch: the glass ends a little above the dash
     const pulse = Math.min(1, .75 + .25 * Math.sin(now / 1800) + boost * .4);
     const rg = g.createLinearGradient(0, dashTop - H * .14, 0, dashTop + 10), lift = H * .05; // follows the dash's curve, the way it mirrors in curved glass
     rg.addColorStop(0, 'rgba(214,161,92,0)'); rg.addColorStop(1, `rgba(214,161,92,${.06 * pulse})`);
