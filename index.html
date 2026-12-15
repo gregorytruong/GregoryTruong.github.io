@@ -130,21 +130,21 @@ a { color: var(--ambient); }
 .cockpit {
   --scr-rx: 46px; --scr-ry: 22px; /* the centre screen's swept top-right corner (CSS and the dash cut-out share it) */
   --cw: min(clamp(300px, 30vw, 440px), calc(var(--ch) * 1.95));
-  --sl: max(calc(13% + var(--cw) * 1.27), 46%); --sw: min(clamp(320px, 33vw, 500px), calc(100% - var(--sl) - 80px)); /* the centre touchscreen: set into the middle of the dash, just past the wheel's rim */
+  --sl: calc(13% + var(--cw) * 1.27); --sw: max(340px, min(clamp(340px, 33vw, 480px), calc(82% - var(--sl)))); /* the touchscreen: right after the gauges in the same glass, ending just past the middle of the dash */
   position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--ch) + env(safe-area-inset-bottom, 0px));
   z-index: 3; pointer-events: none; font-family: var(--f-mono);
 }
 .cockpit .dash { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .fascia { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; z-index: 0; }
 .fascia .leather { fill: var(--trim); }
+.fascia .ring { fill: none; stroke: var(--cabin); stroke-width: 1.3; stroke-opacity: .9; transition: stroke .4s; }
 .fascia.hood { z-index: 2; pointer-events: none; } /* the leather hood over both screens: drawn after them, so it hangs over the top of the glass */
 .fascia .cab { stop-color: var(--cabin); } .fascia .ambf { fill: var(--cabin); }
 @media (max-width: 800px) { .fascia { display: none; } }
-.aclock { position: absolute; bottom: 44%; left: calc(var(--sl) + var(--sw) + 30px); width: clamp(50px, 4.4vw, 64px); aspect-ratio: 1; z-index: 1; }
+.aclock { position: absolute; top: 76.5%; left: calc(var(--sl) + var(--sw) / 2); transform: translate(-50%, -50%); width: calc(var(--ch) * .14); aspect-ratio: 1; z-index: 1; } /* between the centre vents */
 .aclock svg { width: 100%; height: 100%; display: block; }
 .aclock .hand { stroke: #e8e4dc; stroke-linecap: round; }
 .aclock .sec { stroke: var(--cabin); transition: stroke .4s; }
-@media (max-width: 1199px) { .aclock { display: none; } }
 /* neon from the street sweeping over the dash as signs go by */
 .sweep { position: absolute; inset: 6% 0 0 0; -webkit-mask-image: linear-gradient(transparent, #000 16%); mask-image: linear-gradient(transparent, #000 16%); pointer-events: none; z-index: 1; mix-blend-mode: screen; opacity: var(--sa, 0);
   background: radial-gradient(42% 150% at var(--sx, 50%) 10%, var(--sc, #000), transparent 72%); }
@@ -156,7 +156,7 @@ a { color: var(--ambient); }
 @media (max-width: 720px) { .sweep { inset: 14% 0 0 0; } }
 @media (max-width: 800px) { .tsig.l { left: calc(50% - 40px); } .tsig.r { right: calc(50% - 40px); } .tsig { width: 11px; height: 9px; top: 7px; } }
 /* centre console: rotary gear selector and start button */
-.gearbox { position: absolute; bottom: 0; left: calc(var(--sl) + var(--sw) / 2); transform: translateX(-50%); width: clamp(64px, 5.6vw, 80px); height: 20%; z-index: 1; }
+.gearbox { position: absolute; bottom: 0; left: calc(var(--sl) + var(--sw) / 2); transform: translateX(-50%); width: clamp(56px, 5vw, 72px); height: 7.5%; z-index: 1; }
 .gearbox svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .gearbox text { font: 700 8.5px var(--f-mono); fill: #5f5c57; text-anchor: middle; }
 .gearbox text.on { fill: var(--cabin); transition: fill .3s; }
@@ -169,7 +169,7 @@ a { color: var(--ambient); }
 .vent.l { left: 1.6%; } .vent.r { right: 1.6%; }
 .vent svg { width: 100%; height: 100%; display: block; }
 .vent .ring { fill: none; stroke: var(--cabin); stroke-width: 1.3; stroke-opacity: .9; transition: stroke .4s; }
-.keys { position: absolute; left: var(--sl); bottom: 1%; width: var(--sw); height: 8%; min-height: 20px; pointer-events: none; display: flex; justify-content: space-between; align-items: center; }
+.keys { position: absolute; left: var(--sl); bottom: .5%; width: var(--sw); height: 7%; min-height: 18px; pointer-events: none; display: flex; justify-content: space-between; align-items: center; }
 .keys .kg { pointer-events: auto; height: 100%; display: flex; align-items: center; gap: 6px; padding: 0 10px; box-sizing: border-box; background: linear-gradient(#0d0e11, #060708); border: 1px solid rgba(214,216,222,.22); border-radius: 4px;
   font: 500 9px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fog); }
 .keys span { margin-right: 4px; }
@@ -192,7 +192,7 @@ a { color: var(--ambient); }
 .cluster .col.r { text-align: right; }
 .gears { display: flex; gap: 6px; font-size: 12px; letter-spacing: 0; }
 .gears span.on { color: var(--cabin); font-weight: 600; }
-.dial { position: relative; width: min(clamp(110px, 10vw, 150px), calc(var(--ch) * .5)); aspect-ratio: 1; max-width: 100%; }
+.dial { position: relative; width: min(clamp(90px, 10vw, 150px), calc(var(--ch) * .31)); aspect-ratio: 1; max-width: 100%; }
 .dial svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .dial .track { fill: none; stroke: rgba(232,228,220,.12); stroke-width: 6; stroke-linecap: round; }
 .dial .fill { fill: none; stroke: var(--cabin); stroke-width: 6; stroke-linecap: round; transition: stroke .3s; }
@@ -211,13 +211,6 @@ a { color: var(--ambient); }
   background: linear-gradient(172deg, #0a0f1a, #050810 60%); border: 1px solid rgba(214,216,222,.26); border-radius: 6px; overflow: hidden;
   box-shadow: 0 0 0 5px #08090b, 0 0 0 6px rgba(232,228,220,.07), inset 0 14px 14px -10px rgba(0,0,0,.75); z-index: 2;
 }
-/* the gauge screen gets the same treatment: swept top-left corner where the brow falls toward the door */
-@media (min-width: 801px) {
-  .cluster { border-top-left-radius: var(--scr-rx) var(--scr-ry);
-    background: radial-gradient(120% 90% at 70% 0%, rgba(120,150,200,.06), transparent 60%), linear-gradient(172deg, #10131a, #07090d 60%);
-    box-shadow: 0 0 0 4px #050607, 0 0 0 5px rgba(232,228,220,.1), inset 0 16px 16px -10px rgba(0,0,0,.8), inset 12px 0 14px -10px rgba(0,0,0,.7), inset -12px 0 14px -10px rgba(0,0,0,.7), inset 0 -1px 0 rgba(255,255,255,.05); }
-}
-.screen .mk, .cluster .mk { position: absolute; width: 0; height: 0; pointer-events: none; }
 .apps { display: flex; order: 3; border-top: 1px solid rgba(232,228,220,0.08); background: rgba(255,255,255,.02); }
 /* a faint reflection across both screens' glass, cut off sharply the way a window's light falls on a display */
 .screen::after, .cluster::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
@@ -230,17 +223,19 @@ a { color: var(--ambient); }
 .apps button:hover { color: var(--ink); }
 .apps button.live { color: var(--ambient); }
 /* on a laptop or desktop the apps are a row of real switches set into the trim under the screen, each one labelled; the lit bar marks the one that's on */
+/* on a laptop or desktop both screens sit behind one long sheet of glass high on the dash (the black frame is drawn with the dash),
+   and the apps are a row of chrome piano-key switches on the lower band, under the vents; the lit bar marks the one that's on */
 @media (min-width: 801px) {
-  /* the top-right corner sweeps down and away, following the leather brow as it falls toward the door */
-  .screen { overflow: visible; grid-template-rows: minmax(0, 1fr); border-top-right-radius: var(--scr-rx) var(--scr-ry);
-    background: radial-gradient(120% 90% at 30% 0%, rgba(120,150,200,.07), transparent 60%), linear-gradient(172deg, #0a0f1a, #050810 60%);
-    box-shadow: 0 0 0 4px #050607, 0 0 0 5px rgba(232,228,220,.1), inset 0 16px 16px -10px rgba(0,0,0,.8), inset 12px 0 14px -10px rgba(0,0,0,.7), inset -12px 0 14px -10px rgba(0,0,0,.7), inset 0 -1px 0 rgba(255,255,255,.05); }
-  .screen .view { border-radius: inherit; padding-top: 13px; } .screen .stops { row-gap: 2px; } /* clear of the hood that hangs over the top of the glass */
+  .cluster, .screen { bottom: 43%; height: 40%; border: 0; border-radius: 8px; background: linear-gradient(172deg, #0b0e14, #040508 60%);
+    box-shadow: inset 0 10px 12px -8px rgba(0,0,0,.7); }
+  .screen { overflow: visible; grid-template-rows: minmax(0, 1fr); border-top-right-radius: var(--scr-rx) var(--scr-ry); }
+  .screen .view { border-radius: inherit; gap: 3px; }
+  .screen .stops { grid-template-rows: repeat(3, auto); grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 0; column-gap: 4px; } .screen .stops button { padding: 2px 0; white-space: nowrap; overflow: hidden; min-width: 0; } /* a wide, short display: the stops run in three columns */
   .screen .vhead { padding-right: calc(var(--scr-rx) * .5); }
-  .apps { position: absolute; left: 0; right: 0; top: calc(100% + 9px); height: 26px; gap: 4px; border: 0; background: none; }
-  .apps button { flex: 1 1 0; height: 26px; padding: 0 6px; border: 1px solid rgba(214,216,222,.2); border-radius: 3px; background: linear-gradient(#17191d, #0a0b0d);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.08); font: 600 12px/1 var(--f-cond); letter-spacing: .12em; color: #b9b4aa; }
-  .apps button[aria-pressed="true"] { color: var(--ink); border-color: rgba(214,216,222,.38); background: linear-gradient(#22242a, #0f1013); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -2px 0 var(--cabin); }
+  .apps { position: absolute; left: 4%; right: 4%; top: 167%; height: clamp(18px, 13%, 24px); gap: 3px; border: 0; background: none; }
+  .apps button { flex: 1 1 0; height: 100%; padding: 0 6px; border: 1px solid rgba(236,238,242,.45); border-radius: 2px; background: linear-gradient(#5b5f66, #2c2f34 48%, #1c1e22 52%, #34373d);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 3px rgba(0,0,0,.6); font: 600 11px/1 var(--f-cond); letter-spacing: .12em; color: #e4e1da; text-shadow: 0 1px 0 rgba(0,0,0,.6); }
+  .apps button[aria-pressed="true"] { color: #fff; border-color: rgba(246,246,248,.7); background: linear-gradient(#6a6e76, #34373d 48%, #24262b 52%, #3c3f45); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 0 var(--cabin), 0 2px 3px rgba(0,0,0,.6); }
   .apps button:active { transform: translateY(1px); }
 }
 @media (max-width: 1100px) and (min-width: 801px) { .apps { gap: 3px; } .apps button { padding: 0 3px; font-size: 11px; letter-spacing: .06em; } }
@@ -453,7 +448,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   .cluster .col b { font-size: 12px; }
   .cluster .col > div:last-child { display: none; }
 }
-@media (max-width: 960px) and (min-width: 801px) { .cockpit { --cw: 250px; --sw: 320px; --sl: calc(100% - 390px); } }
+@media (max-width: 960px) and (min-width: 801px) { .cockpit { --cw: 250px; --sl: calc(13% + 318px); --sw: calc(100% - var(--sl) - 60px); } }
 @media (max-width: 1150px) and (min-width: 801px) {
   .cluster .col.r { display: none; }
   .cluster { grid-template-columns: minmax(0, 1fr) auto; }
@@ -1347,78 +1342,60 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     }
     g.restore();
   }
-  // the dash fascia: a sculpted leather panel that rises into a brow over each screen, with each screen sunk into its own cut-out
+  // the dash, in horizontal layers: a leather upper whose brow runs slightly over one long glass panel (gauges behind the wheel,
+  // touchscreen to just past the middle), a wood band under it that wraps into the doors, then a dark lower band with a row of
+  // round vents and the clock, and the switch row below that
   function layoutDash() {
     const el = document.getElementById('fascia'), ck = document.querySelector('.cockpit'); if (!el || !ck) return;
+    let hood = document.getElementById('hood');
+    if (!hood) { hood = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); hood.id = 'hood'; hood.setAttribute('class', 'fascia hood'); hood.setAttribute('aria-hidden', 'true'); ck.appendChild(hood); }
     const cb = ck.getBoundingClientRect(), W2 = cb.width, CH = cb.height;
-    if (W2 <= 800) { el.innerHTML = ''; return; }
+    if (W2 <= 800) { el.innerHTML = ''; hood.innerHTML = ''; return; }
     const rel = q => { const r = document.querySelector(q).getBoundingClientRect(); return { l: r.left - cb.left, r: r.right - cb.left, t: r.top - cb.top, b: r.bottom - cb.top }; };
-    const c = rel('.cluster'), sc = rel('.screen'), f = n => n.toFixed(1), P = 13;
-    const b1 = c.t - P - 6, b2 = sc.t - P - 6, mid = (c.r + sc.l) / 2, dip = Math.max(b1, b2) + CH * .1, ySide = Math.min(b1, b2) + CH * .16;
-    const yLow = Math.max(c.b, sc.b + 34) + P + 13, ySideLow = CH * .72;
-    // the centre screen's swept top-right corner, grown by the cut-out's margin so the pocket and the brow wrap it evenly
+    const c = rel('.cluster'), sc = rel('.screen'), f = n => n.toFixed(1), P = 12, PI = Math.PI;
     const cs = getComputedStyle(ck), rx = (parseFloat(cs.getPropertyValue('--scr-rx')) || 0) + P, ry = (parseFloat(cs.getPropertyValue('--scr-ry')) || 0) + P;
-    // both screens are turned in 3D, so each cut-out is traced in its screen's own plane: a marker placed at a local point reports where it lands on the page
-    const arc = (cx0, cy0, ax, ay, a0, a1, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx0 + ax * Math.cos(a), cy0 + ay * Math.sin(a)]; });
-    const PI = Math.PI, R = 16, poly = a => a.map((q, i) => `${i ? 'L' : 'M'}${f(q[0])} ${f(q[1])}`).join(' ');
-    const trace = (q, extra, sweepLeft) => {
-      const e = document.querySelector(q), w = e.offsetWidth, h = e.offsetHeight;
-      let mk = e.querySelector('.mk'); if (!mk) { mk = document.createElement('i'); mk.className = 'mk'; mk.setAttribute('aria-hidden', 'true'); e.appendChild(mk); }
-      const pts = l => l.map(([x, y]) => { mk.style.left = (x - 1) + 'px'; mk.style.top = (y - 1) + 'px'; const r = mk.getBoundingClientRect(); return [r.left - cb.left, r.top - cb.top]; });
-      const x0 = -P, x1 = w + P, y0 = -P, y1 = h + extra;
-      // the housing: rounded corners, with the swept corner on the side where the brow falls away toward the door
-      const tl = sweepLeft ? arc(x0 + rx, y0 + ry, rx, ry, PI, 1.5 * PI, 12) : arc(x0 + R, y0 + R, R, R, PI, 1.5 * PI);
-      const tr = sweepLeft ? arc(x1 - R, y0 + R, R, R, 1.5 * PI, 2 * PI) : arc(x1 - rx, y0 + ry, rx, ry, 1.5 * PI, 2 * PI, 12);
-      const housing = pts([...tl, ...tr, ...arc(x1 - R, y1 - R, R, R, 0, .5 * PI), ...arc(x0 + R, y1 - R, R, R, .5 * PI, PI)]);
-      const G = 6, gR = R + G, otl = sweepLeft ? arc(x0 + rx, y0 + ry, rx + G, ry + G, PI, 1.5 * PI, 12) : arc(x0 + R, y0 + R, gR, gR, PI, 1.5 * PI);
-      const otr = sweepLeft ? arc(x1 - R, y0 + R, gR, gR, 1.5 * PI, 2 * PI) : arc(x1 - rx, y0 + ry, rx + G, ry + G, 1.5 * PI, 2 * PI, 12);
-      const outer = pts([...otl, ...otr, [x1 + G, h * .6], [x0 - G, h * .6]]), top0 = pts([[0, 0]])[0][1];
-      // the brow runs 6px outside the top edge and wraps the swept corner
-      const brow = pts(sweepLeft ? [...arc(x0 + rx, y0 + ry, rx + 6, ry + 6, PI, 1.5 * PI, 12), [w + 6, y0 - 6]] : [[-6, y0 - 6], ...arc(x1 - rx, y0 + ry, rx + 6, ry + 6, 1.5 * PI, 2 * PI, 12)]);
-      const lp = pts([[x0 + 10, y1 - .5], [x1 - 10, y1 - .5], [4, h + 4.5], [w - 4, h + 4.5]]);
-      return { d: poly(housing) + ' Z', outer: poly(outer) + ' Z', top0, brow, lip: `M${f(lp[0][0])} ${f(lp[0][1])} L${f(lp[1][0])} ${f(lp[1][1])}`, hair: `M${f(lp[2][0])} ${f(lp[2][1])} L${f(lp[3][0])} ${f(lp[3][1])}` };
-    };
-    const p1 = trace('.cluster', P, true), p2 = trace('.screen', 42, false);
-    const S = p1.brow[0], cE = p1.brow[p1.brow.length - 1], fYL = Math.max(ySide, S[1] + 4);
-    const bL = p2.brow[0], [eX, eY] = p2.brow[p2.brow.length - 1], xR = eX - 6, fY = Math.max(ySide, eY + 4);
-    // top edge: from the door, up round the cluster, down between the screens, up round the centre screen, back down to the other door
-    const top = `M0 ${f(ySide)} C${f((S[0] - 34) * .3)} ${f(ySide)}, ${f((S[0] - 34) * .6)} ${f(fYL)}, ${f(S[0] - 34)} ${f(fYL)} C${f(S[0] - 10)} ${f(fYL)}, ${f(S[0])} ${f(S[1] + 7)}, ${f(S[0])} ${f(S[1])} ${poly(p1.brow.slice(1)).replace(/^M/, 'L')}`
-      + ` C${f(cE[0] + 28)} ${f(cE[1])}, ${f(mid - 16)} ${f(dip)}, ${f(mid)} ${f(dip)} C${f(mid + 16)} ${f(dip)}, ${f(bL[0] - 28)} ${f(bL[1])}, ${f(bL[0])} ${f(bL[1])} ${poly(p2.brow.slice(1)).replace(/^M/, 'L')}`
-      + ` C${f(xR + 6)} ${f(eY + 7)}, ${f(xR + 16)} ${f(fY)}, ${f(xR + 40)} ${f(fY)} C${f(xR + (W2 - xR) * .45)} ${f(fY)}, ${f(W2 - (W2 - xR) * .2)} ${f(ySide)}, ${f(W2)} ${f(ySide)}`;
-    const low = `L${f(W2)} ${f(ySideLow)} C${f(W2 * .8)} ${f(yLow)}, ${f(W2 * .2)} ${f(yLow)}, 0 ${f(ySideLow)} Z`;
-    const lowEdge = `M0 ${f(ySideLow)} C${f(W2 * .2)} ${f(yLow)}, ${f(W2 * .8)} ${f(yLow)}, ${f(W2)} ${f(ySideLow)}`;
-    const ap = rel('.apps');
-    const lip = p => p.lip;
-    // the trim band, lit ambient strip and soft-touch lower panel all follow the fascia's lower edge
-    const bz = (t, a0, a1, a2, a3) => { const u = 1 - t; return u * u * u * a0 + 3 * u * u * t * a1 + 3 * u * t * t * a2 + t * t * t * a3; };
-    const yAt = x => { let lo = 0, hi = 1; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; bz(m, 0, W2 * .2, W2 * .8, W2) < x ? lo = m : hi = m; } return bz(lo, ySideLow, yLow, yLow, ySideLow); };
+    // the glass panel: one sheet framed in gloss black, from the left edge of the gauges to the right edge of the touchscreen
+    const g = { l: c.l - P, r: sc.r + P, t: Math.min(c.t, sc.t) - P, b: Math.max(c.b, sc.b) + P }, R = 12;
+    const arc = (x0, y0, ax, ay, a0, a1, n = 10) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [x0 + ax * Math.cos(a), y0 + ay * Math.sin(a)]; });
+    const poly = a => a.map((q, i) => `${i ? 'L' : 'M'}${f(q[0])} ${f(q[1])}`).join(' ');
+    const outline = k => poly([...arc(g.l + R, g.t + R, R + k, R + k, PI, 1.5 * PI), ...arc(g.r - rx, g.t + ry, rx + k, ry + k, 1.5 * PI, 2 * PI, 14),
+      ...arc(g.r - R, g.b - R, R + k, R + k, 0, .5 * PI), ...arc(g.l + R, g.b - R, R + k, R + k, .5 * PI, PI)]) + ' Z';
+    const panel = outline(0), frame = outline(6);
+    // the brow: leather from the door rises to wrap the panel's top edge and its swept corner, then falls away to the other door
+    const bT = g.t - 6, ySide = bT + CH * .16, eX = g.r + 6, eY = g.t + ry, fY = Math.max(ySide, eY + 4), sX = g.l - 6;
+    const top = `M0 ${f(ySide)} C${f(sX * .35)} ${f(ySide)}, ${f(sX - 30)} ${f(bT)}, ${f(g.l + R)} ${f(bT)} L${f(g.r - rx)} ${f(bT)} A${f(rx + 6)} ${f(ry + 6)} 0 0 1 ${f(eX)} ${f(eY)}`
+      + ` C${f(eX)} ${f(eY + 7)}, ${f(eX + 10)} ${f(fY)}, ${f(eX + 34)} ${f(fY)} C${f(eX + (W2 - eX) * .45)} ${f(fY)}, ${f(W2 - (W2 - eX) * .2)} ${f(ySide)}, ${f(W2)} ${f(ySide)}`;
+    // the wood band sits right under the panel in the middle and curves down into the doors
+    const ySideLow = CH * .74, wT = g.b + 6, wH = Math.max(16, CH * .075);
+    const yLow = (wT - .25 * ySideLow) / .75; // the band's top edge passes wT at the middle of the dash
     const edge = k => `M0 ${f(ySideLow + k)} C${f(W2 * .2)} ${f(yLow + k)}, ${f(W2 * .8)} ${f(yLow + k)}, ${f(W2)} ${f(ySideLow + k)}`;
-    const bandD = `M0 ${f(ySideLow - 19)} C${f(W2 * .2)} ${f(yLow - 19)}, ${f(W2 * .8)} ${f(yLow - 19)}, ${f(W2)} ${f(ySideLow - 19)} L${f(W2)} ${f(ySideLow - 5)} C${f(W2 * .8)} ${f(yLow - 5)}, ${f(W2 * .2)} ${f(yLow - 5)}, 0 ${f(ySideLow - 5)} Z`;
-    const spill = `${edge(2)} L${f(W2)} ${f(ySideLow + CH * .14)} C${f(W2 * .8)} ${f(yLow + CH * .14)}, ${f(W2 * .2)} ${f(yLow + CH * .14)}, 0 ${f(ySideLow + CH * .14)} Z`;
-    const lower = `${edge(0)} L${f(W2)} ${f(CH + 2)} L0 ${f(CH + 2)} Z`;
-    // the app keys sit in the same cut-out as the screen, under a hairline
-    const sw = ap.r > ap.l ? `<path d="${p2.hair}" stroke="rgba(255,255,255,.07)" stroke-width="1"/>` : '';
-    const cx = (sc.l + sc.r) / 2;
-    // a floating console under the centre screen: a slab lit from underneath, with a wireless charging pad in the middle
-    const sL = sc.l + 4, sR = sc.r - 4, sT = yLow + 3, padW = Math.min(96, W2 * .94 - sc.r - 40), padH = 24, padY = CH * .79, pcx = sc.r + 28 + padW / 2;
-    const slab = `M${f(sL)} ${f(CH + 2)} V${f(sT + 7)} Q${f(sL)} ${f(sT)} ${f(sL + 7)} ${f(sT)} H${f(sR - 7)} Q${f(sR)} ${f(sT)} ${f(sR)} ${f(sT + 7)} V${f(CH + 2)} Z`;
-    const pad = padW < 60 ? '' : `<rect x="${f(pcx - padW / 2)}" y="${f(padY)}" width="${f(padW)}" height="${f(padH)}" rx="5" fill="#050607" stroke="url(#chromeEdge)" stroke-width="1"/>`
+    const band = (k0, k1) => `M0 ${f(ySideLow + k0)} C${f(W2 * .2)} ${f(yLow + k0)}, ${f(W2 * .8)} ${f(yLow + k0)}, ${f(W2)} ${f(ySideLow + k0)} L${f(W2)} ${f(ySideLow + k1)} C${f(W2 * .8)} ${f(yLow + k1)}, ${f(W2 * .2)} ${f(yLow + k1)}, 0 ${f(ySideLow + k1)} Z`;
+    const low = `L${f(W2)} ${f(ySideLow)} C${f(W2 * .8)} ${f(yLow)}, ${f(W2 * .2)} ${f(yLow)}, 0 ${f(ySideLow)} Z`;
+    const wood = band(0, wH), lower = `${edge(wH)} L${f(W2)} ${f(CH + 2)} L0 ${f(CH + 2)} Z`;
+    const spill = `${edge(wH + 2)} L${f(W2)} ${f(ySideLow + wH + CH * .14)} C${f(W2 * .8)} ${f(yLow + wH + CH * .14)}, ${f(W2 * .2)} ${f(yLow + wH + CH * .14)}, 0 ${f(ySideLow + wH + CH * .14)} Z`;
+    // round vents across the lower band, two each side of the clock, centred under the touchscreen
+    const cx = (sc.l + sc.r) / 2, vy = CH * .765, vd = Math.min(CH * .12, (sc.r - sc.l) / 8.5), cd = CH * .14, gap = Math.max(8, vd * .3);
+    const ventSvg = (document.querySelector('.vent svg') || {}).innerHTML || '';
+    const vents = [-2, -1, 1, 2].map(i => { const x = cx + Math.sign(i) * (cd / 2 + gap + vd / 2 + (Math.abs(i) - 1) * (vd + gap)); return `<svg x="${f(x - vd / 2)}" y="${f(vy - vd / 2)}" width="${f(vd)}" height="${f(vd)}" viewBox="0 0 100 100">${ventSvg}</svg>`; }).join('');
+    const vRow = { l: cx - (cd / 2 + gap * 2 + vd * 2) - 10, r: cx + (cd / 2 + gap * 2 + vd * 2) + 10 };
+    // wireless charging pad on the lower band, past the right end of the panel
+    const padW = Math.min(96, W2 * .94 - sc.r - 40), padH = 24, padY = CH * .8, pcx = sc.r + 30 + padW / 2;
+    const pad = padW < 60 ? '' : `<rect x="${f(pcx - padW / 2)}" y="${f(padY)}" width="${f(padW)}" height="${f(padH)}" rx="5" fill="#050607" stroke="rgba(214,216,222,.35)" stroke-width="1"/>`
       + `<ellipse cx="${f(pcx)}" cy="${f(padY + padH / 2)}" rx="${f(padH * .62)}" ry="${f(padH * .3)}" fill="none" stroke="rgba(232,228,220,.14)"/><ellipse cx="${f(pcx)}" cy="${f(padY + padH / 2)}" rx="${f(padH * .34)}" ry="${f(padH * .16)}" fill="none" stroke="rgba(232,228,220,.1)"/>`
       + `<circle class="ambf" cx="${f(pcx + padW / 2 - 7)}" cy="${f(padY + 5)}" r="1.4"/>`;
-    // the ambient strip runs on down each door, and a slim speaker grille sits on the dash top between the screens
-    const door = mir => { const X = x => mir ? W2 - x : x; return `M${f(X(0))} ${f(ySideLow)} C${f(X(W2 * .012))} ${f(ySideLow + CH * .06)}, ${f(X(W2 * .03))} ${f(CH * .86)}, ${f(X(W2 * .036))} ${f(CH + 2)}`; };
-    const gy = Math.max(6, dip - CH * .2), gw = Math.min(150, (sc.l - c.r) * 1.1);
+    const door = mir => { const X = x => mir ? W2 - x : x; return `M${f(X(0))} ${f(ySideLow + wH + 3)} C${f(X(W2 * .012))} ${f(ySideLow + wH + CH * .06)}, ${f(X(W2 * .03))} ${f(CH * .88)}, ${f(X(W2 * .036))} ${f(CH + 2)}`; };
+    // open-grain wood: a few long wavy grain lines repeated along the band
+    const grain = Array.from({ length: 7 }, (_, i) => { const y = 2 + i * 2.6, a = (i % 3) - 1; return `<path d="M0 ${f(y)} C40 ${f(y + a * 1.4)}, 80 ${f(y - a * 1.2)}, 120 ${f(y)} S200 ${f(y + a)}, 240 ${f(y)}" stroke="${i % 2 ? 'rgba(255,240,220,.1)' : 'rgba(0,0,0,.35)'}" stroke-width="${i % 3 ? .6 : 1.2}" fill="none"/>`; }).join('');
     el.setAttribute('viewBox', `0 0 ${f(W2)} ${f(CH)}`);
     el.innerHTML = `<defs>
-      <linearGradient id="fxV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".1" stop-color="#fff" stop-opacity=".04"/><stop offset=".45" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></linearGradient>
+      <linearGradient id="fxV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".1" stop-color="#fff" stop-opacity=".04"/><stop offset=".45" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
       <linearGradient id="fxH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".14" stop-color="#000" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
-      <linearGradient id="fxPocket" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".35" stop-color="#040506"/><stop offset="1" stop-color="#0d0e11"/></linearGradient>
-      <linearGradient id="fxAlu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7aab1"/><stop offset=".45" stop-color="#5b5e65"/><stop offset=".55" stop-color="#43464c"/><stop offset="1" stop-color="#26282c"/></linearGradient>
-      <linearGradient id="fxLow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16171a"/><stop offset="1" stop-color="#060607"/></linearGradient>
+      <linearGradient id="fxGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0c0f"/><stop offset=".5" stop-color="#030304"/><stop offset="1" stop-color="#070809"/></linearGradient>
+      <linearGradient id="fxGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset=".5" stop-color="#fff" stop-opacity=".015"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="fxWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b625a"/><stop offset=".45" stop-color="#4a433c"/><stop offset="1" stop-color="#2a2622"/></linearGradient>
+      <pattern id="fxGrain" width="240" height="18" patternUnits="userSpaceOnUse">${grain}</pattern>
+      <linearGradient id="fxLow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141518"/><stop offset="1" stop-color="#060607"/></linearGradient>
       <linearGradient id="fxSpill" x1="0" y1="0" x2="0" y2="1"><stop class="cab" offset="0" stop-opacity=".3"/><stop class="cab" offset=".35" stop-opacity=".1"/><stop class="cab" offset="1" stop-opacity="0"/></linearGradient>
-      <linearGradient id="fxSlab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1f24"/><stop offset=".12" stop-color="#0d0e11"/><stop offset="1" stop-color="#050506"/></linearGradient>
-      <linearGradient id="fxRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a625a"/><stop offset=".12" stop-color="#2a2725"/><stop offset=".85" stop-color="#121214"/><stop offset="1" stop-color="#3a3836"/></linearGradient>
-      <linearGradient id="fxKey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25272c"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient>
     </defs>
     <path d="${lower}" fill="url(#fxLow)"/>
     <path d="${spill}" fill="url(#fxSpill)"/>
@@ -1427,43 +1404,31 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     <path d="${top}" fill="none" stroke="rgba(0,0,0,.8)" stroke-width="1.6" transform="translate(0 -1.5)"/>
     <path d="${top}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
     <path d="${top}" fill="none" stroke="rgba(236,214,186,.3)" stroke-width="1" stroke-dasharray="3 4" transform="translate(0 6)"/>
-    <path d="${top}" fill="none" stroke="rgba(236,214,186,.16)" stroke-width="1" stroke-dasharray="3 4" transform="translate(0 10)"/>
-    <path d="${bandD}" fill="url(#fxAlu)"/><path d="${bandD}" fill="url(#brushed)"/>
-    <path d="${edge(-19)}" fill="none" stroke="rgba(0,0,0,.75)" stroke-width="1.2" transform="translate(0 -1)"/><path d="${edge(-19)}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".8"/>
-    <path d="${edge(-5)}" fill="none" stroke="rgba(0,0,0,.8)" stroke-width="1.4"/>
-    <path class="wash" d="${edge(-1)}" fill="none" stroke-width="12"/>
-    <path class="amb" d="${edge(-2)}" fill="none" stroke-width="2.2"/>
+    <path d="${wood}" fill="url(#fxWood)"/><path d="${wood}" fill="url(#fxGrain)"/>
+    <path d="${edge(0)}" fill="none" stroke="rgba(0,0,0,.8)" stroke-width="1.4" transform="translate(0 -1)"/><path d="${edge(0)}" fill="none" stroke="rgba(226,228,232,.55)" stroke-width=".9"/>
+    <path d="${edge(wH)}" fill="none" stroke="rgba(226,228,232,.4)" stroke-width=".8"/>
+    <path class="wash" d="${edge(wH + 3)}" fill="none" stroke-width="12"/>
+    <path class="amb" d="${edge(wH + 2.5)}" fill="none" stroke-width="2"/>
     <path class="wash" d="${door(false)} ${door(true)}" fill="none" stroke-width="10"/><path class="amb" d="${door(false)} ${door(true)}" fill="none" stroke-width="1.8"/>
-    <!-- the screen housings sit proud of the trim band and the light strip, so both run behind them -->
-    <path d="${p1.d}" fill="rgba(0,0,0,.45)" transform="translate(0 5)"/><path d="${p2.d}" fill="rgba(0,0,0,.45)" transform="translate(0 5)"/>
-    <path d="${p1.d}" fill="none" stroke="url(#fxRim)" stroke-width="7"/><path d="${p2.d}" fill="none" stroke="url(#fxRim)" stroke-width="7"/>
-    <path d="${p1.d}" fill="url(#fxPocket)"/><path d="${p2.d}" fill="url(#fxPocket)"/>
-    <clipPath id="pk1"><path d="${p1.d}"/></clipPath><clipPath id="pk2"><path d="${p2.d}"/></clipPath>
-    <path d="${p1.d}" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="22" clip-path="url(#pk1)"/><path d="${p2.d}" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="22" clip-path="url(#pk2)"/>
-    <path d="${p1.d}" fill="none" stroke="rgba(0,0,0,.85)" stroke-width="2"/><path d="${p2.d}" fill="none" stroke="rgba(0,0,0,.85)" stroke-width="2"/>
-    <path d="${lip(p1)}" stroke="rgba(255,255,255,.14)" stroke-width="1"/><path d="${lip(p2)}" stroke="rgba(255,255,255,.14)" stroke-width="1"/>
-    ${sw}
-    <path class="wash" d="M${f(sL + 3)} ${f(sT + 10)} V${f(CH)} M${f(sR - 3)} ${f(sT + 10)} V${f(CH)}" fill="none" stroke-width="12"/>
-    <path d="${slab}" fill="url(#fxSlab)"/><path d="${slab}" fill="none" stroke="rgba(0,0,0,.9)" stroke-width="2.5" transform="translate(0 -1)"/><path d="${slab}" fill="none" stroke="url(#chromeEdge)" stroke-width="1" stroke-opacity=".7"/>
-    <path class="amb" d="M${f(sL + 1)} ${f(sT + 12)} V${f(CH)} M${f(sR - 1)} ${f(sT + 12)} V${f(CH)}" fill="none" stroke-width="1.4"/>
-    ${pad}
-    <rect x="${f(mid - gw / 2)}" y="${f(gy)}" width="${f(gw)}" height="9" rx="4.5" fill="url(#perfF)" stroke="rgba(214,216,222,.3)" stroke-width=".8"/>`;
-    // the hood: the leather brow carries on down over each screen and hangs a few pixels over the top of the glass,
-    // with a rolled lip catching the light and its shadow falling across the top of the display
-    let hood = document.getElementById('hood');
-    if (!hood) { hood = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); hood.id = 'hood'; hood.setAttribute('class', 'fascia hood'); hood.setAttribute('aria-hidden', 'true'); ck.appendChild(hood); }
+    <path d="${frame}" fill="rgba(0,0,0,.5)" transform="translate(0 4)"/>
+    <path d="${frame}" fill="#050506" stroke="rgba(0,0,0,.9)" stroke-width="1.5"/>
+    <path d="${panel}" fill="url(#fxGlass)"/>
+    <path d="${panel}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+    <rect x="${f(vRow.l)}" y="${f(vy - vd / 2 - 6)}" width="${f(vRow.r - vRow.l)}" height="${f(vd + 12)}" rx="${f(vd / 2 + 6)}" fill="rgba(0,0,0,.35)"/>
+    ${vents}
+    ${pad}`;
+    // the hood: the leather brow hangs just over the top of the glass, a slim lip that catches the light and shades the top edge
     hood.setAttribute('viewBox', `0 0 ${f(W2)} ${f(CH)}`);
-    const hoodOf = (p, r, k) => { const lipY = p.top0 + 9; return `<clipPath id="hc${k}"><rect x="0" y="0" width="${f(W2)}" height="${f(lipY)}"/></clipPath>
-      <clipPath id="hg${k}"><rect x="${f(r.l)}" y="${f(lipY)}" width="${f(r.r - r.l)}" height="44"/></clipPath>
-      <g clip-path="url(#hg${k})"><rect x="${f(r.l)}" y="${f(lipY)}" width="${f(r.r - r.l)}" height="44" fill="url(#hShade)"/></g>
-      <g clip-path="url(#hc${k})"><path class="leather" d="${p.outer}"/><path d="${p.outer}" fill="url(#hLth)"/>
-        <path d="${p.outer}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
-        <path d="${p.outer}" fill="none" stroke="rgba(236,214,186,.28)" stroke-width="1" stroke-dasharray="3 4" transform="translate(0 6)"/></g>
-      <path d="M${f(r.l - P - 6)} ${f(lipY - 2.5)} H${f(r.r + P + 6)}" stroke="rgba(255,255,255,.16)" stroke-width="1" clip-path="url(#hc${k})"/>`; };
+    const lipY = g.t + 4;
     hood.innerHTML = `<defs>
-      <linearGradient id="hLth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".08" stop-color="#fff" stop-opacity=".03"/><stop offset=".16" stop-color="#000" stop-opacity=".25"/><stop offset=".3" stop-color="#000" stop-opacity=".6"/></linearGradient>
-      <linearGradient id="hShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset=".3" stop-color="#000" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
-    </defs>${hoodOf(p1, c, 1)}${hoodOf(p2, sc, 2)}`;
+      <linearGradient id="hShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".8"/><stop offset=".4" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+      <linearGradient id="hLth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".5" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+      <clipPath id="hcl"><path d="${panel}"/></clipPath>
+    </defs>
+    <g clip-path="url(#hcl)"><rect x="${f(g.l)}" y="${f(g.t)}" width="${f(g.r - g.l)}" height="${f(P + 16)}" fill="url(#hShade)"/>
+      <path d="${panel}" fill="url(#fxGloss)" opacity=".6"/>
+      <rect class="leather" x="${f(g.l)}" y="${f(g.t - 2)}" width="${f(g.r - g.l)}" height="${f(lipY - g.t + 2)}"/><rect x="${f(g.l)}" y="${f(g.t - 2)}" width="${f(g.r - g.l)}" height="${f(lipY - g.t + 2)}" fill="url(#hLth)"/>
+      <path d="M${f(g.l)} ${f(lipY - .5)} H${f(g.r)}" stroke="rgba(255,255,255,.18)" stroke-width="1"/></g>`;
   }
   function resize() {
     layoutGlass();
