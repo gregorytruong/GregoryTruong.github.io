@@ -1362,8 +1362,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       ...arc(g.r - R, g.b - R, R + k, R + k, 0, .5 * PI), ...arc(g.l + R, g.b - R, R + k, R + k, .5 * PI, PI)]) + ' Z';
     const panel = outline(0), frame = outline(6);
     // the brow: leather from the door rises to wrap the panel's top edge and its swept corner, then falls away to the other door
-    const bT = g.t - 6, ySide = bT + CH * .16, eX = g.r + 6, eY = g.t + ry, fY = Math.max(ySide, eY + 4), sX = g.l - 6;
-    const top = `M0 ${f(ySide)} C${f(sX * .35)} ${f(ySide)}, ${f(sX - 30)} ${f(bT)}, ${f(g.l + R)} ${f(bT)} L${f(g.r - rx)} ${f(bT)} A${f(rx + 6)} ${f(ry + 6)} 0 0 1 ${f(eX)} ${f(eY)}`
+    const bT = g.t - 6 - CH * .045, ySide = bT + CH * .16, eX = g.r + 6, eY = g.t + ry, fY = Math.max(ySide, eY + 4), sX = g.l - 6;
+    const top = `M0 ${f(ySide)} C${f(sX * .35)} ${f(ySide)}, ${f(sX - 30)} ${f(bT)}, ${f(g.l + R)} ${f(bT)} L${f(g.r - rx)} ${f(bT)} A${f(rx + 6)} ${f(ry + 6 + (g.t - 6 - bT))} 0 0 1 ${f(eX)} ${f(eY)}`
       + ` C${f(eX)} ${f(eY + 7)}, ${f(eX + 10)} ${f(fY)}, ${f(eX + 34)} ${f(fY)} C${f(eX + (W2 - eX) * .45)} ${f(fY)}, ${f(W2 - (W2 - eX) * .2)} ${f(ySide)}, ${f(W2)} ${f(ySide)}`;
     // the wood band sits right under the panel in the middle and curves down into the doors
     const ySideLow = CH * .74, wT = g.b + 6, wH = Math.max(16, CH * .075);
@@ -1390,6 +1390,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     el.innerHTML = `<defs>
       <linearGradient id="fxV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".1" stop-color="#fff" stop-opacity=".04"/><stop offset=".45" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>
       <linearGradient id="fxH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".14" stop-color="#000" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+      <linearGradient id="fxTop" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${f(Math.max(ySide, bT + 4))}"><stop offset="0" stop-color="#000" stop-opacity=".8"/><stop offset="${f(Math.max(.2, Math.min(.9, bT / Math.max(ySide, bT + 4))))}" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
       <linearGradient id="fxGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0c0f"/><stop offset=".5" stop-color="#030304"/><stop offset="1" stop-color="#070809"/></linearGradient>
       <linearGradient id="fxGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset=".5" stop-color="#fff" stop-opacity=".015"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
       <linearGradient id="fxWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b625a"/><stop offset=".45" stop-color="#4a433c"/><stop offset="1" stop-color="#2a2622"/></linearGradient>
@@ -1397,6 +1398,9 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       <linearGradient id="fxLow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141518"/><stop offset="1" stop-color="#060607"/></linearGradient>
       <linearGradient id="fxSpill" x1="0" y1="0" x2="0" y2="1"><stop class="cab" offset="0" stop-opacity=".3"/><stop class="cab" offset=".35" stop-opacity=".1"/><stop class="cab" offset="1" stop-opacity="0"/></linearGradient>
     </defs>
+    <path d="${top} L${f(W2)} -3 L0 -3 Z" class="leather"/><path d="${top} L${f(W2)} -3 L0 -3 Z" fill="url(#fxTop)"/>
+    <path d="M0 0.5 H${f(W2)}" stroke="rgba(0,0,0,.85)" stroke-width="2"/>
+    <rect x="${f(W2 * .12)}" y="${f(Math.max(3, bT * .35))}" width="${f(W2 * .76)}" height="${f(Math.max(2, bT * .18))}" rx="1.5" fill="url(#perfF)" opacity=".7"/>
     <path d="${lower}" fill="url(#fxLow)"/>
     <path d="${spill}" fill="url(#fxSpill)"/>
     <path d="${top} ${low}" fill="rgba(0,0,0,.55)" transform="translate(0 5)"/>
@@ -2227,7 +2231,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     band.addColorStop(0, 'rgba(8,14,28,.55)'); band.addColorStop(1, 'rgba(8,14,28,0)');
     g.fillStyle = band; g.fillRect(0, 0, W, H * .3);
     // ambient light reflecting in the lower windshield
-    const dashTop = phone ? H - Math.min(270, Math.max(170, H * .3)) * .6 : H - Math.min(275, Math.max(170, H * .3)) - H * .045; // matches --ch: the glass ends a little above the dash
+    const dashTop = phone ? H - Math.min(270, Math.max(170, H * .3)) * .6 : H - Math.min(275, Math.max(170, H * .3)) - H * .065; // matches --ch: the glass ends a little above the dash
     const pulse = Math.min(1, .75 + .25 * Math.sin(now / 1800) + boost * .4);
     const rg = g.createLinearGradient(0, dashTop - H * .14, 0, dashTop + 10), lift = H * .05; // follows the dash's curve, the way it mirrors in curved glass
     rg.addColorStop(0, 'rgba(214,161,92,0)'); rg.addColorStop(1, `rgba(214,161,92,${.06 * pulse})`);
