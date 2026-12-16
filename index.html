@@ -473,7 +473,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
 }
 @media (max-width: 800px) {
   :root { --ch: 132px; --hh: calc(58px + 3vh + env(safe-area-inset-top, 0px)); }
-  .yoke, .cluster .col, .view, .vent, .keys, .aclock, .tweeter { display: none; }
+  .yoke, .cluster .col, .view, .vent, .keys, .aclock { display: none; }
   .visors path:not(.amb) { display: none; }
   .overhead { display: none; }
   .mirror { left: 50%; top: calc(env(safe-area-inset-top, 0px) + 48px); width: 84px; aspect-ratio: auto; height: 40px; }
@@ -515,7 +515,6 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       <radialGradient id="ventHub" cx=".38" cy=".34" r=".8"><stop offset="0" stop-color="#d8dbe0"/><stop offset=".45" stop-color="#6c6f76"/><stop offset="1" stop-color="#1f2125"/></radialGradient>
       <linearGradient id="ventFin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2e3035"/><stop offset="1" stop-color="#0d0e11"/></linearGradient>
       <linearGradient id="chromeEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4d7dc"/><stop offset=".5" stop-color="#5c5f65"/><stop offset="1" stop-color="#9da0a7"/></linearGradient>
-      <pattern id="perfD" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#1a1b1f"/><circle cx="1.5" cy="1.5" r=".85" fill="#030304"/></pattern>
       <pattern id="perfF" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#1b1c20"/><circle cx="2" cy="2" r="1.05" fill="#030304"/></pattern>
       <pattern id="brushed" width="240" height="2" patternUnits="userSpaceOnUse"><rect width="240" height="2" fill="none"/><path d="M0 .5 H90 M120 .5 H240 M30 1.5 H200" stroke="#fff" stroke-opacity=".07" stroke-width=".6"/></pattern>
     </defs>
@@ -766,17 +765,11 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       <path class="amb" d="M0 22 C 22 25, 37 48, 46 200" fill="none" stroke-width="1.6" stroke-opacity=".75" vector-effect="non-scaling-stroke"/>
       <path class="wash" d="M0 22 C 22 25, 37 48, 46 200" fill="none" stroke-width="10" vector-effect="non-scaling-stroke"/>
       <path d="M10 116 C 20 116, 28 122, 32 134" fill="none" stroke="#9a968e" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-      <ellipse cx="18" cy="160" rx="14" ry="22" fill="url(#perfD)" stroke="rgba(214,216,222,.35)" vector-effect="non-scaling-stroke"/>
       <path class="leather" d="M1000 6 C 974 9, 956 34, 944 200 L1000 200 Z"/><path d="M1000 6 C 974 9, 956 34, 944 200 L1000 200 Z" fill="url(#leatherShade)"/>
       <path d="M1000 6 C 974 9, 956 34, 944 200" fill="none" stroke="rgba(232,228,220,.14)" stroke-width="1" vector-effect="non-scaling-stroke"/>
       <path class="amb" d="M1000 22 C 978 25, 963 48, 954 200" fill="none" stroke-width="1.6" stroke-opacity=".75" vector-effect="non-scaling-stroke"/>
       <path class="wash" d="M1000 22 C 978 25, 963 48, 954 200" fill="none" stroke-width="10" vector-effect="non-scaling-stroke"/>
       <path d="M990 116 C 980 116, 972 122, 968 134" fill="none" stroke="#9a968e" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-      <ellipse cx="982" cy="160" rx="14" ry="22" fill="url(#perfD)" stroke="rgba(214,216,222,.35)" vector-effect="non-scaling-stroke"/>
-    </g>
-    <g class="tweeter" fill="none" stroke="rgba(232,228,220,.22)" stroke-dasharray="1 2" vector-effect="non-scaling-stroke">
-      <ellipse cx="106" cy="52" rx="34" ry="8" fill="url(#perfD)" stroke="rgba(214,216,222,.42)" stroke-dasharray="none" vector-effect="non-scaling-stroke"/><ellipse cx="106" cy="52" rx="26" ry="6" vector-effect="non-scaling-stroke"/><ellipse cx="106" cy="52" rx="18" ry="4.2" vector-effect="non-scaling-stroke"/><ellipse cx="106" cy="52" rx="10" ry="2.4" vector-effect="non-scaling-stroke"/>
-      <ellipse cx="894" cy="52" rx="34" ry="8" fill="url(#perfD)" stroke="rgba(214,216,222,.42)" stroke-dasharray="none" vector-effect="non-scaling-stroke"/><ellipse cx="894" cy="52" rx="26" ry="6" vector-effect="non-scaling-stroke"/><ellipse cx="894" cy="52" rx="18" ry="4.2" vector-effect="non-scaling-stroke"/><ellipse cx="894" cy="52" rx="10" ry="2.4" vector-effect="non-scaling-stroke"/>
     </g>
     <linearGradient id="leatherShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></linearGradient>
     <path class="leather" d="M0 92 C 300 70, 700 70, 1000 92 L1000 200 L0 200 Z"/>
@@ -1398,11 +1391,6 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const ventSvg = (document.querySelector('.vent svg') || {}).innerHTML || '';
     const vents = [-2, -1, 1, 2].map(i => { const x = cx + Math.sign(i) * (cd / 2 + gap + vd / 2 + (Math.abs(i) - 1) * (vd + gap)); return `<svg x="${f(x - vd / 2)}" y="${f(vy - vd / 2)}" width="${f(vd)}" height="${f(vd)}" viewBox="0 0 100 100">${ventSvg}</svg>`; }).join('');
     const vRow = { l: cx - (cd / 2 + gap * 2 + vd * 2) - 10, r: cx + (cd / 2 + gap * 2 + vd * 2) + 10 };
-    // wireless charging pad on the lower band, past the right end of the panel
-    const padW = Math.min(96, W2 * .94 - sc.r - 40), padH = 24, padY = CH * .8, pcx = sc.r + 30 + padW / 2;
-    const pad = padW < 60 ? '' : `<rect x="${f(pcx - padW / 2)}" y="${f(padY)}" width="${f(padW)}" height="${f(padH)}" rx="5" fill="#050607" stroke="rgba(214,216,222,.35)" stroke-width="1"/>`
-      + `<ellipse cx="${f(pcx)}" cy="${f(padY + padH / 2)}" rx="${f(padH * .62)}" ry="${f(padH * .3)}" fill="none" stroke="rgba(232,228,220,.14)"/><ellipse cx="${f(pcx)}" cy="${f(padY + padH / 2)}" rx="${f(padH * .34)}" ry="${f(padH * .16)}" fill="none" stroke="rgba(232,228,220,.1)"/>`
-      + `<circle class="ambf" cx="${f(pcx + padW / 2 - 7)}" cy="${f(padY + 5)}" r="1.4"/>`;
     const door = mir => { const X = x => mir ? W2 - x : x; return `M${f(X(0))} ${f(ySideLow + wH + 3)} C${f(X(W2 * .012))} ${f(ySideLow + wH + CH * .06)}, ${f(X(W2 * .03))} ${f(CH * .88)}, ${f(X(W2 * .036))} ${f(CH + 2)}`; };
     // open-grain wood: a few long wavy grain lines repeated along the band
     const grain = Array.from({ length: 7 }, (_, i) => { const y = 2 + i * 2.6, a = (i % 3) - 1; return `<path d="M0 ${f(y)} C40 ${f(y + a * 1.4)}, 80 ${f(y - a * 1.2)}, 120 ${f(y)} S200 ${f(y + a)}, 240 ${f(y)}" stroke="${i % 2 ? 'rgba(255,240,220,.1)' : 'rgba(0,0,0,.35)'}" stroke-width="${i % 3 ? .6 : 1.2}" fill="none"/>`; }).join('');
@@ -1439,8 +1427,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     <path d="${panel}" fill="url(#fxGlass)"/>
     <path d="${panel}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
     <rect x="${f(vRow.l)}" y="${f(vy - vd / 2 - 6)}" width="${f(vRow.r - vRow.l)}" height="${f(vd + 12)}" rx="${f(vd / 2 + 6)}" fill="rgba(0,0,0,.35)"/>
-    ${vents}
-    ${pad}`;
+    ${vents}`;
     // the hood: the leather brow hangs just over the top of the glass, a slim lip that catches the light and shades the top edge
     hood.setAttribute('viewBox', `0 0 ${f(W2)} ${f(CH)}`);
     const lipY = g.t + 4;
