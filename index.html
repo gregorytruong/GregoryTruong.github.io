@@ -143,7 +143,7 @@ stop.led { stop-color: var(--cabin); transition: stop-color .4s; }
 .fascia.hood { z-index: 2; pointer-events: none; } /* the leather hood over both screens: drawn after them, so it hangs over the top of the glass */
 .fascia .cab { stop-color: var(--cabin); }
 @media (max-width: 800px) { .fascia { display: none; } }
-.aclock { position: absolute; top: 82.5%; left: calc(var(--sl) + var(--sw) / 2); transform: translate(-50%, -50%); width: calc(var(--ch) * .14); aspect-ratio: 1; z-index: 1; } /* between the centre vents */
+.aclock { position: absolute; top: var(--vy, 82.5%); left: calc(var(--sl) + var(--sw) / 2); transform: translate(-50%, -50%); width: calc(var(--ch) * .14); aspect-ratio: 1; z-index: 1; } /* between the centre vents */
 .aclock svg { width: 100%; height: 100%; display: block; }
 .aclock .hand { stroke: #e8e4dc; stroke-linecap: round; }
 .aclock .sec { stroke: var(--cabin); transition: stroke .4s; }
@@ -252,13 +252,13 @@ stop.led { stop-color: var(--cabin); transition: stop-color .4s; }
   .screen .vhead { padding-right: calc(var(--scr-rx) * .5); }
   .screen .view { padding-top: 8px; padding-bottom: 6px; } .screen .view h4 { font-size: 13px; } .screen .view .fine { font-size: 9.5px; line-height: 1.35; }
   .apps { border-radius: 0 0 8px 8px; overflow: hidden; }
-  .apps button { padding: 7px 4px 6px; font-size: 11px; letter-spacing: .1em; }
+  .apps button { padding: 5px 4px 4px; font-size: 11px; letter-spacing: .1em; }
   .apps button + button { box-shadow: inset 1px 0 0 rgba(232,228,220,.06); }
 }
-@media (max-width: 1100px) and (min-width: 801px) { .apps button { padding: 6px 2px 5px; font-size: 10px; letter-spacing: .05em; } }
+@media (max-width: 1100px) and (min-width: 801px) { .apps button { padding: 5px 2px 4px; font-size: 10px; letter-spacing: .05em; } }
 @media (max-width: 1360px) and (min-width: 801px) { .screen .view { padding-top: 5px; padding-bottom: 3px; gap: 2px; } }
 @media (min-width: 801px) { /* tighter tiles so each view fits above the tabs */
-  .screen .tiles { gap: 4px; } .screen .tile { padding: 4px 8px; } .screen .mini { padding: 3px 6px; } .screen .apps button { padding-top: 5px; padding-bottom: 4px; } }
+  .screen .tiles { gap: 4px; } .screen .tile { padding: 4px 8px; } .screen .mini { padding: 3px 6px; } }
 .view { padding: 9px 14px 8px; overflow: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent); min-width: 0; display: grid; align-content: start; gap: 5px; font-size: 12px; color: var(--ink); scrollbar-width: thin; }
 .view .vhead { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--fog); }
 .view .vhead b { color: var(--ambient); font-weight: 600; }
@@ -1389,7 +1389,10 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const wood = band(0, wH), lower = `${edge(wH)} L${f(W2)} ${f(CH + 2)} L0 ${f(CH + 2)} Z`;
     const spill = `${edge(wH + 2)} L${f(W2)} ${f(ySideLow + wH + CH * .14)} C${f(W2 * .8)} ${f(yLow + wH + CH * .14)}, ${f(W2 * .2)} ${f(yLow + wH + CH * .14)}, 0 ${f(ySideLow + wH + CH * .14)} Z`;
     // round vents across the lower band, two each side of the clock, centred under the touchscreen
-    const cx = (sc.l + sc.r) / 2, vy = CH * .825, vd = Math.min(CH * .12, (sc.r - sc.l) / 8.5), cd = CH * .14, gap = Math.max(8, vd * .3);
+    const cx = (sc.l + sc.r) / 2, vd = Math.min(CH * .12, (sc.r - sc.l) / 8.5), cd = CH * .14, gap = Math.max(8, vd * .3);
+    // the vent row sits low on the band, but always stays clear of the Ambient and Trim switches under it
+    const kTop = rel('.keys').t, vy = Math.min(CH * .825, kTop - Math.max(vd, cd) / 2 - Math.max(5, vd * .14) - 8);
+    ck.style.setProperty('--vy', f(vy) + 'px');
     const ventSvg = (document.querySelector('.vent svg') || {}).innerHTML || '';
     const vents = [-2, -1, 1, 2].map(i => { const x = cx + Math.sign(i) * (cd / 2 + gap + vd / 2 + (Math.abs(i) - 1) * (vd + gap)); return `<svg x="${f(x - vd / 2)}" y="${f(vy - vd / 2)}" width="${f(vd)}" height="${f(vd)}" viewBox="0 0 100 100">${ventSvg}</svg>`; }).join('');
     const vRow = { l: cx - (cd / 2 + gap * 2 + vd * 2) - 10, r: cx + (cd / 2 + gap * 2 + vd * 2) + 10 };
