@@ -143,7 +143,7 @@ stop.led { stop-color: var(--cabin); transition: stop-color .4s; }
 .fascia.hood { z-index: 2; pointer-events: none; } /* the leather hood over both screens: drawn after them, so it hangs over the top of the glass */
 .fascia .cab { stop-color: var(--cabin); }
 @media (max-width: 800px) { .fascia { display: none; } }
-.aclock { position: absolute; top: 77.5%; left: calc(var(--sl) + var(--sw) / 2); transform: translate(-50%, -50%); width: calc(var(--ch) * .14); aspect-ratio: 1; z-index: 1; } /* between the centre vents */
+.aclock { position: absolute; top: 82.5%; left: calc(var(--sl) + var(--sw) / 2); transform: translate(-50%, -50%); width: calc(var(--ch) * .14); aspect-ratio: 1; z-index: 1; } /* between the centre vents */
 .aclock svg { width: 100%; height: 100%; display: block; }
 .aclock .hand { stroke: #e8e4dc; stroke-linecap: round; }
 .aclock .sec { stroke: var(--cabin); transition: stroke .4s; }
@@ -215,7 +215,7 @@ stop.led { stop-color: var(--cabin); transition: stop-color .4s; }
 /* the strip of glass between the gauges and the touchscreen shows what's playing */
 .nowp { display: none; }
 @media (min-width: 961px) {
-  .nowp { position: absolute; left: calc(13% + var(--cw) + 12px); width: calc(var(--sl) - 13% - var(--cw) - 24px); bottom: 42%; height: 44%; z-index: 2;
+  .nowp { position: absolute; left: calc(13% + var(--cw) + 12px); width: calc(var(--sl) - 13% - var(--cw) - 24px); bottom: 36%; height: 50%; z-index: 2;
     display: flex; flex-direction: column; justify-content: flex-start; padding-top: 14px; box-sizing: border-box; align-items: center; gap: 5px; text-align: center; border-radius: 8px;
     background: linear-gradient(172deg, #0b0e14, #040508 60%); box-shadow: inset 0 10px 12px -8px rgba(0,0,0,.7);
     font: 500 8px/1.2 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fog); white-space: nowrap; overflow: hidden; }
@@ -242,23 +242,23 @@ stop.led { stop-color: var(--cabin); transition: stop-color .4s; }
 .apps button:hover { color: var(--ink); }
 .apps button.live { color: var(--ambient); }
 /* on a laptop or desktop both screens sit behind one long sheet of glass high on the dash (the black frame is drawn with the dash),
-   and the apps are a row of chrome piano-key switches on the lower band, under the vents; the lit bar marks the one that's on */
+   and the apps are a row of tabs along the bottom of the touchscreen; the lit bar over a tab marks the one that's on */
 @media (min-width: 801px) {
-  .cluster, .screen { bottom: 42%; height: 44%; border: 0; border-radius: 8px; background: linear-gradient(172deg, #0b0e14, #040508 60%);
+  .cluster, .screen { bottom: 36%; height: 50%; border: 0; border-radius: 8px; background: linear-gradient(172deg, #0b0e14, #040508 60%);
     box-shadow: inset 0 10px 12px -8px rgba(0,0,0,.7); }
-  .screen { overflow: visible; grid-template-rows: minmax(0, 1fr); border-top-right-radius: var(--scr-rx) var(--scr-ry); }
+  .screen { overflow: visible; grid-template-rows: minmax(0, 1fr) auto; border-top-right-radius: var(--scr-rx) var(--scr-ry); }
   .screen .view { border-radius: inherit; gap: 3px; }
   .screen .stops { grid-template-rows: repeat(3, auto); grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 0; column-gap: 4px; } .screen .stops button { padding: 2px 0; white-space: nowrap; overflow: hidden; min-width: 0; } /* a wide, short display: the stops run in three columns */
   .screen .vhead { padding-right: calc(var(--scr-rx) * .5); }
   .screen .view { padding-top: 8px; padding-bottom: 6px; } .screen .view h4 { font-size: 13px; } .screen .view .fine { font-size: 9.5px; line-height: 1.35; }
-  .apps { position: absolute; left: 4%; right: 4%; top: 162%; height: clamp(18px, 12%, 24px); gap: 3px; border: 0; background: none; }
-  .apps button { flex: 1 1 0; height: 100%; padding: 0 6px; border: 1px solid rgba(236,238,242,.45); border-radius: 2px; background: linear-gradient(#5b5f66, #2c2f34 48%, #1c1e22 52%, #34373d);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 3px rgba(0,0,0,.6); font: 600 11px/1 var(--f-cond); letter-spacing: .12em; color: #e4e1da; text-shadow: 0 1px 0 rgba(0,0,0,.6); }
-  .apps button[aria-pressed="true"] { color: #fff; border-color: rgba(246,246,248,.7); background: linear-gradient(#6a6e76, #34373d 48%, #24262b 52%, #3c3f45); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 0 var(--cabin), 0 2px 3px rgba(0,0,0,.6); }
-  .apps button:active { transform: translateY(1px); }
+  .apps { border-radius: 0 0 8px 8px; overflow: hidden; }
+  .apps button { padding: 7px 4px 6px; font-size: 11px; letter-spacing: .1em; }
+  .apps button + button { box-shadow: inset 1px 0 0 rgba(232,228,220,.06); }
 }
-@media (max-width: 1100px) and (min-width: 801px) { .apps { gap: 3px; } .apps button { padding: 0 3px; font-size: 11px; letter-spacing: .06em; } }
-@media (max-width: 900px) and (min-width: 801px) { .apps button { font-size: 10px; } }
+@media (max-width: 1100px) and (min-width: 801px) { .apps button { padding: 6px 2px 5px; font-size: 10px; letter-spacing: .05em; } }
+@media (max-width: 1360px) and (min-width: 801px) { .screen .view { padding-top: 5px; padding-bottom: 3px; gap: 2px; } }
+@media (min-width: 801px) { /* tighter tiles so each view fits above the tabs */
+  .screen .tiles { gap: 4px; } .screen .tile { padding: 4px 8px; } .screen .mini { padding: 3px 6px; } .screen .apps button { padding-top: 5px; padding-bottom: 4px; } }
 .view { padding: 9px 14px 8px; overflow: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent); min-width: 0; display: grid; align-content: start; gap: 5px; font-size: 12px; color: var(--ink); scrollbar-width: thin; }
 .view .vhead { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--fog); }
 .view .vhead b { color: var(--ambient); font-weight: 600; }
@@ -1389,7 +1389,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const wood = band(0, wH), lower = `${edge(wH)} L${f(W2)} ${f(CH + 2)} L0 ${f(CH + 2)} Z`;
     const spill = `${edge(wH + 2)} L${f(W2)} ${f(ySideLow + wH + CH * .14)} C${f(W2 * .8)} ${f(yLow + wH + CH * .14)}, ${f(W2 * .2)} ${f(yLow + wH + CH * .14)}, 0 ${f(ySideLow + wH + CH * .14)} Z`;
     // round vents across the lower band, two each side of the clock, centred under the touchscreen
-    const cx = (sc.l + sc.r) / 2, vy = CH * .775, vd = Math.min(CH * .12, (sc.r - sc.l) / 8.5), cd = CH * .14, gap = Math.max(8, vd * .3);
+    const cx = (sc.l + sc.r) / 2, vy = CH * .825, vd = Math.min(CH * .12, (sc.r - sc.l) / 8.5), cd = CH * .14, gap = Math.max(8, vd * .3);
     const ventSvg = (document.querySelector('.vent svg') || {}).innerHTML || '';
     const vents = [-2, -1, 1, 2].map(i => { const x = cx + Math.sign(i) * (cd / 2 + gap + vd / 2 + (Math.abs(i) - 1) * (vd + gap)); return `<svg x="${f(x - vd / 2)}" y="${f(vy - vd / 2)}" width="${f(vd)}" height="${f(vd)}" viewBox="0 0 100 100">${ventSvg}</svg>`; }).join('');
     const vRow = { l: cx - (cd / 2 + gap * 2 + vd * 2) - 10, r: cx + (cd / 2 + gap * 2 + vd * 2) + 10 };
