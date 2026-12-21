@@ -241,6 +241,7 @@ stop.led { stop-color: var(--cabin); transition: stop-color .4s; }
 .apps button[aria-pressed="true"] { color: var(--ink); border-top-color: var(--cabin); background: rgba(255,255,255,.035); }
 .apps button:hover { color: var(--ink); }
 .apps button.live { color: var(--ambient); }
+.apps .pill { display: none; }
 /* on a laptop or desktop both screens sit behind one long sheet of glass high on the dash (the black frame is drawn with the dash),
    and the apps are a row of tabs along the bottom of the touchscreen; the lit bar over a tab marks the one that's on */
 @media (min-width: 801px) {
@@ -254,6 +255,13 @@ stop.led { stop-color: var(--cabin); transition: stop-color .4s; }
   .apps { border-radius: 0 0 8px 8px; overflow: hidden; }
   .apps button { padding: 5px 4px 4px; font-size: 11px; letter-spacing: .1em; }
   .apps button + button { box-shadow: inset 1px 0 0 rgba(232,228,220,.06); }
+  /* one pill slides between the tabs: the edge heading for the new tab leads, the other edge catches up */
+  .apps { position: relative; }
+  .apps button { position: relative; z-index: 1; }
+  .apps button[aria-pressed="true"] { border-top-color: transparent; background: none; }
+  .apps .pill { display: block; position: absolute; top: 4px; bottom: 4px; left: 0; right: 100%; border-radius: 999px; pointer-events: none;
+    background: rgba(232,228,220,.07); transition-property: left, right; transition-timing-function: cubic-bezier(.45, 0, .2, 1); }
+  .apps .pill::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid var(--cabin); opacity: .5; transition: border-color .4s; }
 }
 @media (max-width: 1100px) and (min-width: 801px) { .apps button { padding: 5px 2px 4px; font-size: 10px; letter-spacing: .05em; } }
 @media (max-width: 1360px) and (min-width: 801px) { .screen .view { padding-top: 5px; padding-bottom: 3px; gap: 2px; } }
@@ -1031,7 +1039,19 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   const compact = matchMedia('(max-width: 800px)');
   let currentApp = 'map';
   function showApp(app) { currentApp = app; syncApps(); views.forEach(v => v.hidden = v.dataset.view !== app); }
-  const syncApps = () => appBtns.forEach(x => compact.matches ? x.removeAttribute('aria-pressed') : x.setAttribute('aria-pressed', x.dataset.app === currentApp));
+  const appsBar = document.querySelector('.apps'), pill = document.createElement('i');
+  pill.className = 'pill'; pill.setAttribute('aria-hidden', 'true'); appsBar.prepend(pill);
+  let pillAt = -1;
+  function movePill(instant) { // the leading edge moves first and fast, the trailing edge follows a beat later
+    if (compact.matches) return;
+    const i = appBtns.findIndex(x => x.dataset.app === currentApp), b = appBtns[i]; if (!b || !b.offsetWidth) return;
+    const L = b.offsetLeft, R = appsBar.clientWidth - b.offsetLeft - b.offsetWidth, dir = Math.sign(i - pillAt);
+    if (instant || reduce || pillAt < 0 || !dir) pill.style.transition = 'none';
+    else { pill.style.transition = ''; pill.style.transitionDuration = dir > 0 ? '.36s, .24s' : '.24s, .36s'; pill.style.transitionDelay = dir > 0 ? '.08s, 0s' : '0s, .08s'; }
+    pill.style.left = (L + 4) + 'px'; pill.style.right = (R + 4) + 'px'; pillAt = i;
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => movePill(true)).observe(appsBar);
+  const syncApps = () => { appBtns.forEach(x => compact.matches ? x.removeAttribute('aria-pressed') : x.setAttribute('aria-pressed', x.dataset.app === currentApp)); movePill(); };
   syncApps(); compact.addEventListener ? compact.addEventListener('change', syncApps) : compact.addListener(syncApps);
   appBtns.forEach(b => b.addEventListener('click', () => {
     const app = b.dataset.app;
