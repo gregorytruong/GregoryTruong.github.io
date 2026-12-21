@@ -1044,8 +1044,11 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   let pillAt = -1;
   function movePill(instant) { // the leading edge moves first and fast, the trailing edge follows a beat later
     if (compact.matches) return;
-    const i = appBtns.findIndex(x => x.dataset.app === currentApp), b = appBtns[i]; if (!b || !b.offsetWidth) return;
-    const L = b.offsetLeft, R = appsBar.clientWidth - b.offsetLeft - b.offsetWidth, dir = Math.sign(i - pillAt);
+    const i = appBtns.findIndex(x => x.dataset.app === currentApp), b = appBtns[i];
+    if (!b) { pill.style.opacity = 0; pillAt = -1; return; } // no tab is on (the math view): hide it, and place it fresh next time
+    const bar = appsBar.getBoundingClientRect(), r = b.getBoundingClientRect(); if (!r.width) return;
+    const L = r.left - bar.left - appsBar.clientLeft, R = bar.right - r.right - appsBar.clientLeft, dir = Math.sign(i - pillAt);
+    pill.style.opacity = '';
     if (instant || reduce || pillAt < 0 || !dir) pill.style.transition = 'none';
     else { pill.style.transition = ''; pill.style.transitionDuration = dir > 0 ? '.36s, .24s' : '.24s, .36s'; pill.style.transitionDelay = dir > 0 ? '.08s, 0s' : '0s, .08s'; }
     pill.style.left = (L + 4) + 'px'; pill.style.right = (R + 4) + 'px'; pillAt = i;
