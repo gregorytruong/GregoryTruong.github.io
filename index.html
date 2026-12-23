@@ -1324,7 +1324,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 
   let CAMX = 1.6; const CAMH = 1.3, NEAR = .6, FAR = 280, PHI = (1 + Math.sqrt(5)) / 2;
-  const SPAN = Math.min(screen.width || innerWidth, screen.height || innerHeight) < 720 ? 180 : FAR; // phones lay the street out less far ahead: past ~180 it's mostly fog
+  const SPAN = Math.min(screen.width || innerWidth, screen.height || innerHeight) < 720 ? 236 : FAR; // phones lay the street out less far ahead: past ~236 the fog hides everything, so nothing pops in nearer than that
   const towerN = { '-1': 0, '1': 0 }; // n for the golden-ratio skyline, per side of the street
   let mathView = false;
   let curv = 0, skyShift = 0;
@@ -1638,8 +1638,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   if (intro) { CAMX = BAYX; pullT = 0; }
   for (const side of [-1, 1]) { let z = intro ? PD + 2 : 4; while (z < SPAN) { const b = makeBld(side, z); if (intro && z < PD + 40) b.blade = null; blds.push(b); z += b.depth + rnd(1.5, 7); } }
   // overhead sign gantries, sodium street lamps, steam vents and overhead cables
-  const gantries = []; for (let z = 60; z < SPAN; z += 140) gantries.push({ z });
-  const bridges = []; for (let z = 100; z < SPAN; z += 95) bridges.push({ z, y: rnd(16, 30) }); // skybridges strung across the road between towers
+  const gantries = []; for (let z = 60; z < FAR; z += 140) gantries.push({ z });
+  const bridges = []; for (let z = 100; z < FAR; z += 95) bridges.push({ z, y: rnd(16, 30) }); // skybridges strung across the road between towers
   const lamps = []; for (let z = 8; z < SPAN; z += 28) { lamps.push({ side: 1, z }); lamps.push({ side: -1, z: z + 14 }); }
   const vents = []; for (let z = 20; z < SPAN; z += rnd(40, 80)) vents.push({ z, x: (Math.random() < .5 ? -1 : 1) * rnd(7.2, 8.6), ph: Math.random() });
   const wires = []; for (let z = 12; z < SPAN; z += rnd(18, 40)) wires.push({ z, y1: rnd(9, 16), y2: rnd(9, 16) });
@@ -1882,7 +1882,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     }
     const gMax = Math.max(...gantries.map(l => l.z));
     gantries.forEach(l => { if (l.z < NEAR) l.z = gMax + 140; });
-    const bMax = Math.max(...bridges.map(l => l.z)); bridges.forEach(l => { if (l.z < NEAR) { l.z = bMax + rnd(70, 120); l.y = rnd(16, 30); } });
+    const bMax = Math.max(...bridges.map(l => l.z)); bridges.forEach(l => { if (l.z < NEAR) { l.z = Math.max(FAR, bMax + rnd(70, 120)); l.y = rnd(16, 30); } });
     for (let i = cars.length - 1; i >= 0; i--) if (cars[i].z < NEAR - 2 || cars[i].z > FAR + 5) { if (game.on && cars[i].z < NEAR) passed(cars[i]); cars.splice(i, 1); if (!game.on) spawnCar(false); }
 
     const items = [];
