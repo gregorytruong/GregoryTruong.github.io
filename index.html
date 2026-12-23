@@ -2573,7 +2573,10 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
 
   addEventListener('resize', resize);
   resize(); layoutDash(); addEventListener('resize', layoutDash); addEventListener('load', layoutDash);
-  if (document.fonts && document.fonts.load) document.fonts.load(`700 20px ${CJK}`, CN.join('') + EN.join('')).catch(() => {});
+  // fetch the sign font (with its Vietnamese letters) early; the font stylesheet loads without blocking, so ask again once it's in
+  const signFont = () => { if (document.fonts && document.fonts.load) document.fonts.load(`700 20px ${CJK}`, CN.join('') + EN.join('')).catch(() => {}); };
+  const fontCss = document.querySelector('link[href*="fonts.googleapis.com/css2"]'); signFont();
+  if (fontCss) { if (fontCss.rel === 'stylesheet' && fontCss.sheet) signFont(); fontCss.addEventListener('load', () => setTimeout(signFont, 0)); }
   // the web fonts load without holding up the first paint, so once the sign font arrives, redraw the cached signs (once, however many files it comes in)
   if (document.fonts && document.fonts.addEventListener) { let fontT = 0;
     document.fonts.addEventListener('loadingdone', e => { if ([...(e.fontfaces || [])].some(f => /Barlow Condensed/.test(f.family))) { clearTimeout(fontT); fontT = setTimeout(() => neonCache.clear(), 400); } }); }
