@@ -1324,6 +1324,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 
   let CAMX = 1.6; const CAMH = 1.3, NEAR = .6, FAR = 280, PHI = (1 + Math.sqrt(5)) / 2;
+  const SPAN = Math.min(screen.width || innerWidth, screen.height || innerHeight) < 720 ? 236 : FAR; // phones lay the street out less far ahead: past ~236 the fog hides everything, so nothing pops in nearer than that
   const towerN = { '-1': 0, '1': 0 }; // n for the golden-ratio skyline, per side of the street
   let mathView = false;
   let curv = 0, skyShift = 0;
@@ -1334,9 +1335,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   function mixFog(r, gg, b, a) { const fr = 24, fg = 22, fb = 40; return `rgb(${(r + (fr - r) * a) | 0},${(gg + (fg - gg) * a) | 0},${(b + (fb - b) * a) | 0})`; }
   function quad(p) { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) g.lineTo(p[i][0], p[i][1]); g.closePath(); g.fill(); }
 
-  // phones draw the city at 1x: their screens are dense enough that 2x is four times the pixels for a softly lit, dimmed backdrop,
-  // and painting them kept a phone busy for seconds while the page loaded. Text and the dash stay sharp (they're HTML and SVG).
-  let dprCap = Math.min(screen.width || innerWidth, screen.height || innerHeight) < 720 ? 1 : 2;
+  const LITE = Math.min(screen.width || innerWidth, screen.height || innerHeight) < 720; // a phone: also draws a lighter city (see SPAN, rain, windows, mirror)
+  let dprCap = LITE ? .75 : 2; // phones paint the city below 1x: it's a dim, softly lit backdrop behind sharp HTML text, and painting fewer pixels is what lets a phone keep up
   // the windshield's edge: rounded corners where the glass meets the pillars, roof and dash, and the dotted black frit band real windshields have
   function layoutGlass() {
     const el = document.getElementById('glassEdge'); if (!el) return;
@@ -1636,13 +1636,13 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   { const S = PD / 58; // laid out on a 58-deep grid, squeezed to PD so the far wall reads up close
     shops.forEach(o => { o.a *= S; o.len *= S; }); [kiosks, planters, parkedCars].forEach(l => l.forEach(o => { o.z *= S; })); }
   if (intro) { CAMX = BAYX; pullT = 0; }
-  for (const side of [-1, 1]) { let z = intro ? PD + 2 : 4; while (z < FAR) { const b = makeBld(side, z); if (intro && z < PD + 40) b.blade = null; blds.push(b); z += b.depth + rnd(1.5, 7); } }
+  for (const side of [-1, 1]) { let z = intro ? PD + 2 : 4; while (z < SPAN) { const b = makeBld(side, z); if (intro && z < PD + 40) b.blade = null; blds.push(b); z += b.depth + rnd(1.5, 7); } }
   // overhead sign gantries, sodium street lamps, steam vents and overhead cables
   const gantries = []; for (let z = 60; z < FAR; z += 140) gantries.push({ z });
   const bridges = []; for (let z = 100; z < FAR; z += 95) bridges.push({ z, y: rnd(16, 30) }); // skybridges strung across the road between towers
-  const lamps = []; for (let z = 8; z < FAR; z += 28) { lamps.push({ side: 1, z }); lamps.push({ side: -1, z: z + 14 }); }
-  const vents = []; for (let z = 20; z < FAR; z += rnd(40, 80)) vents.push({ z, x: (Math.random() < .5 ? -1 : 1) * rnd(7.2, 8.6), ph: Math.random() });
-  const wires = []; for (let z = 12; z < FAR; z += rnd(18, 40)) wires.push({ z, y1: rnd(9, 16), y2: rnd(9, 16) });
+  const lamps = []; for (let z = 8; z < SPAN; z += 28) { lamps.push({ side: 1, z }); lamps.push({ side: -1, z: z + 14 }); }
+  const vents = []; for (let z = 20; z < SPAN; z += rnd(40, 80)) vents.push({ z, x: (Math.random() < .5 ? -1 : 1) * rnd(7.2, 8.6), ph: Math.random() });
+  const wires = []; for (let z = 12; z < SPAN; z += rnd(18, 40)) wires.push({ z, y1: rnd(9, 16), y2: rnd(9, 16) });
   // traffic
   const cars = [];
   function spawnCar(initial) {
@@ -1667,7 +1667,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   }
   for (let i = 0; i < 6; i++) spawnFlyer(true);
   // rain
-  let rainN = 220; const rain = []; for (let i = 0; i < 220; i++) rain.push({ x: Math.random(), y: Math.random(), l: rnd(8, 22), v: rnd(.6, 1.2) });
+  let rainN = LITE ? 90 : 220; const rain = []; for (let i = 0; i < 220; i++) rain.push({ x: Math.random(), y: Math.random(), l: rnd(8, 22), v: rnd(.6, 1.2) });
   // speed lines
   const streaks = []; for (let i = 0; i < 70; i++) streaks.push({ a: Math.random() * Math.PI * 2, r: Math.random(), l: rnd(.08, .25) });
 
@@ -1882,7 +1882,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     }
     const gMax = Math.max(...gantries.map(l => l.z));
     gantries.forEach(l => { if (l.z < NEAR) l.z = gMax + 140; });
-    const bMax = Math.max(...bridges.map(l => l.z)); bridges.forEach(l => { if (l.z < NEAR) { l.z = bMax + rnd(70, 120); l.y = rnd(16, 30); } });
+    const bMax = Math.max(...bridges.map(l => l.z)); bridges.forEach(l => { if (l.z < NEAR) { l.z = Math.max(FAR, bMax + rnd(70, 120)); l.y = rnd(16, 30); } });
     for (let i = cars.length - 1; i >= 0; i--) if (cars[i].z < NEAR - 2 || cars[i].z > FAR + 5) { if (game.on && cars[i].z < NEAR) passed(cars[i]); cars.splice(i, 1); if (!game.on) spawnCar(false); }
 
     const items = [];
@@ -2038,7 +2038,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       const cw = b.depth / b.cols, rh = b.h / b.rows;
       for (let c = 0; c < b.cols; c++) {
         const za = b.z + c * cw + cw * .3, zb = b.z + c * cw + cw * .7; if (za < NEAR) continue;
-        const wa = 1 - fogA(za); if (wa < .04) continue;
+        const wa = 1 - fogA(za); if (wa < (LITE ? .18 : .04)) continue; // phones skip the faintest far windows
         for (let r = 1; r < b.rows; r++) {
           const s = b.lit[c * b.rows + r]; if (s < 0) continue;
           const ya = r * rh + rh * .25, yb = r * rh + rh * .65; let fx = face;
@@ -2238,7 +2238,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   const mirrors = [...document.querySelectorAll('canvas.mir')].map(c => ({ c, x: c.getContext('2d'), src: c.dataset.src }));
   let mirN = 0;
   function drawMirrors() { // the mirrors show the street flipped, a little behind the live view
-    if (++mirN % 2) return;
+    if (++mirN % (LITE ? 6 : 2)) return; // phones show only the small rear-view mirror
     for (const m of mirrors) {
       const w = m.c.clientWidth, h = m.c.clientHeight;
       if (!w || !h) continue;
