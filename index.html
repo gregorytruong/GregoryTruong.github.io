@@ -426,6 +426,26 @@ html.intro { overflow: hidden; }
 .wheel-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 6px; }
 .btn.big { font-size: 16px; padding: 16px 28px; }
 .wheel-best { font: 500 13px/1 var(--f-mono); letter-spacing: .06em; color: var(--fog); }
+/* the free-drive leaderboard: first names and best scores, shared by everyone who has played */
+.board { margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.board-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.board-you { font: 500 12px/1 var(--f-mono); letter-spacing: .06em; color: var(--fog); }
+.board-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: rank; font: 400 14px/1.2 var(--f-mono); font-variant-numeric: tabular-nums; }
+.board-list li { counter-increment: rank; display: grid; grid-template-columns: 2.4ch minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 6px 8px; border-radius: 3px; color: var(--soft, #c9c5bd); }
+.board-list li::before { content: counter(rank); color: var(--fog); text-align: right; }
+.board-list li:nth-child(-n+3)::before { color: var(--ambient); }
+.board-list .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.board-list .sc { color: var(--fog); }
+.board-list li.me { background: rgba(214,161,92,.1); } .board-list li.me .nm, .board-list li.me .sc { color: var(--ambient); }
+.board-list .empty { display: block; color: var(--fog); padding: 6px 0; } .board-list .empty::before { content: none; }
+.board-post { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: rgba(0,0,0,.25); }
+.board-post label { font-size: 14px; color: var(--ink); } .board-post label b { color: var(--ambient); font-variant-numeric: tabular-nums; }
+.board-row { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.board-row input { flex: 1 1 140px; min-width: 0; font: 500 15px/1 var(--f-mono); color: var(--ink); background: #0b0c0e; border: 1px solid var(--line); border-radius: 4px; padding: 11px 12px; }
+.board-row input:focus-visible { outline: 2px solid var(--ambient); outline-offset: 1px; }
+.board-skip { background: none; border: 0; color: var(--fog); font: 500 13px/1 var(--f-mono); letter-spacing: .04em; padding: 10px 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.board-skip:hover { color: var(--ink); }
+.board-msg { margin: 0; min-height: 1.2em; font-size: 13px; color: var(--fog); } .board-msg.bad { color: #e0a080; }
 html.driving { overflow: hidden; }
 .driving main, .driving footer, .driving .keys { visibility: hidden; }
 .driving .screen { opacity: .35; pointer-events: none; }
@@ -742,6 +762,15 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
         <h2>Bored? Take the wheel for yourself.</h2>
         <p>Beat the traffic. Weave between cars, pass them close for bonus points, and see how far you get.</p>
         <div class="wheel-go"><button class="btn big" type="button" id="playGame" aria-describedby="wheelBest">Take the wheel</button><span class="wheel-best" id="wheelBest" hidden></span></div>
+        <div class="board" id="board" hidden>
+          <div class="board-head"><span class="eyebrow">Top drivers</span><span class="board-you" id="boardYou"></span></div>
+          <ol class="board-list" id="boardList"></ol>
+          <form class="board-post" id="boardPost" hidden>
+            <label for="boardName">New best: <b id="boardScore">0</b>. Put your first name on the board.</label>
+            <div class="board-row"><input id="boardName" name="name" type="text" maxlength="18" autocomplete="given-name" autocapitalize="words" spellcheck="false" placeholder="First name" required><button class="btn" type="submit">Post</button><button class="board-skip" type="button" id="boardSkip">Not now</button></div>
+            <p class="board-msg" id="boardMsg" role="status" aria-live="polite"></p>
+          </form>
+        </div>
       </div>
     </div>
   </section>
@@ -1696,12 +1725,14 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     document.documentElement.classList.add('driving'); gameEl.hidden = false; bestScore = Math.max(bestScore, storedBest()); gBest.textContent = fmt(bestScore); gScore.textContent = '0'; gNear.textContent = '0'; gPops.replaceChildren();
     gHelp.classList.remove('gone'); clearTimeout(helpTimer); helpTimer = setTimeout(() => gHelp.classList.add('gone'), 5000);
     document.getElementById('gExit').focus({ preventScroll: true });
+    boardRunStarted();
   }
   function endGame() {
     sparse = false; blds.forEach(b => { if (b.full) { Object.assign(b, b.full); b.full = null; } }); game.on = false; game.over = false; document.documentElement.classList.remove('driving'); gameEl.hidden = true;
     CAMX = 1.6; cars.length = 0; for (let i = 0; i < 8; i++) spawnCar(true);
     saveBest();
     window.scrollTo(0, gameReturnY); document.getElementById('playGame').focus({ preventScroll: true }); showBest();
+    boardRunEnded({ score: Math.floor(game.score), t: Math.round(game.t * 10) / 10, near: game.near });
   }
   function bump(c) { // no game over: you bounce off, slow down, lose your combo and keep driving
     game.bumps++; game.flash = .7; speed *= .3; c.z = -10; whoosh();
@@ -1727,6 +1758,56 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   document.getElementById('playGame').addEventListener('click', startGame);
   const showBest = () => { const b = storedBest(), el = document.getElementById('wheelBest'); el.hidden = !b; el.textContent = b ? 'Your best: ' + b.toLocaleString('en-US') : ''; };
   showBest();
+
+  // ---- the free-drive leaderboard: first names and best runs, shared through /api/scores ----
+  const boardEl = document.getElementById('board'), boardList = document.getElementById('boardList'), boardYou = document.getElementById('boardYou');
+  const boardPost = document.getElementById('boardPost'), boardName = document.getElementById('boardName'), boardMsg = document.getElementById('boardMsg');
+  const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const deviceId = (() => { let id = ls.get('g2-id'); if (!/^[a-z0-9]{16,40}$/.test(id || '')) { id = Array.from(crypto.getRandomValues(new Uint8Array(20)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''); ls.set('g2-id', id); } return id; })();
+  let boardBest = +ls.get('g2-board-best') || 0, pendingRun = null, boardLoaded = false, runTicket = null;
+  // the server signs the start of each drive, so a score can only be posted once that much time has really passed
+  function boardRunStarted() {
+    runTicket = null; if (!boardLoaded) return;
+    fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', id: deviceId }) })
+      .then(r => r.ok ? r.json() : null).then(d => { if (d && d.ticket) runTicket = d.ticket; }).catch(() => {});
+  }
+  function renderBoard(d) {
+    boardList.replaceChildren(...(d.rows.length ? d.rows.map(row => { const li = document.createElement('li'), n = document.createElement('span'), sc = document.createElement('span');
+      n.className = 'nm'; n.textContent = row.name; sc.className = 'sc'; sc.textContent = row.score.toLocaleString('en-US'); li.append(n, sc); if (row.me) li.className = 'me'; return li; })
+      : [Object.assign(document.createElement('li'), { className: 'empty', textContent: 'No one yet. Take the wheel and be first.' })]));
+    if (d.you) { boardBest = Math.max(boardBest, d.you.score); ls.set('g2-board-best', boardBest); }
+    boardYou.textContent = d.you ? 'You: #' + d.you.rank : '';
+    boardEl.hidden = false;
+  }
+  async function loadBoard() {
+    // drivers already on the board ask for their own rank too; everyone else gets the shared, briefly cached top 10
+    try { const r = await fetch('/api/scores' + (ls.get('g2-name') ? '?id=' + deviceId : '')); if (!r.ok) return; renderBoard(await r.json()); boardLoaded = true; } catch (e) { /* no board offline or on a plain file */ }
+  }
+  const BOARD_ERR = { name: "That name isn't allowed. Use your first name, letters only.", taken: 'That name is taken. Add your last initial, like Alex K.', score: "That run couldn't be counted.", slow: 'Too many tries. Give it a few minutes.', blocked: "This device can't post to the board." };
+  async function postRun(name) {
+    boardMsg.className = 'board-msg'; boardMsg.textContent = 'Posting...';
+    try {
+      const r = await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: deviceId, name, ...pendingRun }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { if (d.error === 'name' || d.error === 'blocked') { try { localStorage.removeItem('g2-name'); } catch (e) {} } boardPost.hidden = false; boardMsg.className = 'board-msg bad'; boardMsg.textContent = BOARD_ERR[d.error] || 'Something went wrong. Try again later.'; return false; }
+      ls.set('g2-name', d.name); boardName.value = d.name; renderBoard(d); pendingRun = null;
+      boardMsg.className = 'board-msg'; boardMsg.textContent = d.you ? `On the board as ${d.name}: #${d.you.rank}` : 'Posted.';
+      setTimeout(() => { if (!pendingRun) boardPost.hidden = true; }, 2600);
+      return true;
+    } catch (e) { boardPost.hidden = false; boardMsg.className = 'board-msg bad'; boardMsg.textContent = 'No connection. Try again in a moment.'; return false; }
+  }
+  // a run that beats this device's best on the board: returning drivers are updated straight away, new ones are asked for a first name
+  function boardRunEnded(run) {
+    if (!boardLoaded || !runTicket || run.t < 8 || run.score < 200 || run.score <= boardBest) return;
+    pendingRun = { ...run, ticket: runTicket }; runTicket = null; document.getElementById('boardScore').textContent = run.score.toLocaleString('en-US');
+    const saved = ls.get('g2-name');
+    if (saved) { boardName.value = saved; boardPost.hidden = false; postRun(saved); }
+    else { boardName.value = ''; boardMsg.textContent = ''; boardPost.hidden = false; }
+  }
+  boardPost.addEventListener('submit', e => { e.preventDefault(); const n = boardName.value.trim(); if (n && pendingRun) postRun(n); });
+  document.getElementById('boardSkip').addEventListener('click', () => { boardPost.hidden = true; pendingRun = null; });
+  // fetch the board only once the free-drive panel is coming into view
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); loadBoard(); } }, { rootMargin: '600px 0px' }); io.observe(document.querySelector('.wheel')); } else loadBoard();
   document.getElementById('gExit').addEventListener('click', endGame);
   const keyMap = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
   addEventListener('keydown', e => {
