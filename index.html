@@ -767,7 +767,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
           <ol class="board-list" id="boardList"></ol>
           <form class="board-post" id="boardPost" hidden>
             <label for="boardName">New best: <b id="boardScore">0</b>. Put your first name on the board.</label>
-            <div class="board-row"><input id="boardName" name="name" type="text" maxlength="16" autocomplete="given-name" autocapitalize="words" spellcheck="false" placeholder="First name" required><button class="btn" type="submit">Post</button><button class="board-skip" type="button" id="boardSkip">Not now</button></div>
+            <div class="board-row"><input id="boardName" name="name" type="text" maxlength="18" autocomplete="given-name" autocapitalize="words" spellcheck="false" placeholder="First name" required><button class="btn" type="submit">Post</button><button class="board-skip" type="button" id="boardSkip">Not now</button></div>
             <p class="board-msg" id="boardMsg" role="status" aria-live="polite"></p>
           </form>
         </div>
@@ -1725,6 +1725,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     document.documentElement.classList.add('driving'); gameEl.hidden = false; bestScore = Math.max(bestScore, storedBest()); gBest.textContent = fmt(bestScore); gScore.textContent = '0'; gNear.textContent = '0'; gPops.replaceChildren();
     gHelp.classList.remove('gone'); clearTimeout(helpTimer); helpTimer = setTimeout(() => gHelp.classList.add('gone'), 5000);
     document.getElementById('gExit').focus({ preventScroll: true });
+    boardRunStarted();
   }
   function endGame() {
     sparse = false; blds.forEach(b => { if (b.full) { Object.assign(b, b.full); b.full = null; } }); game.on = false; game.over = false; document.documentElement.classList.remove('driving'); gameEl.hidden = true;
@@ -1763,7 +1764,13 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   const boardPost = document.getElementById('boardPost'), boardName = document.getElementById('boardName'), boardMsg = document.getElementById('boardMsg');
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
   const deviceId = (() => { let id = ls.get('g2-id'); if (!/^[a-z0-9]{16,40}$/.test(id || '')) { id = Array.from(crypto.getRandomValues(new Uint8Array(20)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''); ls.set('g2-id', id); } return id; })();
-  let boardBest = +ls.get('g2-board-best') || 0, pendingRun = null, boardLoaded = false;
+  let boardBest = +ls.get('g2-board-best') || 0, pendingRun = null, boardLoaded = false, runTicket = null;
+  // the server signs the start of each drive, so a score can only be posted once that much time has really passed
+  function boardRunStarted() {
+    runTicket = null; if (!boardLoaded) return;
+    fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', id: deviceId }) })
+      .then(r => r.ok ? r.json() : null).then(d => { if (d && d.ticket) runTicket = d.ticket; }).catch(() => {});
+  }
   function renderBoard(d) {
     boardList.replaceChildren(...(d.rows.length ? d.rows.map(row => { const li = document.createElement('li'), n = document.createElement('span'), sc = document.createElement('span');
       n.className = 'nm'; n.textContent = row.name; sc.className = 'sc'; sc.textContent = row.score.toLocaleString('en-US'); li.append(n, sc); if (row.me) li.className = 'me'; return li; })
@@ -1773,7 +1780,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     boardEl.hidden = false;
   }
   async function loadBoard() {
-    try { const r = await fetch('/api/scores?id=' + deviceId, { cache: 'no-store' }); if (!r.ok) return; renderBoard(await r.json()); boardLoaded = true; } catch (e) { /* no board offline or on a plain file */ }
+    // drivers already on the board ask for their own rank too; everyone else gets the shared, briefly cached top 10
+    try { const r = await fetch('/api/scores' + (ls.get('g2-name') ? '?id=' + deviceId : '')); if (!r.ok) return; renderBoard(await r.json()); boardLoaded = true; } catch (e) { /* no board offline or on a plain file */ }
   }
   const BOARD_ERR = { name: "That name isn't allowed. Use your first name, letters only.", taken: 'That name is taken. Add your last initial, like Alex K.', score: "That run couldn't be counted.", slow: 'Too many tries. Give it a few minutes.', blocked: "This device can't post to the board." };
   async function postRun(name) {
@@ -1781,7 +1789,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     try {
       const r = await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: deviceId, name, ...pendingRun }) });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) { boardPost.hidden = false; boardMsg.className = 'board-msg bad'; boardMsg.textContent = BOARD_ERR[d.error] || 'Something went wrong. Try again later.'; return false; }
+      if (!r.ok) { if (d.error === 'name' || d.error === 'blocked') { try { localStorage.removeItem('g2-name'); } catch (e) {} } boardPost.hidden = false; boardMsg.className = 'board-msg bad'; boardMsg.textContent = BOARD_ERR[d.error] || 'Something went wrong. Try again later.'; return false; }
       ls.set('g2-name', d.name); boardName.value = d.name; renderBoard(d); pendingRun = null;
       boardMsg.className = 'board-msg'; boardMsg.textContent = d.you ? `On the board as ${d.name}: #${d.you.rank}` : 'Posted.';
       setTimeout(() => { if (!pendingRun) boardPost.hidden = true; }, 2600);
@@ -1790,8 +1798,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   }
   // a run that beats this device's best on the board: returning drivers are updated straight away, new ones are asked for a first name
   function boardRunEnded(run) {
-    if (!boardLoaded || run.t < 8 || run.score < 200 || run.score <= boardBest) return;
-    pendingRun = run; document.getElementById('boardScore').textContent = run.score.toLocaleString('en-US');
+    if (!boardLoaded || !runTicket || run.t < 8 || run.score < 200 || run.score <= boardBest) return;
+    pendingRun = { ...run, ticket: runTicket }; runTicket = null; document.getElementById('boardScore').textContent = run.score.toLocaleString('en-US');
     const saved = ls.get('g2-name');
     if (saved) { boardName.value = saved; boardPost.hidden = false; postRun(saved); }
     else { boardName.value = ''; boardMsg.textContent = ''; boardPost.hidden = false; }

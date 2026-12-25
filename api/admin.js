@@ -11,14 +11,13 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(res, 405, { error: 'method' }); }
   try {
     const b = await readBody(req);
-    const fails = 'adminfail:' + visitor(req);
-    const [tries] = await redis([['GET', fails]]);
-    if (+tries >= 8) return send(res, 429, { error: 'slow' }); // 8 wrong passwords locks this visitor out for an hour
-    if (typeof b.key !== 'string' || !same(b.key, ADMIN)) {
-      await redis([['INCR', fails], ['EXPIRE', fails, 3600, 'NX']]);
-      await new Promise(r => setTimeout(r, 600));
-      return send(res, 401, { error: 'key' });
-    }
+    // every attempt is counted before the password is even looked at, so guesses sent all at once still hit the limit:
+    // after 8 tries in an hour this visitor is refused (the count resets when the right password is used)
+    const tries = 'admintry:' + visitor(req);
+    const [n] = await redis([['INCR', tries], ['EXPIRE', tries, 3600, 'NX']]);
+    if (n > 8) return send(res, 429, { error: 'slow' });
+    if (typeof b.key !== 'string' || !same(b.key, ADMIN)) { await new Promise(r => setTimeout(r, 600)); return send(res, 401, { error: 'key' }); }
+    await redis([['DEL', tries]]);
     if (b.action === 'list') {
       const flat = await redis([['ZREVRANGE', 'board', 0, 199, 'WITHSCORES']]).then(r => r[0]);
       const ids = []; for (let i = 0; i < flat.length; i += 2) ids.push([flat[i], Math.floor(+flat[i + 1])]);
