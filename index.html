@@ -1660,7 +1660,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       const row = boardSignRows[i], y = y0 + lh * i; c.font = `700 ${fs}px ${CJK}`;
       c.textAlign = 'left'; c.fillStyle = 'rgba(214,161,92,.8)'; if (boardSignRows.length) c.fillText(String(i + 1), cw * .09, y);
       if (!row) continue;
-      c.fillStyle = '#fff1e0'; c.fillText(row.name.toUpperCase(), cw * .16, y, cw * .5);
+      c.fillStyle = '#fff1e0'; let nm = row.name.toUpperCase(); while (nm.length > 2 && c.measureText(nm).width > cw * .5) nm = nm.slice(0, -2) + '…'; // long names end in … rather than squashing
+      c.fillText(nm, cw * .16, y);
       c.textAlign = 'right'; glow(row.score.toLocaleString('en-US'), cw * .91, y, '#2fe3ff', 8);
     }
     boardSignReady = true;
@@ -1668,9 +1669,9 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   function drawBoardSign(z) { // a dark frame on the wall, the lit board, and a faint spill of its light
     const a = 1 - fogA(z), tl = P(boardSign.x1, boardSign.y2, z), br = P(boardSign.x2, boardSign.y1, z);
     // only once there are scores, and only where the whole board is in view and big enough to read (wide screens; on phones the plaza is behind the title)
-    if (!boardSignReady || br[0] - tl[0] < 100 || tl[0] < 0 || br[0] > W) return;
-    g.fillStyle = mixFog(14, 14, 17, 1 - a);
-    quad([P(boardSign.x1 - .25, boardSign.y1 - .25, z), P(boardSign.x1 - .25, boardSign.y2 + .25, z), P(boardSign.x2 + .25, boardSign.y2 + .25, z), P(boardSign.x2 + .25, boardSign.y1 - .25, z)]);
+    if (!boardSignReady || br[0] - tl[0] < 100 || tl[0] < 0 || br[0] > W || tl[1] < 0) return;
+    g.fillStyle = mixFog(14, 14, 17, 1 - a); // the frame reaches down past the first row of windows so none peek out under it
+    quad([P(boardSign.x1 - .25, boardSign.y1 - .55, z), P(boardSign.x1 - .25, boardSign.y2 + .25, z), P(boardSign.x2 + .25, boardSign.y2 + .25, z), P(boardSign.x2 + .25, boardSign.y1 - .55, z)]);
     g.save(); g.globalAlpha = a; g.drawImage(boardCv, tl[0], tl[1], br[0] - tl[0], br[1] - tl[1]);
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = .07 * a; g.fillStyle = '#ffc23d';
     const pad = (br[0] - tl[0]) * .05; g.fillRect(tl[0] - pad, tl[1] - pad, br[0] - tl[0] + pad * 2, br[1] - tl[1] + pad * 2); g.restore();
@@ -1845,7 +1846,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   // fetch the board only once the free-drive panel is coming into view
   if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); loadBoard(); } }, { rootMargin: '600px 0px' }); io.observe(document.querySelector('.wheel')); } else loadBoard();
   // the scoreboard above the plaza bar: shared, briefly cached top 10, fetched once the page has settled
-  if (intro && innerWidth >= 1200) addEventListener('load', () => setTimeout(() => fetch('/api/scores').then(r => r.ok ? r.json() : null).then(d => { if (d && d.rows && !boardSignReady) paintBoardSign(d.rows); }).catch(() => {}), 600), { once: true });
+  if (intro && innerWidth >= 1360) addEventListener('load', () => setTimeout(() => fetch('/api/scores').then(r => r.ok ? r.json() : null).then(d => { if (d && d.rows && !boardSignReady) paintBoardSign(d.rows); }).catch(() => {}), 600), { once: true });
   document.getElementById('gExit').addEventListener('click', endGame);
   const keyMap = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
   addEventListener('keydown', e => {
