@@ -35,7 +35,7 @@ html, body { margin: 0; } img { max-width: 100%; } [hidden] { display: none !imp
   --line: rgba(232, 228, 220, 0.12);
   --sign: #123527;        /* highway sign green, signs only */
   --cabin: #4a72ff;       /* cabin ambient light, visitor can change it */
-  --trim: #3a2013;        /* leather trim, visitor can change it */
+  --trim: #5d584f;        /* leather trim (ivory to start), visitor can change it */
   --f-display: "Michroma", "Eurostile", "Arial Black", sans-serif;
   --f-body: "Barlow", "Segoe UI", system-ui, sans-serif;
   --f-cond: "Barlow Condensed", "Arial Narrow", sans-serif;
@@ -821,7 +821,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     <path class="leather" d="M0 92 C 300 70, 700 70, 1000 92 L1000 200 L0 200 Z"/>
     <path d="M0 92 C 300 70, 700 70, 1000 92 L1000 200 L0 200 Z" fill="url(#leatherShade)"/>
     <path d="M0 101 C 300 79, 700 79, 1000 101" fill="none" stroke="rgba(236,214,186,.30)" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>
-    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1c110a"/><stop offset=".18" stop-color="#2b1a0f"/><stop offset=".4" stop-color="#1f130b"/><stop offset=".63" stop-color="#2d1b10"/><stop offset=".85" stop-color="#1d120a"/><stop offset="1" stop-color="#28180e"/></linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b625a"/><stop offset=".45" stop-color="#4a433c"/><stop offset="1" stop-color="#2a2622"/></linearGradient>
     <path d="M0 113 C 300 91, 700 91, 1000 113 L1000 131 C 700 109, 300 109, 0 131 Z" fill="url(#wood)"/>
     <g fill="none" stroke-width="1" vector-effect="non-scaling-stroke">
       <path d="M0 117 C 260 96, 640 92, 1000 116" stroke="rgba(0,0,0,.35)" vector-effect="non-scaling-stroke"/>
@@ -1042,7 +1042,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     document.querySelectorAll(`[data-${kind}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[kind] === key));
     store('g2-' + kind, key);
   }
-  setCabin('cabin', store('g2-cabin') || 'ocean'); setCabin('trim', store('g2-trim') || 'cognac');
+  setCabin('cabin', store('g2-cabin') || 'ocean'); setCabin('trim', store('g2-trim') || 'ivory');
   document.querySelectorAll('[data-cabin],[data-trim]').forEach(b => b.addEventListener('click', () => b.dataset.cabin ? setCabin('cabin', b.dataset.cabin) : setCabin('trim', b.dataset.trim)));
 
   /* ---------- project proof: live app embed ---------- */
