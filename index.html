@@ -35,7 +35,7 @@ html, body { margin: 0; } img { max-width: 100%; } [hidden] { display: none !imp
   --line: rgba(232, 228, 220, 0.12);
   --sign: #123527;        /* highway sign green, signs only */
   --cabin: #4a72ff;       /* cabin ambient light, visitor can change it */
-  --trim: #3a2013;        /* leather trim, visitor can change it */
+  --trim: #5d584f;        /* leather trim (ivory to start), visitor can change it */
   --f-display: "Michroma", "Eurostile", "Arial Black", sans-serif;
   --f-body: "Barlow", "Segoe UI", system-ui, sans-serif;
   --f-cond: "Barlow Condensed", "Arial Narrow", sans-serif;
@@ -1042,7 +1042,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     document.querySelectorAll(`[data-${kind}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[kind] === key));
     store('g2-' + kind, key);
   }
-  setCabin('cabin', store('g2-cabin') || 'ocean'); setCabin('trim', store('g2-trim') || 'cognac');
+  setCabin('cabin', store('g2-cabin') || 'ocean'); setCabin('trim', store('g2-trim') || 'ivory');
   document.querySelectorAll('[data-cabin],[data-trim]').forEach(b => b.addEventListener('click', () => b.dataset.cabin ? setCabin('cabin', b.dataset.cabin) : setCabin('trim', b.dataset.trim)));
 
   /* ---------- project proof: live app embed ---------- */
