@@ -1640,6 +1640,42 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   ];
   // the far side: a 24-hour mart with a long cyan roof strip and vending machines, and a bar, either side of the exit
   const mart = { x1: -PW, x2: -5.6, word: 'MART 24H', color: '#2fe3ff' }, bar = { x1: 8.8, x2: PW, word: 'CÀ PHÊ ĐÊM', color: '#ffc23d' };
+  // a scoreboard bolted to the far wall above the bar, showing the free-drive top 5. It is painted once into its own
+  // canvas whenever the scores or the sign font arrive, then just stamped onto the wall each frame.
+  const boardSign = { x1: bar.x1 + 3.1, x2: PW - .3, y1: 6.6, y2: 10.8 }, boardCv = document.createElement('canvas');
+  let boardSignRows = null, boardSignReady = false;
+  function paintBoardSign(rows) {
+    if (rows) boardSignRows = rows; if (!boardSignRows) return;
+    const cw = 560, ch = Math.round(cw * (boardSign.y2 - boardSign.y1) / (boardSign.x2 - boardSign.x1)), c = boardCv.getContext('2d');
+    boardCv.width = cw; boardCv.height = ch;
+    c.fillStyle = '#0b0b0e'; c.fillRect(0, 0, cw, ch);
+    c.strokeStyle = 'rgba(214,161,92,.55)'; c.lineWidth = 3; c.strokeRect(7, 7, cw - 14, ch - 14);
+    const glow = (t, x, y, col, blur) => { c.shadowColor = col; c.shadowBlur = blur; c.fillStyle = col; c.fillText(t, x, y); c.shadowBlur = 0; c.fillStyle = 'rgba(255,247,238,.35)'; c.fillText(t, x, y); };
+    c.textBaseline = 'middle'; c.textAlign = 'center';
+    c.font = `700 ${ch * .14}px ${CJK}`; glow('TOP DRIVERS', cw / 2, ch * .15, '#ffc23d', 14);
+    c.fillStyle = 'rgba(214,161,92,.35)'; c.fillRect(cw * .08, ch * .255, cw * .84, 2);
+    const lh = ch * .135, y0 = ch * .35, fs = ch * .105;
+    if (!boardSignRows.length) { c.font = `700 ${fs * 1.2}px ${CJK}`; glow('TAKE THE WHEEL', cw / 2, y0 + lh * 1.5, '#fff1e0', 10); glow('AND BE FIRST', cw / 2, y0 + lh * 2.7, '#2fe3ff', 10); }
+    for (let i = 0; i < 5; i++) {
+      const row = boardSignRows[i], y = y0 + lh * i; c.font = `700 ${fs}px ${CJK}`;
+      c.textAlign = 'left'; c.fillStyle = 'rgba(214,161,92,.8)'; if (boardSignRows.length) c.fillText(String(i + 1), cw * .09, y);
+      if (!row) continue;
+      c.fillStyle = '#fff1e0'; let nm = row.name.toUpperCase(); while (nm.length > 2 && c.measureText(nm).width > cw * .5) nm = nm.slice(0, -2) + '…'; // long names end in … rather than squashing
+      c.fillText(nm, cw * .16, y);
+      c.textAlign = 'right'; glow(row.score.toLocaleString('en-US'), cw * .91, y, '#2fe3ff', 8);
+    }
+    boardSignReady = true;
+  }
+  function drawBoardSign(z) { // a dark frame on the wall, the lit board, and a faint spill of its light
+    const a = 1 - fogA(z), tl = P(boardSign.x1, boardSign.y2, z), br = P(boardSign.x2, boardSign.y1, z);
+    // only once there are scores, and only where the whole board is in view and big enough to read (wide screens; on phones the plaza is behind the title)
+    if (!boardSignReady || br[0] - tl[0] < 100 || tl[0] < 0 || br[0] > W || tl[1] < 0) return;
+    g.fillStyle = mixFog(14, 14, 17, 1 - a); // the frame reaches down past the first row of windows so none peek out under it
+    quad([P(boardSign.x1 - .25, boardSign.y1 - .55, z), P(boardSign.x1 - .25, boardSign.y2 + .25, z), P(boardSign.x2 + .25, boardSign.y2 + .25, z), P(boardSign.x2 + .25, boardSign.y1 - .55, z)]);
+    g.save(); g.globalAlpha = a; g.drawImage(boardCv, tl[0], tl[1], br[0] - tl[0], br[1] - tl[1]);
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = .07 * a; g.fillStyle = '#ffc23d';
+    const pad = (br[0] - tl[0]) * .05; g.fillRect(tl[0] - pad, tl[1] - pad, br[0] - tl[0] + pad * 2, br[1] - tl[1] + pad * 2); g.restore();
+  }
   const kiosks = [ // free-standing food stalls; the lit serving window faces the lane
     { x: -13.4, z: 20, w: 3.2, d: 2.4, word: 'BÁNH MÌ', color: '#ffc23d' },
     { x: -13.6, z: 33, w: 3.2, d: 2.4, word: 'PHỞ 24H', color: '#ff8a3d' },
@@ -1777,7 +1813,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       n.className = 'nm'; n.textContent = row.name; sc.className = 'sc'; sc.textContent = row.score.toLocaleString('en-US'); li.append(n, sc); if (row.me) li.className = 'me'; return li; })
       : [Object.assign(document.createElement('li'), { className: 'empty', textContent: 'No one yet. Take the wheel and be first.' })]));
     if (d.you) { boardBest = Math.max(boardBest, d.you.score); ls.set('g2-board-best', boardBest); }
-    boardYou.textContent = d.you ? 'You: #' + d.you.rank : '';
+    boardYou.textContent = d.you ? 'You: #' + d.you.rank : ''; paintBoardSign(d.rows);
     boardEl.hidden = false;
   }
   async function loadBoard() {
@@ -1809,6 +1845,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   document.getElementById('boardSkip').addEventListener('click', () => { boardPost.hidden = true; pendingRun = null; });
   // fetch the board only once the free-drive panel is coming into view
   if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); loadBoard(); } }, { rootMargin: '600px 0px' }); io.observe(document.querySelector('.wheel')); } else loadBoard();
+  // the scoreboard above the plaza bar: shared, briefly cached top 10, fetched once the page has settled
+  if (intro && innerWidth >= 1360) addEventListener('load', () => setTimeout(() => fetch('/api/scores').then(r => r.ok ? r.json() : null).then(d => { if (d && d.rows && !boardSignReady) paintBoardSign(d.rows); }).catch(() => {}), 600), { once: true });
   document.getElementById('gExit').addEventListener('click', endGame);
   const keyMap = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
   addEventListener('keydown', e => {
@@ -2548,6 +2586,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
         drawFarShop(side < 0 ? mart : bar, pe, side < 0, now);
       }
     }
+    if (pe > NEAR + 2) drawBoardSign(pe);
   }
   function drawShop(sh, x, start, zA, now) { // glass shopfront, door, canopy, sign box, maybe a blade sign
     const z1 = Math.max(zA, start + sh.a), z2 = start + sh.a + sh.len; if (z2 <= z1 + .2) return;
@@ -2669,7 +2708,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   if (fontCss) { if (fontCss.rel === 'stylesheet' && fontCss.sheet) signFont(); fontCss.addEventListener('load', () => setTimeout(signFont, 0)); }
   // the web fonts load without holding up the first paint, so once the sign font arrives, redraw the cached signs (once, however many files it comes in)
   if (document.fonts && document.fonts.addEventListener) { let fontT = 0;
-    document.fonts.addEventListener('loadingdone', e => { if ([...(e.fontfaces || [])].some(f => /Barlow Condensed/.test(f.family))) { clearTimeout(fontT); fontT = setTimeout(() => neonCache.clear(), 400); } }); }
+    document.fonts.addEventListener('loadingdone', e => { if ([...(e.fontfaces || [])].some(f => /Barlow Condensed/.test(f.family))) { clearTimeout(fontT); fontT = setTimeout(() => { neonCache.clear(); paintBoardSign(); }, 400); } }); }
   requestAnimationFrame(frame);
 })();
 </script>
