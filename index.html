@@ -716,7 +716,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       <div class="panel stack reveal">
         <span class="eyebrow">How this site works</span>
         <h2>The math behind the drive</h2>
-        <p>There's no 3D engine here. Every frame is drawn flat on a canvas from five equations. The whole page is one HTML file with no libraries, about 68 KB compressed. The neon glow and the wet-road reflections both reuse a small copy of each frame.</p>
+        <p>There's no 3D engine here. Every frame is drawn flat on a canvas from five equations. The whole page is one HTML file with no libraries, about 73 KB compressed. The neon glow and the wet-road reflections both reuse a small copy of each frame.</p>
         <dl class="eqs">
           <div><dt>Perspective</dt><dd class="formula"><i>x</i>&prime; = <i>W</i>/2 + <i>f</i>&thinsp;(<i>x</i> &minus; <i>c</i>)&thinsp;/&thinsp;<i>z</i></dd><dd>Divide every point by its distance <i>z</i>. Far things shrink toward the horizon. That one division is the whole 3D effect.</dd></div>
           <div><dt>Curves</dt><dd class="formula">&Delta;<i>x</i>(<i>z</i>) = 0.0022&thinsp;<i>&kappa;</i>&thinsp;<i>z</i><sup>2</sup></dd><dd>A circle of radius <i>R</i> drifts sideways by about <i>z</i><sup>2</sup>/2<i>R</i> (a second-order Taylor expansion). Shift each slice of road by <i>&kappa;z</i><sup>2</sup> and it bends.</dd></div>
@@ -1362,7 +1362,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   const bend = z => curv * z * z * .0022;
   let YAW = 0, pullT = 1; // YAW turns the view a little while you pull out of the parking spot
   const P = (x, y, z) => [W / 2 - YAW * F + (x + bend(z) - CAMX) * F / z, horizon + (CAMH - y) * F / z];
-  const fogA = z => Math.min(1, Math.pow(z / FAR, .65) * 1.12);
+  const fogA = z => Math.min(1, Math.pow(Math.max(0, z) / FAR, .65) * 1.12);
   function mixFog(r, gg, b, a) { const fr = 24, fg = 22, fb = 40; return `rgb(${(r + (fr - r) * a) | 0},${(gg + (fg - gg) * a) | 0},${(b + (fb - b) * a) | 0})`; }
   function quad(p) { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) g.lineTo(p[i][0], p[i][1]); g.closePath(); g.fill(); }
 
@@ -1561,7 +1561,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     g.save(); g.globalCompositeOperation = 'lighter';
     for (let i = 0; i < n; i++) {
       const u0 = Math.pow(i / n, 1.5), u1 = Math.pow((i + 1) / n, 1.5), y0 = px(horizon + depth * u0), y1 = px(horizon + depth * u1); if (y1 <= y0) continue; // thin rows far away, thick ones close up
-      const sy1 = hs * (1 - u0 * .95), sy0 = Math.max(0, hs * (1 - u1 * .95)), sway = (Math.sin(i * 2.4 + t * 1.3) + Math.sin(i * 5.1 - t * .8) * .6) * (1 + u0 * Math.min(W, 1200) * .004);
+      const sy1 = hs * (1 - u0 * .95), sy0 = Math.max(0, hs * (1 - u1 * .95)), sway = (Math.sin(i * .85 + t * 1.3) + Math.sin(i * 1.7 - t * .8) * .5) * (1 + u0 * Math.min(W, 1200) * .004);
       g.globalAlpha = (1 - .62 * u0) * (i % 3 ? 1 : .7) * fxK;
       g.save(); g.translate(0, y1); g.scale(1, -1); g.drawImage(b2, 0, sy0, b2.width, Math.max(.5, sy1 - sy0), sway, 0, W, y1 - y0); g.restore();
     }
@@ -1753,15 +1753,15 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       pl.clumps.push({ dx: Math.cos(t) * d * 1.9, dy: 6.5 + Math.sin(t) * d * 1.15, r: .42 + rng() * .4, pts: Array.from({ length: 9 }, () => .72 + rng() * .4) }); }
     pl.clumps.sort((a, b) => b.dy - a.dy); // top first, so the lit undersides land on top
   });
-  const parkedCars = [ // x, z, heading (0 = facing the exit), paint, underglow
-    { x: -4.6, z: 20, h: .04, c: [26, 74, 78] },
-    { x: -7.6, z: 12, h: .55, c: [170, 78, 28], glow: '#ff8a3d' },
-    { x: 7.6, z: 8.5, h: -.5, c: [132, 138, 146] },
-    { x: 12, z: 11.5, h: .25, c: [70, 40, 118], glow: '#ff3d8b' },
-    { x: -8.6, z: 26.5, h: -.35, c: [78, 44, 128] },
-    { x: 8.2, z: 31, h: -.9, c: [30, 34, 40] },
-    { x: -9.4, z: 48, h: .3, c: [44, 92, 60] },
-    { x: 12.4, z: 50, h: -1.1, c: [36, 64, 126], glow: '#2fe3ff' }
+  const parkedCars = [ // x, z, heading (0 = facing the exit), design, paint, underglow
+    { x: -4.6, z: 20, h: .04, m: 'fastback', c: [34, 104, 108] },
+    { x: -7.6, z: 12, h: .55, m: 'wedge', c: [186, 82, 28], glow: '#ff8a3d' },
+    { x: 7.6, z: 8.5, h: -.5, m: 'super', c: [142, 148, 158] },
+    { x: 12, z: 11.5, h: .25, m: 'boxy', c: [96, 56, 158], glow: '#ff3d8b' },
+    { x: -8.6, z: 26.5, h: -.35, m: 'boxy', c: [112, 64, 176] },
+    { x: 8.2, z: 31, h: -.9, m: 'fastback', c: [72, 80, 94] },
+    { x: -9.4, z: 48, h: .3, m: 'wedge', c: [48, 112, 70] },
+    { x: 12.4, z: 50, h: -1.1, m: 'super', c: [44, 82, 164], glow: '#2fe3ff' }
   ];
   { const S = PD / 58; // laid out on a 58-deep grid, squeezed to PD so the far wall reads up close
     shops.forEach(o => { o.a *= S; o.len *= S; }); [kiosks, planters, parkedCars].forEach(l => l.forEach(o => { o.z *= S; })); }
@@ -1773,6 +1773,117 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   const lamps = []; for (let z = 8; z < SPAN; z += 28) { lamps.push({ side: 1, z }); lamps.push({ side: -1, z: z + 14 }); }
   const vents = []; for (let z = 20; z < SPAN; z += rnd(40, 80)) vents.push({ z, x: (Math.random() < .5 ? -1 : 1) * rnd(7.2, 8.6), ph: Math.random() });
   const wires = []; for (let z = 12; z < SPAN; z += rnd(18, 40)) wires.push({ z, y1: rnd(9, 16), y2: rnd(9, 16) });
+  // ---------- cars ----------
+  // four original designs. Each body is a row of cross-sections joined into panels, with a glasshouse on top. The panels and the way
+  // they face are worked out once; each frame only projects the corners and skips panels facing away.
+  // st: [z, half width, underside, shoulder height, deck height, deck half width], rear to nose
+  // cab: [rear glass foot z, roof rear z, roof front z, windshield foot z, roof height, half width at foot, half width at roof]
+  const CARS = (() => {
+    const D = {
+      wedge: { st: [[-2.12, .8, .34, .66, .8, .7], [-2.02, .88, .24, .7, .86, .76], [-1.3, .91, .2, .7, .87, .76], [-.4, .89, .17, .66, .82, .74], [.6, .89, .17, .64, .78, .74], [1.3, .9, .19, .62, .7, .74], [1.95, .86, .22, .52, .56, .72], [2.12, .76, .28, .44, .48, .64]], cab: [-1.55, -.62, .12, .98, 1.17, .74, .56], wh: [-1.32, 1.32, .32], wing: [.3, .8], pop: true, tail: [.18, .67], nose: [.60, .655] },
+      boxy: { st: [[-2.05, .76, .36, .74, .92, .68], [-1.96, .82, .25, .76, .95, .73], [-1.2, .85, .2, .76, .95, .74], [-.3, .84, .18, .74, .89, .73], [.7, .84, .18, .73, .87, .72], [1.5, .84, .2, .72, .83, .71], [1.95, .82, .24, .7, .8, .7], [2.06, .76, .34, .64, .74, .66]], cab: [-1.72, -.95, .02, .62, 1.33, .72, .58], wh: [-1.25, 1.3, .31], lip: true, two: true, tail: [.16, .66], nose: [.55, .62] },
+      fastback: { st: [[-2.2, .8, .38, .76, .93, .66], [-2.08, .92, .26, .8, .97, .74], [-1.35, .99, .2, .82, .95, .76], [-.4, .91, .17, .72, .88, .74], [.6, .9, .17, .69, .84, .73], [1.35, .96, .19, .71, .8, .75], [1.98, .88, .21, .6, .68, .7], [2.2, .72, .27, .48, .56, .58]], cab: [-2, -.55, .1, 1, 1.27, .75, .55], wh: [-1.35, 1.36, .35], lip: true, tail: [.12, .68], nose: [.55, .505] },
+      super: { st: [[-2.2, .84, .4, .74, .88, .72], [-2.08, .96, .26, .8, .93, .8], [-1.3, 1.02, .19, .8, .93, .8], [-.45, .95, .15, .66, .84, .76], [.55, .92, .15, .58, .74, .74], [1.35, .98, .17, .63, .69, .78], [2, .9, .19, .46, .5, .74], [2.24, .7, .25, .36, .4, .54]], cab: [-1.9, -.35, .12, 1.22, 1.12, .74, .5], wh: [-1.36, 1.4, .35], tail: [.2, .68], nose: [.54, .355] }
+    };
+    for (const m of Object.values(D)) {
+      const S = m.st, N = S.length, E = S[N - 1], B = S[0], [z0, z1, z2, z3, yr, wb, wr] = m.cab, body = [], cab = [], wing = [], pops = [];
+      const add = (to, v, col, k, tag) => { // col 0 paint, 1 dark trim
+        const a = v[0], b = v[1], c = v[2], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const l = Math.hypot(...n) || 1, mid = [0, 1, 2].map(i => v.reduce((t, p) => t + p[i], 0) / v.length);
+        const out = n[0] * mid[0] + n[1] * (mid[1] - .45) + n[2] * mid[2] * .38 >= 0 ? 1 : -1; // panels face away from the middle of the car
+        to.push({ v, s: out, n: n.map(q => q * out / l), col, k, tag });
+      };
+      for (let i = 0; i < N - 1; i++) { const a = S[i], b = S[i + 1], ma = a[2] + (a[3] - a[2]) * .42, mb = b[2] + (b[3] - b[2]) * .42;
+        for (const s of [-1, 1]) {
+          add(body, [[s * (a[1] - .07), a[2], a[0]], [s * (b[1] - .07), b[2], b[0]], [s * (b[1] - .02), mb, b[0]], [s * (a[1] - .02), ma, a[0]]], m.two ? 1 : 0, .55);
+          add(body, [[s * (a[1] - .02), ma, a[0]], [s * (b[1] - .02), mb, b[0]], [s * b[1], b[3], b[0]], [s * a[1], a[3], a[0]]], 0, .95);
+          add(body, [[s * a[1], a[3], a[0]], [s * b[1], b[3], b[0]], [s * b[5], b[4], b[0]], [s * a[5], a[4], a[0]]], 0, 1.15); }
+        add(body, [[-a[5], a[4], a[0]], [a[5], a[4], a[0]], [b[5], b[4], b[0]], [-b[5], b[4], b[0]]], 0, 1); }
+      for (const [e, d] of [[B, -1], [E, 1]]) { const x = -d;
+        add(body, [[-x * (e[1] - .06), e[2], e[0]], [x * (e[1] - .06), e[2], e[0]], [x * e[1], e[3], e[0]], [-x * e[1], e[3], e[0]]], m.two ? 1 : 0, .6);
+        add(body, [[-x * e[1], e[3], e[0]], [x * e[1], e[3], e[0]], [x * e[5], e[4], e[0]], [-x * e[5], e[4], e[0]]], 0, .9); }
+      m.ends = [[B, 1], [E, -1]].map(([e, x]) => [[-x * e[1], e[2], e[0]], [x * e[1], e[2], e[0]], [x * e[1], e[4], e[0]], [-x * e[1], e[4], e[0]]]);
+      const yAt = z => { for (let i = 0; i < N - 1; i++) if (z >= S[i][0] && z <= S[i + 1][0]) return S[i][4] + (S[i + 1][4] - S[i][4]) * (z - S[i][0]) / (S[i + 1][0] - S[i][0]); return B[4]; }, y0 = yAt(z0) - .02, y3 = yAt(z3) - .02, yR = yr - .03, zm = z1 * .7 + z2 * .3;
+      for (const s of [-1, 1]) add(cab, [[s * wb, y0, z0], [s * wb, y3, z3], [s * wr, yR, z2], [s * wr, yR, z1]], 0, .8, 'side');
+      add(cab, [[-wb, y0, z0], [wb, y0, z0], [wr, yR, z1], [-wr, yR, z1]], 0, .8, 'glass'); add(cab, [[wb, y3, z3], [-wb, y3, z3], [-wr, yR, z2], [wr, yR, z2]], 0, .8, 'glass');
+      add(cab, [[-wr, yR, z1], [wr, yR, z1], [wr * .98, yr, zm], [-wr * .98, yr, zm]], 0, 1); add(cab, [[-wr * .98, yr, zm], [wr * .98, yr, zm], [wr, yR, z2], [-wr, yR, z2]], 0, 1);
+      if (m.lip) add(body, [[-S[1][5], B[4] - .02, B[0] - .04], [S[1][5], B[4] - .02, B[0] - .04], [S[1][5] * .98, B[4] + .07, B[0] - .02], [-S[1][5] * .98, B[4] + .07, B[0] - .02]], 0, 1.05);
+      if (m.wing) { const [hh, ww] = m.wing, zb = B[0] + .05, yb = S[1][4], y = yb + hh;
+        for (const s of [-1, 1]) add(wing, [[s * ww * .7 - .03, yb, zb + .1], [s * ww * .7 + .03, yb, zb + .1], [s * ww * .7 + .03, y, zb + .02], [s * ww * .7 - .03, y, zb + .02]], 1, 1, 'both');
+        add(wing, [[-ww, y - .03, zb - .12], [ww, y - .03, zb - .12], [ww, y + .03, zb - .12], [-ww, y + .03, zb - .12]], 0, .9, 'both'); add(wing, [[-ww, y + .03, zb - .12], [ww, y + .03, zb - .12], [ww, y + .01, zb + .22], [-ww, y + .01, zb + .22]], 0, 1.1);
+        for (const s of [-1, 1]) add(wing, [[s * ww, y - .1, zb - .14], [s * ww, y - .1, zb + .24], [s * ww, y + .08, zb + .24], [s * ww, y + .08, zb - .14]], 1, 1.4, 'both'); }
+      if (m.pop) for (const s of [-1, 1]) { const a = s * .74, b = s * .46, x = Math.max(a, b), w = Math.min(a, b); // pop-up headlights
+        add(pops, [[x, .54, 1.8], [w, .54, 1.8], [w, .72, 1.77], [x, .72, 1.77]], 0, .8, 'lamp'); add(pops, [[w, .72, 1.77], [x, .72, 1.77], [x, .67, 1.42], [w, .67, 1.42]], 0, 1); add(pops, [[a, .54, 1.8], [a, .64, 1.42], [a, .67, 1.42], [a, .72, 1.77]], 0, .8); }
+      m.body = body; m.cabin = cab; m.wingF = wing; m.pops = pops; m.wAt = m.wh.slice(0, 2).map(z => Math.max(...S.map(q => Math.abs(q[0] - z) < .6 ? q[1] : 0)));
+    }
+    return D;
+  })(), MODELS = Object.keys(CARS);
+  const PAINTS = [[176, 42, 50], [70, 116, 170], [196, 200, 206], [214, 140, 38], [36, 124, 114], [112, 118, 130], [118, 74, 168], [208, 94, 38]];
+  let lastPaint = -1;
+  const dressCar = c => { lastPaint = (lastPaint + 1 + Math.floor(Math.random() * (PAINTS.length - 2))) % PAINTS.length; c.m = MODELS[Math.floor(Math.random() * MODELS.length)]; c.c = PAINTS[lastPaint]; c.h = c.onc ? Math.PI : 0; return c; }; // never the same paint twice running
+  const rimsPts = [22, 12].map(n => Array.from({ length: n }, (_, i) => [Math.sin(i / n * 6.283), Math.cos(i / n * 6.283)]));
+  function drawShell(c, start) { // the whole car except its light on the road
+    const m = CARS[c.m], ch = Math.cos(c.h), sh = Math.sin(c.h), zc = start + c.z, a = fogA(zc), k = 1 - a, px = F / Math.max(1, zc), small = px < (LITE ? 34 : 24), clear = NEAR + .05;
+    const V = p => [c.x + p[0] * ch + p[2] * sh, p[1], zc - p[0] * sh + p[2] * ch];
+    const flat = w => { // to the screen, cutting off whatever is already behind the windshield
+      let cut = false; for (const q of w) if (q[2] < clear) { cut = true; break; }
+      if (!cut) return w.map(q => P(q[0], q[1], q[2]));
+      const out = []; for (let i = 0; i < w.length; i++) { const A = w[i], B = w[(i + 1) % w.length], ia = A[2] >= clear;
+        if (ia) out.push(P(A[0], A[1], A[2])); if (ia !== B[2] >= clear) { const t = (clear - A[2]) / (B[2] - A[2]); out.push(P(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, clear)); } }
+      return out.length > 2 ? out : null; };
+    const paint = (w, col) => { const p = flat(w); if (!p) return null; g.fillStyle = col; quad(p); return p; };
+    const faces = (n, w) => { const nx = n[0] * ch + n[2] * sh, nz = -n[0] * sh + n[2] * ch, q = w[0]; return nx * (q[0] + bend(Math.max(0, q[2])) - CAMX) + n[1] * (q[1] - CAMH) + nz * q[2] < 0; }; // does this panel face you?
+    const step = Math.round(a * 30); // paint tones only change with the haze, so keep them until it moves a step
+    if (c.fs !== step) { c.fs = step; c.tones = {}; const f = step / 30;
+      for (const part of ['body', 'cabin', 'wingF', 'pops']) c.tones[part] = m[part].map(q => { const nx = q.n[0] * ch + q.n[2] * sh, nz = -q.n[0] * sh + q.n[2] * ch, up = Math.max(0, q.n[1]), r = Math.max(0, nx), l = Math.max(0, -nx), b = Math.max(0, -nz), col = q.col ? [13, 14, 18] : c.c;
+        // cool light from above, a warm glow from the right of the street and a cooler one from the left
+        const t = i => Math.min(255, q.k * (col[i] * (.32 + .75 * up * (.6 + [.42, .46, .62][i]) + .24 * b + .45 * r * [1, .45, .5][i] + .45 * l * [.55, .6, .9][i]) + 26 * up * [.42, .46, .62][i] + 14 * (r * [1, .45, .5][i] + l * [.55, .6, .9][i])));
+        return mixFog(t(0), t(1), t(2), f); }); }
+    const panel = (q, col) => { const w = q.v.map(V); if (q.tag !== 'both' && !faces(q.n, w)) return null;
+      if (paint(w, col) && !small) { g.strokeStyle = col; g.lineWidth = .7; g.stroke(); } return w; }; // the hairline hides seams between panels
+    const part = (name, back) => { const l = m[name], t = c.tones[name]; for (let j = 0; j < l.length; j++) { const i = back ? l.length - 1 - j : j, p = panel(l[i], t[i]); if (p && l[i].tag) trim(l[i].tag, p); } };
+    const mixP = (A, B, t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t], fill = (w, u0, u1, v0, v1, col) => { const at = (u, v) => mixP(mixP(w[0], w[1], u), mixP(w[3], w[2], u), v); paint([at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)], col); }; // a patch on a panel: u across, v up
+    const glass = `rgb(${mixFog(14, 20, 31, a).slice(4, -1)})`, sheen = `rgba(140,178,235,${.13 * k})`;
+    const trim = (tag, p) => {
+      if (tag === 'glass') { fill(p, .06, .94, .07, .93, glass); if (!small) fill(p, .09, .91, .58, .9, sheen); }
+      else if (tag === 'side') { fill(p, .12, .4, .1, .88, glass); fill(p, .43, .92, .1, .88, glass); if (!small) fill(p, .46, .88, .5, .82, sheen); }
+      else if (tag === 'lamp') fill(p, .1, .9, .2, .85, `rgba(238,244,255,${k})`);
+    };
+    const r = m.wh[2], circ = rimsPts[small ? 1 : 0];
+    const ring = (sx, i, rr, x) => { const w = m.wAt[i] - x, z = m.wh[i], p = []; for (const [s, co] of circ) { p.push(V([sx * w, r + s * rr, z + co * rr])); } return p; };
+    const black = mixFog(6, 7, 9, a * .8);
+    for (const i of [0, 1]) for (const sx of [-1, 1]) { // tyres, seen under the body
+      const z = m.wh[i] - Math.sign(ch || 1) * r * .5, w = m.wAt[i], q = [[sx * (w - .03), 0, z], [sx * (w - .27), 0, z], [sx * (w - .27), r * 1.6, z], [sx * (w - .03), r * 1.6, z]].map(V); if (Math.abs(sh) < .3) paint(q, black); // straight on, a tyre is a plain block; at an angle it is two circles
+      else for (const x of [.27, .15, .03]) paint(ring(sx, i, r, x), black); }
+    if (ch < 0) part('wingF'); // from the front the wing is behind everything
+    part('body', ch > 0);
+    const red = v => `rgba(255,49,72,${v * k})`, hot = `rgba(255,170,172,${.85 * k})`, tail = m.ends[0].map(V), nose = m.ends[1].map(V);
+    if (faces([0, 0, -1], tail)) { const T = (u0, u1, v0, v1, col) => fill(tail, u0, u1, v0, v1, col), both = (u0, u1, v0, v1, col) => { T(u0, u1, v0, v1, col); T(1 - u1, 1 - u0, v0, v1, col); };
+      if (!small) { T(.12, .88, 0, .22, `rgba(8,9,11,${k})`); T(.4, .6, .24, .44, `rgba(34,36,43,${k})`); }
+      if (c.m === 'fastback') { T(.05, .95, .6, .76, `rgba(26,6,8,${k})`); T(.06, .94, .65, .72, red(1)); both(.06, .2, .62, .75, red(1)); if (!small) T(.08, .92, .675, .695, hot); }
+      else if (c.m === 'wedge') { T(.05, .95, .52, .82, `rgba(11,11,14,${k})`); both(.07, .19, .57, .77, red(1)); both(.21, .31, .57, .77, red(1)); if (!small) { both(.1, .16, .63, .71, hot); both(.235, .285, .63, .71, hot); } }
+      else if (c.m === 'boxy') { both(.05, .27, .5, .78, red(1)); if (!small) both(.05, .27, .5, .58, `rgba(255,176,96,${k})`); }
+      else { both(.03, .39, .55, .85, `rgba(18,6,9,${k})`); both(.05, .37, .6, .66, red(1)); both(.05, .37, .74, .8, red(1)); } }
+    if (faces([0, 0, 1], nose)) { const N = (u0, u1, v0, v1, col) => { fill(nose, u0, u1, v0, v1, col); }, w = `rgba(238,244,255,${k})`, L = { boxy: [.04, .22, .52, .86], fastback: [0, .24, .72, .9], super: [0, .22, .62, .8] }[c.m];
+      N(.16, .84, .08, .46, `rgba(7,8,10,${k})`); if (c.m === 'boxy') N(.26, .74, .58, .8, `rgba(11,12,16,${k})`);
+      if (L) { N(L[0], L[1], L[2], L[3], w); N(1 - L[1], 1 - L[0], L[2], L[3], w); } }
+    for (const i of ch > 0 ? [1, 0] : [0, 1]) for (const sx of [-1, 1]) { // wheels on whichever side faces you
+      const w0 = ring(sx, i, r, 0); if (!faces([sx, 0, 0], w0)) continue; const o = flat(w0); if (!o) continue;
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const q of o) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } if (x1 - x0 < (y1 - y0) * .14) continue; // edge-on: hidden by the bodywork
+      const rim = `rgba(116,121,133,${k})`; paint(ring(sx, i, r + .055, 0).filter((_, j) => circ[j][0] > -.35), mixFog(5, 5, 7, a));
+      paint(w0, mixFog(9, 10, 12, a)); paint(ring(sx, i, r * .7, 0), rim); paint(ring(sx, i, r * .6, 0), mixFog(14, 15, 18, a)); if (small) continue;
+      const hub = V([sx * m.wAt[i], r, m.wh[i]]); if (hub[2] < clear) continue; const h0 = P(...hub); g.strokeStyle = rim; g.lineWidth = Math.max(.8, F / hub[2] * r * .11); g.beginPath();
+      for (let j = 0; j < 5; j++) { const t = j / 5 * 6.283 + .3, e = V([sx * m.wAt[i], r + Math.sin(t) * r * .64, m.wh[i] + Math.cos(t) * r * .64]); if (e[2] < clear) continue; const e0 = P(...e); g.moveTo(h0[0], h0[1]); g.lineTo(e0[0], e0[1]); } g.stroke(); }
+    if (ch >= 0) part('pops'); part('cabin'); part(ch >= 0 ? 'wingF' : 'pops'); // whatever is on the far side of the cabin goes first
+  }
+  function drawParked(c, start) { // a parked car, plus a soft halo on whichever lights face you
+    drawShell(c, start);
+    const m = CARS[c.m], k = 1 - fogA(start + c.z), rear = Math.cos(c.h) > 0, e = m.st[rear ? 0 : m.st.length - 1]; if (F / Math.max(1, start + c.z) < 24) return;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (const s of [-1, 1]) { if (zOf(c, 0, e[0], start) < NEAR + .4) break; const p = pz(c, s * (rear ? e[1] * (1 - 2 * m.tail[0]) : m.nose[0]), rear ? e[2] + (e[4] - e[2]) * m.tail[1] : m.nose[1], e[0], start), r = .5 * F / (start + c.z), col = rear ? '255,49,72' : '220,232,255';
+      const gr = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); gr.addColorStop(0, `rgba(${col},${.5 * k})`); gr.addColorStop(.3, `rgba(${col},${.16 * k})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); }
+    g.restore();
+  }
   // traffic
   const cars = [];
   function spawnCar(initial) {
@@ -1782,9 +1893,9 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       const z = initial ? rnd(60, FAR) : FAR;
       if (cars.some(c => c.x === x && Math.abs(c.z - z) < 26)) return false;
       if (!initial && new Set(cars.filter(c => c.z > FAR - 40).map(c => c.x)).size >= 2) return false; // always leave a gap
-      cars.push({ onc, x, z, v: onc ? rnd(16, 28) : rnd(16, 30), game: true }); return true;
+      cars.push(dressCar({ onc, x, z, v: onc ? rnd(16, 28) : rnd(16, 30), game: true })); return true;
     }
-    cars.push({ onc, x: onc ? rnd(-4.6, -1.4) : (Math.random() < .5 ? 1.6 : 4.6), z: initial ? rnd(30, FAR) : FAR, v: onc ? rnd(14, 24) : rnd(-4, 5) });
+    cars.push(dressCar({ onc, x: onc ? rnd(-4.6, -1.4) : (Math.random() < .5 ? 1.6 : 4.6), z: initial ? rnd(30, FAR) : FAR, v: onc ? rnd(14, 24) : rnd(-4, 5) }));
     return true;
   }
   const game = { on: false, over: false, t: 0, dist: 0, near: 0, steer: 0, x: 1.6, flash: 0, best: 0, keys: {}, touch: 0 };
@@ -2062,7 +2173,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     gantries.forEach(l => l.z -= dz); bridges.forEach(l => l.z -= dz); lamps.forEach(l => l.z -= dz); vents.forEach(v => v.z -= dz); wires.forEach(w => w.z -= dz);
     const loop = (arr, span) => { const mx = Math.max(...arr.map(o => o.z)); arr.forEach(o => { if (o.z < NEAR) o.z = mx + span; }); };
     loop(lamps, 14); loop(vents, rnd(40, 80)); loop(wires, rnd(18, 40));
-    cars.forEach(c => { if (c.game) c.z -= c.onc ? dz + c.v * dt : dz - c.v * dt; else if (c.onc) c.z -= dz + c.v * dt; else c.z += c.v * dt * .5 - boost * dz * .6; });
+    cars.forEach(c => { if (c.game) c.z -= c.onc ? dz + c.v * dt : dz - c.v * dt; else if (c.onc) c.z -= dz + c.v * dt; else { c.z += c.v * dt * .5 - boost * dz * .6;
+      if (c.x < 3 && c.z < 9) { c.z = Math.max(c.z, 7); c.v = Math.max(c.v, 2); } } }); // a car ahead in your own lane keeps its distance, so you never drive through it
     for (const side of [-1, 1]) {
       const list = blds.filter(b => b.side === side);
       let maxZ = Math.max(...list.map(b => b.z + b.depth));
@@ -2405,19 +2517,22 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     g.beginPath(); g.moveTo(p1[0], p1[1]); g.quadraticCurveTo(c[0], c[1], p2[0], p2[1]); g.stroke();
   }
 
-  function drawCar(c) {
-    if (c.z < NEAR + 1) return;
+  function drawCar(c) { // cars are drawn until their front has passed you
     const a = 1 - fogA(c.z); if (a < .03) return;
-    const w = .8;
-    const L = P(c.x - w, .7, c.z), R = P(c.x + w, .7, c.z);
-    const r = Math.max(1.5, 26 / c.z * F / 100);
+    const m = CARS[c.m], e = m.st[c.onc ? m.st.length - 1 : 0], full = c.z < 1 || F / c.z > (LITE ? 10 : 11); // far away only the lights and a dark shape show
+    const w = c.onc ? m.nose[0] : e[1] * (1 - 2 * m.tail[0]), ly = c.onc ? m.nose[1] : e[2] + (e[4] - e[2]) * m.tail[1], zl = c.z - (c.onc && m.pop ? 1.8 : 2.1);
+    const r = Math.max(1.5, 26 / Math.max(2.4, c.z) * F / 100);
     const col = c.onc ? [235, 242, 255] : [255, 60, 90];
-    if (c.z < 90) { // body silhouette
+    if (full) { // a real car, sitting on its own shadow
+      const q = [[-1, -2.3], [1, -2.3], [1, 2.3], [-1, 2.3]].map(([x, z]) => P(c.x + x, 0, Math.max(NEAR + .2, c.z + z))); if (c.z + 2.3 > NEAR + .4) { g.fillStyle = `rgba(3,4,7,${.7 * a})`; quad(q); } drawShell(c, 0);
+    } else if (c.z < 110) { // body silhouette
       g.fillStyle = mixFog(9, 10, 12, fogA(c.z));
       const b0 = P(c.x - .9, .25, c.z), b1 = P(c.x + .9, 1.05, c.z), r0 = P(c.x - .7, 1.05, c.z), r1 = P(c.x + .7, 1.5, c.z);
       g.fillRect(b0[0], b1[1], b1[0] - b0[0], b0[1] - b1[1]); g.fillRect(r0[0], r1[1], r1[0] - r0[0], r0[1] - r1[1]);
     }
-    if (!c.onc) { g.strokeStyle = `rgba(255,60,90,${.8 * a})`; g.lineWidth = Math.min(6, Math.max(1, r * .5)); g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(R[0], R[1]); g.stroke(); }
+    if (zl < NEAR + .2) return; // its lights are already behind you
+    const L = P(c.x - w, ly, zl), R = P(c.x + w, ly, zl);
+    if (!c.onc && !full) { g.strokeStyle = `rgba(255,60,90,${.8 * a})`; g.lineWidth = Math.min(6, Math.max(1, r * .5)); g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(R[0], R[1]); g.stroke(); }
     for (const p of [L, R]) {
       const lg = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * (c.onc ? (FX ? 7 - fxK * Math.max(0, 3.5 - c.z / 10) : 7) : 4));
       lg.addColorStop(0, `rgba(${col},${a})`); lg.addColorStop(.18, `rgba(${col},${.35 * a})`); lg.addColorStop(1, `rgba(${col},0)`);
@@ -2427,14 +2542,14 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     if (FX && c.onc && c.z > 7 && c.z < 110) { // headlight beams reaching toward you through the rain
       const zf = c.z - Math.min(c.z * .45, 14), kb = fxK * Math.min(1, (c.z - 7) / 14); g.save(); // fades as it gets close, so it never blinds you in the game
       g.globalCompositeOperation = 'lighter';
-      for (const s of [-1, 1]) { const h = P(c.x + s * w, .72, c.z), t0 = P(c.x + s * w - 1.5, .85, zf), t1 = P(c.x + s * w + 1.5, 0, zf);
+      for (const s of [-1, 1]) { const h = P(c.x + s * w, ly, zl), t0 = P(c.x + s * w - 1.5, .85, zf), t1 = P(c.x + s * w + 1.5, 0, zf);
         const bg = g.createRadialGradient(h[0], h[1], 0, h[0], h[1], Math.hypot(t1[0] - h[0], t1[1] - h[1]) || 1); bg.addColorStop(0, `rgba(225,236,255,${.26 * a * kb})`); bg.addColorStop(1, 'rgba(225,236,255,0)');
         g.fillStyle = bg; quad([h, t0, [t1[0], t0[1]], t1, [t0[0], t1[1]]]); }
       g.restore();
     }
-    const sg = g.createLinearGradient(0, base[1], 0, base[1] + r * 14);
-    sg.addColorStop(0, `rgba(${col},${(FX ? .2 - .12 * fxK : .2) * a})`); sg.addColorStop(1, `rgba(${col},0)`);
-    g.fillStyle = sg; g.fillRect(L[0] - r, base[1], R[0] - L[0] + r * 2, r * 14);
+    const len = r * 14, top = full ? P(c.x, 0, zl)[1] : base[1], sg = g.createLinearGradient(0, top, 0, top + len), sw = Math.max(1.5, F / zl * .2); // each light runs down the wet road
+    sg.addColorStop(0, `rgba(${col},0)`); sg.addColorStop(.12, `rgba(${col},${.24 * a})`); sg.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = sg; g.fillRect(L[0] - sw / 2, top, sw, len); g.fillRect(R[0] - sw / 2, top, sw, len);
   }
 
   const mirrors = [...document.querySelectorAll('canvas.mir')].map(c => ({ c, x: c.getContext('2d'), src: c.dataset.src }));
@@ -2628,7 +2743,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       const y0 = pz(c, 0, 0, -2.25, start)[1]; g.fillStyle = `rgba(255,46,66,${.1 * a})`;
       for (const f of [-.42, .3]) { g.fillRect(t[0] + w * f, y0, w * .12, (b[1] - y0) * .5); g.fillRect(t[0] + w * f, y0, w * .12, b[1] - y0); } });
     parkedCars.forEach(c => { if (!c.glow) return; const z = start + c.z; if (z < zA + 3) return; const a = 1 - fogA(z);
-      g.fillStyle = hexA(c.glow, .22 * a); const p = [[-1.6, 2.7], [-1.6, -2.7], [1.6, -2.7], [1.6, 2.7]].map(([lx, lz]) => pz(c, lx, 0, lz, start)); quad(p); });
+      const p = pz(c, 0, 0, 0, start), r = F / z * 2.7, ug = g.createRadialGradient(0, 0, r * .25, 0, 0, r); ug.addColorStop(0, hexA(c.glow, .6 * a)); ug.addColorStop(.5, hexA(c.glow, .26 * a)); ug.addColorStop(1, hexA(c.glow, 0));
+      g.save(); g.translate(p[0], p[1]); g.scale(1, Math.min(.5, CAMH / z * 1.7)); g.fillStyle = ug; g.fillRect(-r, -r, r * 2, r * 2); g.restore(); });
     g.restore();
   }
   function addPlazaItems(items) {
@@ -2636,7 +2752,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     items.push({ z: pe + .5, t: 'p', o: now => drawPlazaWalls(pe, start, now) });
     kiosks.forEach(kk => { const z = start + kk.z; if (z > NEAR + 2) items.push({ z: z + 1, t: 'p', o: now => drawKiosk(kk, start, now) }); });
     planters.forEach(pl => { const z = start + pl.z; if (z > NEAR + 2) items.push({ z: z + pl.d / 2, t: 'p', o: () => drawPlanter(pl, start) }); });
-    parkedCars.forEach(c => { const z = start + c.z; if (z > NEAR + 1) items.push({ z: z + 1.4, t: 'p', o: () => drawParked(c, start) }); });
+    parkedCars.forEach(c => { const z = start + c.z; if (z > NEAR - 2.4) items.push({ z: z + 1.4, t: 'p', o: () => drawParked(c, start) }); });
     if (start + PD - 1 > NEAR + 2) items.push({ z: start + PD - 1, t: 'p', o: () => drawVending(start) });
   }
   function drawPlazaWalls(pe, start, now) {
@@ -2753,31 +2869,6 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     });
     g.fillStyle = `rgba(214,161,92,${.5 * a})`; // a worn painted kerb line along the planter's top
     if (seen.top) { const t = seen.top; g.beginPath(); g.moveTo(t[0][0], t[0][1]); for (let i = 1; i < 4; i++) g.lineTo(t[i][0], t[i][1]); g.closePath(); g.strokeStyle = `rgba(170,140,96,${.45 * a})`; g.lineWidth = 1; g.stroke(); }
-  }
-  function drawParked(c, start) { // a parked car: low body, glass cabin, wheels, and lights on whichever end you can see
-    const paint = c.c, glassC = [14, 20, 30];
-    const ell = (pts, u, r) => { const q = onFace(pts, u - r, u + r, -.16, .8), cx = (q[0][0] + q[1][0]) / 2, cy = (q[0][1] + q[3][1]) / 2;
-      g.beginPath(); g.ellipse(cx, cy, Math.max(.5, Math.abs(q[1][0] - q[0][0]) / 2), Math.max(.5, Math.abs(q[3][1] - q[0][1]) / 2), 0, 0, 6.283); g.fill(); };
-    const zc = zOf(c, 0, 0, start), small = zc > NEAR && F / zc < 30; // far away: skip the fine trim nobody can see
-    drawBox(c, start, 1.86, 4.5, .12, .86, paint, { top: 1.25, back: .78, fwd: .78, left: .62, right: .62 }, (name, pts, a) => {
-      const k = 1 - a;
-      if (!small) { g.fillStyle = `rgba(8,8,10,${.8 * k})`; quad(onFace(pts, 0, 1, 0, .3)); } // bumper and sills
-      if (name === 'back') { g.fillStyle = `rgba(255,46,66,${.95 * k})`; quad(onFace(pts, .03, .97, .62, .76)); g.fillStyle = `rgba(20,20,24,${.9 * k})`; quad(onFace(pts, .32, .68, .3, .55)); } // light bar and plate
-      if (name === 'fwd') { g.fillStyle = `rgba(235,240,255,${.8 * k})`; quad(onFace(pts, .05, .28, .58, .74)); quad(onFace(pts, .72, .95, .58, .74)); }
-      if (name === 'left' || name === 'right') {
-        g.fillStyle = `rgba(4,4,6,${k})`; ell(pts, .19, .085); ell(pts, .8, .085); // wheels
-        if (!small) { g.fillStyle = `rgba(255,255,255,${.12 * k})`; quad(onFace(pts, .04, .96, .9, 1)); } // shoulder line catching the light
-      }
-      if (name === 'top' && !small) { g.fillStyle = `rgba(255,255,255,${.08 * k})`; quad(onFace(pts, .1, .9, .1, .9)); }
-    });
-    const cab = { x: c.x - Math.sin(c.h) * .3, z: c.z - Math.cos(c.h) * .3, h: c.h };
-    drawBox(cab, start, 1.62, 2.5, .86, 1.32, glassC, { top: 1, back: 1.3, fwd: 1.3, left: 1.1, right: 1.1 }, (name, pts, a) => {
-      const k = 1 - a;
-      g.fillStyle = shadeRGB(paint, name === 'top' ? 1.25 : .6, a);
-      if (name === 'top') quad(pts);
-      else if (name === 'left' || name === 'right') { quad(onFace(pts, .47, .53, 0, 1)); quad(onFace(pts, 0, 1, .9, 1)); if (small) return; g.fillStyle = `rgba(120,200,255,${.1 * k})`; quad(onFace(pts, .1, .4, .2, .85)); }
-      else quad(onFace(pts, 0, 1, .88, 1));
-    }, .84, .62);
   }
   function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
