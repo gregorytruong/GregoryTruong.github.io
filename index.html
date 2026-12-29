@@ -1530,7 +1530,14 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   }
 
   // ---------- light: one small copy of each frame with only its bright parts left feeds both the glow and the wet road ----------
-  let FX = true; // switched off if the device can't keep up
+  let FX = false, fxK = 0, tooSlow = false, brightN = 0; // off until the page has loaded, then the lights warm up over a second; off for good if the device can't keep up
+  const lightsOn = () => setTimeout(() => { // only on devices with speed to spare: most frames so far must have been quick
+    if (tooSlow) return;
+    if (perfN > 8 && perfLate > perfN * .5) { if (dprCap > 1) { dprCap = 1; resize(); perfReset(); lightsOn(); } else tooSlow = true; return; }
+    FX = true; perfReset(); // the speed check starts over, now with the lights on
+  }, 900);
+  if (LITE) { let lit = false; const go = () => { if (!lit) { lit = true; lightsOn(); } }; for (const e of ['scroll', 'pointerdown', 'keydown']) addEventListener(e, go, { once: true, passive: true }); } // on a phone the title covers most of the plaza, so the lights wait until you set off
+  else document.readyState === 'complete' ? lightsOn() : addEventListener('load', lightsOn, { once: true });
   const b1 = document.createElement('canvas'), b2 = document.createElement('canvas'), b1c = b1.getContext('2d'), b2c = b2.getContext('2d');
   let brightReady = false;
   function grabBright() { // shrink the frame, then multiply it by itself twice: dark walls drop to nothing, neon and lit windows stay
@@ -1539,12 +1546,13 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     b1c.globalCompositeOperation = 'copy'; b1c.drawImage(cv, 0, 0, w, h);
     b1c.globalCompositeOperation = 'multiply'; b1c.drawImage(b1, 0, 0); b1c.drawImage(cv, 0, 0, w, h);
     b2c.globalCompositeOperation = 'copy'; b2c.drawImage(b1, 0, 0, w2, h2);
-    brightReady = true;
-  }
-  function drawBloom() { // glow and colour grade in one draw: light bleeds off the signs a touch warm, and black lifts to a cool blue-green. All mixed at quarter size
+    // then mix the glow and the colour grade, all at quarter size: a touch warm, with black lifted to a cool blue-green
     b1c.globalCompositeOperation = 'multiply'; b1c.fillStyle = '#a89c88'; b1c.fillRect(0, 0, b1.width, b1.height);
     b1c.globalCompositeOperation = 'lighter'; b1c.drawImage(b2, 0, 0, b1.width, b1.height); b1c.fillStyle = 'rgb(3,9,13)'; b1c.fillRect(0, 0, b1.width, b1.height);
-    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = phone ? .34 : .5; g.drawImage(b1, 0, 0, W, H); g.restore();
+    brightReady = true;
+  }
+  function drawBloom() { // glow and colour grade, in one draw
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (phone ? .34 : .5) * fxK; g.drawImage(b1, 0, 0, W, H); g.restore();
   }
   function drawWetRoad(now) { // last frame's lights flipped at the horizon, cut into rows that drift sideways so the streaks break up like they do on wet asphalt
     if (!brightReady) return;
@@ -1553,13 +1561,13 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     for (let i = 0; i < n; i++) {
       const u0 = Math.pow(i / n, 1.5), u1 = Math.pow((i + 1) / n, 1.5), y0 = px(horizon + depth * u0), y1 = px(horizon + depth * u1); if (y1 <= y0) continue; // thin rows far away, thick ones close up
       const sy1 = hs * (1 - u0 * .95), sy0 = Math.max(0, hs * (1 - u1 * .95)), sway = (Math.sin(i * 2.4 + t * 1.3) + Math.sin(i * 5.1 - t * .8) * .6) * (1 + u0 * W * .006);
-      g.globalAlpha = (1 - .62 * u0) * (i % 3 ? 1 : .7);
+      g.globalAlpha = (1 - .62 * u0) * (i % 3 ? 1 : .7) * fxK;
       g.save(); g.translate(0, y1); g.scale(1, -1); g.drawImage(b2, 0, sy0, b2.width, Math.max(.5, sy1 - sy0), sway, 0, W, y1 - y0); g.restore();
     }
     g.restore();
   }
   function drawHeadlights() { // your own low beams on the road ahead, once the engine is running
-    const k = game.on ? 1 : intro ? 0 : pullT; if (k <= 0) return;
+    const k = (game.on ? 1 : intro ? 0 : pullT) * fxK; if (k <= 0) return;
     const c = P(CAMX, 0, 9), r = 5.5 * F / 9;
     g.save(); g.globalCompositeOperation = 'lighter'; g.translate(c[0], c[1]); g.scale(1, .3);
     const hg = g.createRadialGradient(0, 0, 0, 0, 0, r); hg.addColorStop(0, `rgba(255,236,205,${.13 * k})`); hg.addColorStop(.5, `rgba(255,226,190,${.05 * k})`); hg.addColorStop(1, 'rgba(255,226,190,0)');
@@ -1940,14 +1948,16 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     }
     // driving on the wrong side? the cluster says so
   }
-  let perfN = 0, perfSum = 0;
+  let perfN = 0, perfSum = 0, perfLate = 0; const perfReset = () => { perfN = perfSum = perfLate = 0; };
   let shownSpeed = -1, shownMode = '', shownYoke = '', shownTrip = '';
 
   function frame(now) {
     const rawDt = (now - last) / 1000; const dt = Math.min(.05, rawDt); last = now;
     // slow device? measure ~2 s of frames, then lower resolution, then thin out the rain
-    if (perfN < 120 && !document.hidden) { perfN++; perfSum += rawDt; if (perfN === 120) { const avg = perfSum / 120;
-      if (avg > .024 && dprCap > 1) { dprCap = 1; resize(); perfN = 0; perfSum = 0; } else if (avg > .03) { rainN = 90; FX = false; } } }
+    if (perfN < 120 && !document.hidden) { perfN++; perfSum += rawDt; if (rawDt > .024) perfLate++;
+      if (FX && perfN === 40 && perfLate > 24) { FX = false; tooSlow = true; } // the lights cost too much here: off again within a second or so
+      if (perfN === 120) { const avg = perfSum / 120;
+      if (avg > .024 && dprCap > 1) { dprCap = 1; resize(); perfReset(); } else if (avg > .03) { rainN = 90; FX = false; tooSlow = true; } } }
     const dy = scrollY - lastY; lastY = scrollY;
     scrollVel = scrollVel * .9 + Math.abs(dy) / Math.max(dt, .001) * .1;
     boost = Math.max(0, boost - dt * .7);
@@ -2123,7 +2133,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     });
     g.stroke();
 
-    if (FX) { grabBright(); drawBloom(); }
+    if (FX) { fxK = Math.min(1, fxK + dt / 1.2); if (!LITE || ++brightN % 2 || !brightReady) grabBright(); drawBloom(); } // phones refresh the glow every other frame
     if (!phone) curveGlass(); // on a phone the bend is too small to see and not worth the copy
     drawCockpit(now);
     drawMirrors();
@@ -2366,7 +2376,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const lg = g.createRadialGradient(arm[0], arm[1], 0, arm[0], arm[1], r * 4);
     lg.addColorStop(0, `rgba(255,205,150,${.9 * a})`); lg.addColorStop(.15, `rgba(255,170,90,${.35 * a})`); lg.addColorStop(1, 'rgba(255,150,70,0)');
     g.fillStyle = lg; g.fillRect(arm[0] - r * 4, arm[1] - r * 4, r * 8, r * 8);
-    if (FX && l.z < (LITE ? 70 : 130)) lampBeam(l, armX, top, a * Math.min(1, Math.max(0, (l.z - 3) / 9)), now); // fades out as you pass under it
+    if (FX && l.z < (LITE ? 70 : 130)) lampBeam(l, armX, top, a * fxK * Math.min(1, Math.max(0, (l.z - 3) / 9)), now); // fades out as you pass under it
     const pool = P(armX, 0, l.z), pr = 3.4 * F / l.z;
     g.save(); g.translate(pool[0], pool[1]); g.scale(1, .22);
     const pg = g.createRadialGradient(0, 0, 0, 0, 0, pr);
@@ -2408,13 +2418,13 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     }
     if (!c.onc) { g.strokeStyle = `rgba(255,60,90,${.8 * a})`; g.lineWidth = Math.min(6, Math.max(1, r * .5)); g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(R[0], R[1]); g.stroke(); }
     for (const p of [L, R]) {
-      const lg = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * (c.onc ? (FX ? Math.min(7, 3.5 + c.z / 10) : 7) : 4));
+      const lg = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * (c.onc ? (FX ? 7 - fxK * Math.max(0, 3.5 - c.z / 10) : 7) : 4));
       lg.addColorStop(0, `rgba(${col},${a})`); lg.addColorStop(.18, `rgba(${col},${.35 * a})`); lg.addColorStop(1, `rgba(${col},0)`);
       g.fillStyle = lg; g.fillRect(p[0] - r * 8, p[1] - r * 8, r * 16, r * 16);
     }
     const base = P(c.x, 0, c.z);
     if (FX && c.onc && c.z > 7 && c.z < 110) { // headlight beams reaching toward you through the rain
-      const zf = c.z - Math.min(c.z * .45, 14), kb = Math.min(1, (c.z - 7) / 14); g.save(); // fades as it gets close, so it never blinds you in the game
+      const zf = c.z - Math.min(c.z * .45, 14), kb = fxK * Math.min(1, (c.z - 7) / 14); g.save(); // fades as it gets close, so it never blinds you in the game
       g.globalCompositeOperation = 'lighter';
       for (const s of [-1, 1]) { const h = P(c.x + s * w, .72, c.z), t0 = P(c.x + s * w - 1.5, .85, zf), t1 = P(c.x + s * w + 1.5, 0, zf);
         const bg = g.createRadialGradient(h[0], h[1], 0, h[0], h[1], Math.hypot(t1[0] - h[0], t1[1] - h[1]) || 1); bg.addColorStop(0, `rgba(225,236,255,${.26 * a * kb})`); bg.addColorStop(1, 'rgba(225,236,255,0)');
@@ -2422,7 +2432,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       g.restore();
     }
     const sg = g.createLinearGradient(0, base[1], 0, base[1] + r * 14);
-    sg.addColorStop(0, `rgba(${col},${(FX ? .08 : .2) * a})`); sg.addColorStop(1, `rgba(${col},0)`);
+    sg.addColorStop(0, `rgba(${col},${(FX ? .2 - .12 * fxK : .2) * a})`); sg.addColorStop(1, `rgba(${col},0)`);
     g.fillStyle = sg; g.fillRect(L[0] - r, base[1], R[0] - L[0] + r * 2, r * 14);
   }
 
