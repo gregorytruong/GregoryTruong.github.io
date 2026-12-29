@@ -354,12 +354,12 @@ p { margin: 0; max-width: 62ch; color: #c9c5bd; }
 .start-dot { display: none; }
 .quick { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin-top: 4px; }
 .quick a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--ambient); text-underline-offset: 4px; }
-.hero .status { font-size: 14px; color: var(--fog); }
+.hero .status { font-size: 14px; color: #cfcabf; }
 html.intro { overflow: hidden; }
 .scroll-hint .on-intro { display: none; }
 .intro .scroll-hint .on-intro { display: inline; }
 .intro .scroll-hint .off-intro { display: none; }
-.scroll-hint { font: 500 11px/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--fog); margin-top: 18px; }
+.scroll-hint { font: 500 11px/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: #b9b5ad; margin-top: 18px; }
 
 
 /* console screen for projects */
@@ -716,7 +716,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       <div class="panel stack reveal">
         <span class="eyebrow">How this site works</span>
         <h2>The math behind the drive</h2>
-        <p>There's no 3D engine here. Every frame is drawn flat on a canvas from five equations.</p>
+        <p>There's no 3D engine here. Every frame is drawn flat on a canvas from five equations. The whole page is one HTML file with no libraries, about 67 KB compressed. The neon glow and the wet-road reflections both reuse a small copy of each frame.</p>
         <dl class="eqs">
           <div><dt>Perspective</dt><dd class="formula"><i>x</i>&prime; = <i>W</i>/2 + <i>f</i>&thinsp;(<i>x</i> &minus; <i>c</i>)&thinsp;/&thinsp;<i>z</i></dd><dd>Divide every point by its distance <i>z</i>. Far things shrink toward the horizon. That one division is the whole 3D effect.</dd></div>
           <div><dt>Curves</dt><dd class="formula">&Delta;<i>x</i>(<i>z</i>) = 0.0022&thinsp;<i>&kappa;</i>&thinsp;<i>z</i><sup>2</sup></dd><dd>A circle of radius <i>R</i> drifts sideways by about <i>z</i><sup>2</sup>/2<i>R</i> (a second-order Taylor expansion). Shift each slice of road by <i>&kappa;z</i><sup>2</sup> and it bends.</dd></div>
@@ -1529,6 +1529,60 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     buildSkyline(); buildGlow(); neonCache.clear();
   }
 
+  // ---------- light: one small copy of each frame with only its bright parts left feeds both the glow and the wet road ----------
+  let FX = true; // switched off if the device can't keep up
+  const b1 = document.createElement('canvas'), b2 = document.createElement('canvas'), b1c = b1.getContext('2d'), b2c = b2.getContext('2d');
+  let brightReady = false;
+  function grabBright() { // shrink the frame, then multiply it by itself twice: dark walls drop to nothing, neon and lit windows stay
+    const w = Math.max(8, Math.round(W / 4)), h = Math.max(8, Math.round(H / 4)), w2 = w >> 1, h2 = h >> 1;
+    if (b1.width !== w || b1.height !== h) { b1.width = w; b1.height = h; b2.width = w2; b2.height = h2; b1c.imageSmoothingQuality = b2c.imageSmoothingQuality = 'medium'; }
+    b1c.globalCompositeOperation = 'copy'; b1c.drawImage(cv, 0, 0, w, h);
+    b1c.globalCompositeOperation = 'multiply'; b1c.drawImage(b1, 0, 0); b1c.drawImage(cv, 0, 0, w, h);
+    b2c.globalCompositeOperation = 'copy'; b2c.drawImage(b1, 0, 0, w2, h2);
+    brightReady = true;
+  }
+  function drawBloom() { // glow and colour grade in one draw: light bleeds off the signs a touch warm, and black lifts to a cool blue-green. All mixed at quarter size
+    b1c.globalCompositeOperation = 'multiply'; b1c.fillStyle = '#a89c88'; b1c.fillRect(0, 0, b1.width, b1.height);
+    b1c.globalCompositeOperation = 'lighter'; b1c.drawImage(b2, 0, 0, b1.width, b1.height); b1c.fillStyle = 'rgb(3,9,13)'; b1c.fillRect(0, 0, b1.width, b1.height);
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = phone ? .34 : .5; g.drawImage(b1, 0, 0, W, H); g.restore();
+  }
+  function drawWetRoad(now) { // last frame's lights flipped at the horizon, cut into rows that drift sideways so the streaks break up like they do on wet asphalt
+    if (!brightReady) return;
+    const n = phone ? 20 : 30, sh = b2.height, hs = sh * horizon / H, depth = (H - horizon) * .92, t = reduce ? 0 : now / 1000, px = v => Math.round(v * DPR) / DPR; // rows start on whole pixels, so no seams show between them
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < n; i++) {
+      const u0 = Math.pow(i / n, 1.5), u1 = Math.pow((i + 1) / n, 1.5), y0 = px(horizon + depth * u0), y1 = px(horizon + depth * u1); if (y1 <= y0) continue; // thin rows far away, thick ones close up
+      const sy1 = hs * (1 - u0 * .95), sy0 = Math.max(0, hs * (1 - u1 * .95)), sway = (Math.sin(i * 2.4 + t * 1.3) + Math.sin(i * 5.1 - t * .8) * .6) * (1 + u0 * W * .006);
+      g.globalAlpha = (1 - .62 * u0) * (i % 3 ? 1 : .7);
+      g.save(); g.translate(0, y1); g.scale(1, -1); g.drawImage(b2, 0, sy0, b2.width, Math.max(.5, sy1 - sy0), sway, 0, W, y1 - y0); g.restore();
+    }
+    g.restore();
+  }
+  function drawHeadlights() { // your own low beams on the road ahead, once the engine is running
+    const k = game.on ? 1 : intro ? 0 : pullT; if (k <= 0) return;
+    const c = P(CAMX, 0, 9), r = 5.5 * F / 9;
+    g.save(); g.globalCompositeOperation = 'lighter'; g.translate(c[0], c[1]); g.scale(1, .3);
+    const hg = g.createRadialGradient(0, 0, 0, 0, 0, r); hg.addColorStop(0, `rgba(255,236,205,${.13 * k})`); hg.addColorStop(.5, `rgba(255,226,190,${.05 * k})`); hg.addColorStop(1, 'rgba(255,226,190,0)');
+    g.fillStyle = hg; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
+  }
+  function lampBeam(l, armX, top, a, now) { // the cone of lit air under a street lamp, with the rain showing up inside it
+    const h = P(armX, top - .1, l.z), f = P(armX, 0, l.z), u = F / l.z, w0 = .25 * u, w1 = 2.7 * u;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (const [m, al] of [[1, .1], [.55, .1]]) { // a wide soft cone and a brighter core
+      const bg = g.createLinearGradient(0, h[1], 0, f[1]); bg.addColorStop(0, `rgba(255,190,120,${al * 2.1 * a})`); bg.addColorStop(.45, `rgba(255,176,100,${al * .8 * a})`); bg.addColorStop(1, `rgba(255,170,90,${al * .12 * a})`);
+      g.fillStyle = bg; quad([[h[0] - w0 * m, h[1]], [h[0] + w0 * m, h[1]], [f[0] + w1 * m, f[1]], [f[0] - w1 * m, f[1]]]);
+    }
+    if (l.z < (LITE ? 24 : 46) && !reduce) {
+      g.strokeStyle = `rgba(255,222,180,${.34 * a})`; g.lineWidth = Math.max(.6, .018 * u); g.beginPath();
+      for (let i = 0; i < (LITE ? 6 : 14); i++) {
+        const y = (now / 1000 * (1.5 + i % 3 * .25) + i * .618) % 1, x = ((i * .381) % 1 - .5) * 2 * (w0 + (w1 - w0) * y) * .9, py = h[1] + (f[1] - h[1]) * y;
+        g.moveTo(h[0] + x, py); g.lineTo(h[0] + x, py + .55 * u);
+      }
+      g.stroke();
+    }
+    g.restore();
+  }
+
   const lpCv = document.createElement('canvas'), rdCv = document.createElement('canvas');
   function buildGlow() { // light pollution: cyan on one side, pink on the other, fading up into the dark
     lpCv.width = Math.max(1, Math.round(W)); lpCv.height = Math.max(1, Math.round(horizon));
@@ -1893,7 +1947,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const rawDt = (now - last) / 1000; const dt = Math.min(.05, rawDt); last = now;
     // slow device? measure ~2 s of frames, then lower resolution, then thin out the rain
     if (perfN < 120 && !document.hidden) { perfN++; perfSum += rawDt; if (perfN === 120) { const avg = perfSum / 120;
-      if (avg > .024 && dprCap > 1) { dprCap = 1; resize(); perfN = 0; perfSum = 0; } else if (avg > .03) rainN = 90; } }
+      if (avg > .024 && dprCap > 1) { dprCap = 1; resize(); perfN = 0; perfSum = 0; } else if (avg > .03) { rainN = 90; FX = false; } } }
     const dy = scrollY - lastY; lastY = scrollY;
     scrollVel = scrollVel * .9 + Math.abs(dy) / Math.max(dt, .001) * .1;
     boost = Math.max(0, boost - dt * .7);
@@ -1990,6 +2044,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     }
     if (plaza.end < 30) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, (30 - plaza.end) / 30); g.drawImage(rdCv, 0, horizon); g.restore(); } // city colour on the wet asphalt
 
+    if (FX) { drawWetRoad(now); drawHeadlights(); }
+
     // advance objects
     blds.forEach(b => b.z -= dz); plaza.end -= dz;
     gantries.forEach(l => l.z -= dz); bridges.forEach(l => l.z -= dz); lamps.forEach(l => l.z -= dz); vents.forEach(v => v.z -= dz); wires.forEach(w => w.z -= dz);
@@ -2022,7 +2078,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       if (it.t === 'b') drawBld(it.o, now);
       else if (it.t === 'g') drawGantry(it.o, now);
       else if (it.t === 's') drawBridge(it.o, now);
-      else if (it.t === 'l') drawLamp(it.o);
+      else if (it.t === 'l') drawLamp(it.o, now);
       else if (it.t === 'v') drawVent(it.o, now);
       else if (it.t === 'w') drawWire(it.o);
       else if (it.t === 'p') it.o(now);
@@ -2067,12 +2123,17 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     });
     g.stroke();
 
+    if (FX) { grabBright(); drawBloom(); }
     if (!phone) curveGlass(); // on a phone the bend is too small to see and not worth the copy
     drawCockpit(now);
     drawMirrors();
     if (game.flash > 0 && !reduce) { g.fillStyle = `rgba(242,239,230,${.35 * game.flash})`; g.fillRect(0, 0, W, H); }
     const heroDim = game.on ? 0 : Math.max(0, 1 - scrollY / (innerHeight * .8));
-    if (heroDim > 0) { g.fillStyle = `rgba(5,6,7,${.45 * heroDim})`; g.fillRect(0, 0, W, H); }
+    if (heroDim > 0) { // darken behind the title only, so the plaza's lights stay bright around it
+      const rx = Math.min(W * .66, 440), ry = H * .5; g.save(); g.translate(W / 2, H * .43); g.scale(1, ry / rx);
+      const hs = g.createRadialGradient(0, 0, 0, 0, 0, rx); hs.addColorStop(0, `rgba(5,6,7,${.66 * heroDim})`); hs.addColorStop(.6, `rgba(5,6,7,${.52 * heroDim})`); hs.addColorStop(1, 'rgba(5,6,7,0)');
+      g.fillStyle = hs; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore();
+    }
 
     const kmh = Math.max(0, Math.min(320, Math.round(speed * 4)));
     if (kmh !== shownSpeed) { shownSpeed = kmh; speedEl.textContent = kmh; dialFill.setAttribute('stroke-dasharray', `${(kmh / 320 * 100).toFixed(1)} 100`); }
@@ -2294,7 +2355,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     }
   }
 
-  function drawLamp(l) {
+  function drawLamp(l, now) {
     if (l.z < NEAR + .3) return;
     const a = 1 - fogA(l.z); if (a < .03) return;
     const px = l.side * 7.4, top = 8, armX = l.side * 5.6;
@@ -2305,6 +2366,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const lg = g.createRadialGradient(arm[0], arm[1], 0, arm[0], arm[1], r * 4);
     lg.addColorStop(0, `rgba(255,205,150,${.9 * a})`); lg.addColorStop(.15, `rgba(255,170,90,${.35 * a})`); lg.addColorStop(1, 'rgba(255,150,70,0)');
     g.fillStyle = lg; g.fillRect(arm[0] - r * 4, arm[1] - r * 4, r * 8, r * 8);
+    if (FX && l.z < (LITE ? 70 : 130)) lampBeam(l, armX, top, a * Math.min(1, Math.max(0, (l.z - 3) / 9)), now); // fades out as you pass under it
     const pool = P(armX, 0, l.z), pr = 3.4 * F / l.z;
     g.save(); g.translate(pool[0], pool[1]); g.scale(1, .22);
     const pg = g.createRadialGradient(0, 0, 0, 0, 0, pr);
@@ -2346,13 +2408,21 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     }
     if (!c.onc) { g.strokeStyle = `rgba(255,60,90,${.8 * a})`; g.lineWidth = Math.min(6, Math.max(1, r * .5)); g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(R[0], R[1]); g.stroke(); }
     for (const p of [L, R]) {
-      const lg = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * (c.onc ? 7 : 4));
+      const lg = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r * (c.onc ? (FX ? Math.min(7, 3.5 + c.z / 10) : 7) : 4));
       lg.addColorStop(0, `rgba(${col},${a})`); lg.addColorStop(.18, `rgba(${col},${.35 * a})`); lg.addColorStop(1, `rgba(${col},0)`);
       g.fillStyle = lg; g.fillRect(p[0] - r * 8, p[1] - r * 8, r * 16, r * 16);
     }
     const base = P(c.x, 0, c.z);
+    if (FX && c.onc && c.z > 7 && c.z < 110) { // headlight beams reaching toward you through the rain
+      const zf = c.z - Math.min(c.z * .45, 14), kb = Math.min(1, (c.z - 7) / 14); g.save(); // fades as it gets close, so it never blinds you in the game
+      g.globalCompositeOperation = 'lighter';
+      for (const s of [-1, 1]) { const h = P(c.x + s * w, .72, c.z), t0 = P(c.x + s * w - 1.5, .85, zf), t1 = P(c.x + s * w + 1.5, 0, zf);
+        const bg = g.createRadialGradient(h[0], h[1], 0, h[0], h[1], Math.hypot(t1[0] - h[0], t1[1] - h[1]) || 1); bg.addColorStop(0, `rgba(225,236,255,${.26 * a * kb})`); bg.addColorStop(1, 'rgba(225,236,255,0)');
+        g.fillStyle = bg; quad([h, t0, [t1[0], t0[1]], t1, [t0[0], t1[1]]]); }
+      g.restore();
+    }
     const sg = g.createLinearGradient(0, base[1], 0, base[1] + r * 14);
-    sg.addColorStop(0, `rgba(${col},${.2 * a})`); sg.addColorStop(1, `rgba(${col},0)`);
+    sg.addColorStop(0, `rgba(${col},${(FX ? .08 : .2) * a})`); sg.addColorStop(1, `rgba(${col},0)`);
     g.fillStyle = sg; g.fillRect(L[0] - r, base[1], R[0] - L[0] + r * 2, r * 14);
   }
 
