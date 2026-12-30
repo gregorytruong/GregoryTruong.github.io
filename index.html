@@ -716,7 +716,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       <div class="panel stack reveal">
         <span class="eyebrow">How this site works</span>
         <h2>The math behind the drive</h2>
-        <p>There's no 3D engine here. Every frame is drawn flat on a canvas from five equations. The whole page is one HTML file with no libraries, about 82 KB compressed. The glow and the wet-road reflections both reuse a small copy of each frame.</p>
+        <p>There's no 3D engine here. Every frame is drawn flat on a canvas from five equations. The whole page is one HTML file with no libraries, about 83 KB compressed. The glow and the wet-road reflections both reuse a small copy of each frame.</p>
         <dl class="eqs">
           <div><dt>Perspective</dt><dd class="formula"><i>x</i>&prime; = <i>W</i>/2 + <i>f</i>&thinsp;(<i>x</i> &minus; <i>c</i>)&thinsp;/&thinsp;<i>z</i></dd><dd>Divide every point by its distance <i>z</i>. Far things shrink toward the horizon. That one division is the whole 3D effect.</dd></div>
           <div><dt>Curves</dt><dd class="formula">&Delta;<i>x</i>(<i>z</i>) = 0.0022&thinsp;<i>&kappa;</i>&thinsp;<i>z</i><sup>2</sup></dd><dd>A circle of radius <i>R</i> drifts sideways by about <i>z</i><sup>2</sup>/2<i>R</i> (a second-order Taylor expansion). Shift each slice of road by <i>&kappa;z</i><sup>2</sup> and it bends.</dd></div>
@@ -1630,7 +1630,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   // ---- what the ground floor is
   const shelf = (p, x, y, w, rows, cols) => { for (let r = 0; r < rows; r++) { p.R(x, y + r * .42, w, .04, '#6b5136'); let q = x + .03; while (q < x + w - .1) { const bw = rr(.07, .16), bh = rr(.14, .32); p.R(q, y + r * .42 + .04, Math.min(bw, x + w - q), bh, cols[(rn() * cols.length) | 0]); q += bw + .015; } } };
   const GROUND = {
-    shutter(o, w, G, s) { o.R(.3, 0, w - .6, G - .93, s.sh); for (let y = .12; y < G - .98; y += .13) o.L(.32, y, w - .32, y, .022, INK, .55); o.R(.3, 0, w - .6, .14, shd(s.sh, .6)); o.box(.3, 0, w - .6, G - .93, .04); o.R(w / 2 - .09, .5, .18, .1, '#2b2b2f'); if (s.tag) o.T(s.tag, w / 2, 1.5, .42, 'rgba(230,226,214,.62)', HAND, w - 1); },
+    shutter(o, w, G, s) { o.R(.3, 0, w - .6, G - .93, s.sh); for (let y = .12; y < G - .98; y += .13) o.L(.32, y, w - .32, y, .022, INK, .55); o.R(.3, 0, w - .6, .14, shd(s.sh, .6)); o.box(.3, 0, w - .6, G - .93, .04); o.R(w / 2 - .09, .5, .18, .1, '#2b2b2f'); if (s.tag) o.T(s.tag, w / 2, 1.5, .42, 'rgba(230,226,214,.62)', BC, w - 1); },
     gate(o, w, G, s) { o.R(.3, 0, w - .6, G - .93, '#22252c'); for (let x = .36; x < w - .34; x += .16) { o.L(x, .05, x, G - .98, .03, s.sh, 1); } for (let x = .36; x < w - .7; x += .32) { o.L(x, .4, x + .32, 1.3, .018, s.sh, .9); o.L(x + .32, .4, x, 1.3, .018, s.sh, .9); o.L(x, 1.5, x + .32, 2.4, .018, s.sh, .9); o.L(x + .32, 1.5, x, 2.4, .018, s.sh, .9); } o.box(.3, 0, w - .6, G - .93, .04); },
     pho(o, w, G, s, glow) { glow.push((p, c, HT) => { const h = G - .88; p.R(.25, 0, w - .5, h, '#f2c27a'); p.R(.25, 0, w - .5, 1.25, '#d9e2d2'); for (let x = .25; x < w - .3; x += .2) p.L(x, 0, x, 1.25, .012, '#8da79c', .8); for (let y = .2; y < 1.25; y += .2) p.L(.25, y, w - .25, y, .012, '#8da79c', .8);
         p.R(.25, h - .5, w - .5, .5, '#b9793f'); p.R(.7, h - .22, w - 1.4, .07, '#fffbe6'); // tube light
@@ -1772,12 +1772,16 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   const blds = [];
   // painting goes through one queue, a few milliseconds per turn, nearest houses first
   const paintQ = []; let frameMs = 16;
-  function paintSome() { const t = performance.now(), most = Math.max(7, Math.min(24, frameMs * .3)); while (paintQ.length && performance.now() - t < most) { let done = true; try { done = paintQ[0].next().done; } catch (e) { console.warn(e); } if (done) paintQ.shift(); } if (paintQ.length) setTimeout(paintSome, 12); else signFonts(); }
-  function paintStreet(first) { const ids = [...new Set([...first, ...ORD])]; ids.forEach((id, i) => { paintQ.push(paintHouse(HOUSES[id])); if (i === 3) paintQ.push(paintProps(), paintTree()); }); paintSome(); }
+  function paintSome() { const t = performance.now(), most = Math.max(7, Math.min(24, frameMs * .3)); while (paintQ.length && performance.now() - t < most) { let done = true; try { done = paintQ[0].next().done; } catch (e) { console.warn(e); } if (done) { paintQ.shift(); nearestNext(); } } if (paintQ.length) setTimeout(paintSome, 12); else signFonts(); }
+  function nearestNext() { // once you drive off, whichever unpainted house is closest goes next
+    if (paintQ.length < 2 || plaza.end >= PD - 1) return; const d = q => { let m = 1e9; if (q.id) for (const b of [...plazaHouses, ...blds]) if (b.id === q.id && b.z + b.depth > NEAR + 2) m = Math.min(m, b.z); return q.id ? m : 30; }; // props count as 30 m away
+    let k = 0, best = d(paintQ[0]); paintQ.forEach((q, i) => { const v = d(q); if (v < best) { best = v; k = i; } }); paintQ.unshift(...paintQ.splice(k, 1)); }
+  function paintStreet(first) { const ids = [...new Set([...first, ...ORD])]; ids.forEach((id, i) => { const q = paintHouse(HOUSES[id]); q.id = id; paintQ.push(q); if (i === 3) paintQ.push(paintProps(), paintTree()); }); paintSome(); }
   // two sign-painter's typefaces, only the letters the boards use, fetched after everything else; then those boards are lettered again
+  const reletter = which => Object.values(HOUSES).forEach(d => { if (d.board && d.pen && which(d)) { letter(d, d.pen); d.tex = levels(d.tex[0]); } }); // a sign painted before its font arrived gets its lettering again
   function signFonts() {
-    const l = document.createElement('link'), set = Object.values(HOUSES).filter(d => d.board && d.board.f !== BC || d.tag), txt = [...new Set(set.map(d => (d.board ? d.board.t : '') + (d.tag || '')).join(''))].join('');
-    l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Bungee&family=Pacifico&display=swap&text=' + encodeURIComponent(txt); l.onload = () => Promise.all(['Bungee', 'Pacifico'].map(f => document.fonts.load(`400 20px ${f}`, txt))).then(() => set.forEach(d => { if (d.board) { letter(d, d.pen); d.tex = levels(d.tex[0]); } })).catch(() => {});
+    const l = document.createElement('link'), set = Object.values(HOUSES).filter(d => d.board && d.board.f !== BC), txt = [...new Set(set.map(d => d.board.t).join(''))].join('');
+    l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Bungee&family=Pacifico&display=swap&text=' + encodeURIComponent(txt); l.onload = () => Promise.all(['Bungee', 'Pacifico'].map(f => document.fonts.load(`400 20px ${f}`, txt))).then(() => reletter(d => d.board.f !== BC)).catch(() => {});
     document.head.append(l);
   }
   // a flat drawing stood up along the street at distance x, cut into upright slivers so it narrows properly
@@ -1932,7 +1936,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   { const S = PD / 58; // laid out on a 58-deep grid, squeezed to PD so the far wall reads up close
     [kiosks, planters, parkedCars].forEach(l => l.forEach(o => { o.z *= S; })); }
   if (intro) { CAMX = BAYX; pullT = 0; }
-  for (const side of [-1, 1]) { let z = intro ? PD + 1 : -2; while (z < SPAN) { const b = nextHouse(side, z); blds.push(b); z += b.depth + .02; } }
+  for (const side of [-1, 1]) { let z = intro ? PD + 1 : -2; const end = SPAN + (intro && SPAN < FAR ? z : 0); while (z < end) { const b = nextHouse(side, z); blds.push(b); z += b.depth + .02; } }
   { const near = [...plazaHouses, ...blds].sort((a, b) => a.z + (a.z0 || 0) - b.z - (b.z0 || 0)).map(b => b.id), go = () => setTimeout(() => paintStreet(intro ? ['mint', 'hotel', 'gold', ...near] : near), 60); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); } // after the page itself is up
   // power poles with a street lamp each, and trees between them
   const lamps = []; for (let z = 8; z < SPAN; z += 28) { lamps.push({ side: 1, z }); lamps.push({ side: -1, z: z + 14 }); }
@@ -2305,13 +2309,15 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     loop(lamps, lamps.length * 14); loop(trees, trees.length * 28);
     cars.forEach(c => { if (c.game) c.z -= c.onc ? dz + c.v * dt : dz - c.v * dt; else if (c.onc) c.z -= dz + c.v * dt; else { c.z += c.v * dt * .5 - boost * dz * .6;
       if (c.x < 3 && c.z < 9) { c.z = Math.max(c.z, 7); c.v = Math.max(c.v, 2); } } }); // a car ahead in your own lane keeps its distance, so you never drive through it
-    if (!game.on) { const own = cars.filter(c => !c.onc).sort((a, b) => a.z - b.z); for (let i = 1; i < own.length; i++) own[i].z = Math.max(own[i].z, own[i - 1].z + 11); } // and from the next one
+    const lanes = {}; cars.forEach(c => (lanes[c.game ? c.x : c.onc] ||= []).push(c)); // cars sharing a lane queue up behind the one in front instead of driving through it
+    for (const l of Object.values(lanes)) { l.sort((a, b) => a.z - b.z); if (l[0].game && !l[0].onc) for (let i = l.length - 2; i >= 0; i--) { if (l[i].z > l[i + 1].z - 11) { l[i].z = l[i + 1].z - 11; l[i].v = Math.min(l[i].v, l[i + 1].v); } }
+      else for (let i = 1; i < l.length; i++) if (l[i].z < l[i - 1].z + 11) { l[i].z = l[i - 1].z + 11; if (l[i].onc) l[i].v = Math.min(l[i].v, l[i - 1].v); } }
     for (const side of [-1, 1]) {
       const list = blds.filter(b => b.side === side);
       let maxZ = Math.max(...list.map(b => b.z + b.depth));
       list.forEach(b => { if (b.z + b.depth < NEAR) { Object.assign(b, nextHouse(side, maxZ + .02)); maxZ = b.z + b.depth; } });
     }
-    for (let i = cars.length - 1; i >= 0; i--) if (cars[i].z < NEAR - 2 || cars[i].z > FAR + 5) { if (game.on && cars[i].z < NEAR) passed(cars[i]); cars.splice(i, 1); if (!game.on) spawnCar(false); }
+    for (let i = cars.length - 1; i >= 0; i--) if (cars[i].z < NEAR - 2 || cars[i].z > FAR + (cars[i].game ? 5 : 100)) { if (game.on && cars[i].z < NEAR) passed(cars[i]); cars.splice(i, 1); if (!game.on) spawnCar(false); }
 
     const items = [];
     planSigns([...plazaHouses, ...blds], dt); blds.forEach(b => addHouse(items, b));
@@ -2682,7 +2688,9 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   function drawKiosk(kk, start, now) { // food stall: a painted cart with a lit counter towards the lane, a name board and an awning
     const s = -Math.sign(kk.x), face = s > 0 ? 'right' : 'left', o = { x: kk.x, z: kk.z, h: 0 };
     drawBox(o, start, kk.w, kk.d, 0, 2.5, [34, 30, 28], null, (name, pts, a) => {
-      if (name !== face) return; const k = 1 - a, c = (h, m = 1) => { const q = rgbOf(h); return mixFog(q[0] * m, q[1] * m, q[2] * m, a); }, R = (u0, u1, v0, v1, h, m) => { g.fillStyle = c(h, m); quad(onFace(pts, u0, u1, v0, v1)); };
+      if (name !== face && name !== 'back') return; const k = 1 - a, c = (h, m = 1) => { const q = rgbOf(h); return mixFog(q[0] * m, q[1] * m, q[2] * m, a); }, R = (u0, u1, v0, v1, h, m) => { g.fillStyle = c(h, m); quad(onFace(pts, u0, u1, v0, v1)); };
+      if (name === 'back') { R(.03, .97, .05, .8, kk.paint, .42); for (let i = 1; i < 9; i++) R(i * .107, .008 + i * .107, .05, .8, kk.paint, .26); // the closed end: painted boards, a trim strip and a gas bottle
+        R(0, 1, .84, 1, kk.color, .5); R(.03, .97, .4, .435, '#6f7674', .5); R(.68, .84, .04, .26, '#8d3a2b', .7); R(.72, .8, .26, .3, '#6f7674', .6); return; }
       R(.04, .96, .06, .4, kk.paint); for (let i = 0; i < 9; i++) R(.06 + i * .1, .065 + i * .1, .06, .4, kk.paint, .7); // boarded front
       R(.06, .94, .43, .82, '#e2a95e'); R(.06, .94, .66, .82, '#c98d48'); R(.1, .9, .6, .615, '#6b4227');
       for (let i = 0; i < 10; i++) R(.12 + i * .078, .165 + i * .078, .615, .675 + (i * 7 % 4) * .012, ['#e9dfc3', '#8d3a2b', '#3f6b58', '#d9a23c'][i % 4]); // jars on the back shelf
@@ -2707,7 +2715,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   if (fontCss) { if (fontCss.rel === 'stylesheet' && fontCss.sheet) signFont(); fontCss.addEventListener('load', () => setTimeout(signFont, 0)); }
   // the web fonts load without holding up the first paint, so once the sign font arrives, redraw the cached signs (once, however many files it comes in)
   if (document.fonts && document.fonts.addEventListener) { let fontT = 0;
-    document.fonts.addEventListener('loadingdone', e => { if ([...(e.fontfaces || [])].some(f => /Barlow Condensed/.test(f.family))) { clearTimeout(fontT); fontT = setTimeout(() => { neonCache.clear(); paintBoardSign(); }, 400); } }); }
+    document.fonts.addEventListener('loadingdone', e => { if ([...(e.fontfaces || [])].some(f => /Barlow Condensed/.test(f.family))) { clearTimeout(fontT); fontT = setTimeout(() => { neonCache.clear(); paintBoardSign(); reletter(d => d.board.f === BC); }, 400); } }); }
   requestAnimationFrame(frame);
 })();
 </script>
