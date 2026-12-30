@@ -716,7 +716,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       <div class="panel stack reveal">
         <span class="eyebrow">How this site works</span>
         <h2>The math behind the drive</h2>
-        <p>There's no 3D engine here. Every frame is drawn flat on a canvas from five equations. The whole page is one HTML file with no libraries, about 85 KB compressed. The glow and the wet-road reflections both reuse a small copy of each frame.</p>
+        <p>There's no 3D engine here. Every frame is drawn flat on a canvas from five equations. The whole page is one HTML file with no libraries, about 86 KB compressed. The glow and the wet-road reflections both reuse a small copy of each frame.</p>
         <dl class="eqs">
           <div><dt>Perspective</dt><dd class="formula"><i>x</i>&prime; = <i>W</i>/2 + <i>f</i>&thinsp;(<i>x</i> &minus; <i>c</i>)&thinsp;/&thinsp;<i>z</i></dd><dd>Divide every point by its distance <i>z</i>. Far things shrink toward the horizon. That one division is the whole 3D effect.</dd></div>
           <div><dt>Curves</dt><dd class="formula">&Delta;<i>x</i>(<i>z</i>) = 0.0022&thinsp;<i>&kappa;</i>&thinsp;<i>z</i><sup>2</sup></dd><dd>A circle of radius <i>R</i> drifts sideways by about <i>z</i><sup>2</sup>/2<i>R</i> (a second-order Taylor expansion). Shift each slice of road by <i>&kappa;z</i><sup>2</sup> and it bends.</dd></div>
@@ -1677,7 +1677,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   };
   // the blocks one street back, seen over the rooftops. Three designs, painted once like the houses
   const BLOCKS = [
-    { w: 15, fh: 3.1, n: 15, wall: '#a08c68', kind: 'flats' }, { w: 13, fh: 3.3, n: 19, wall: '#6d8a8c', kind: 'piers' }, { w: 16, fh: 3.6, n: 12, wall: '#8a7478', kind: 'bands' }];
+    { w: 15, fh: 3.1, n: 15, wall: '#a08c68', kind: 'flats' }, { w: 13, fh: 3.3, n: 19, wall: '#6d8a8c', kind: 'piers' }, { w: 16, fh: 3.6, n: 12, wall: '#8a7478', kind: 'bands' }, { w: 17, fh: 3.5, n: 31, wall: '#6a7f92', kind: 'piers' }, { w: 18, fh: 3.4, n: 25, wall: '#9a8a74', kind: 'bands' }, { w: 13, fh: 3.1, n: 8, wall: '#a37a5c', kind: 'flats' }];
   BLOCKS.forEach(b => { b.h = b.n * b.fh; b.HT = b.h + 5; });
   function* paintBlocks() { const T = LITE ? 14 : 24;
     for (const d of BLOCKS) { yield; const m = mk(d.w * T, d.HT * T), c = m.getContext('2d'); c.scale(T, T); const o = pen(c, d.HT), bays = Math.round(d.w / (d.kind === 'flats' ? 2.5 : d.kind === 'piers' ? 1.62 : 2)), bw = d.w / bays, S = (k, f) => shd(k, f);
@@ -1695,9 +1695,9 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       const k = c.createLinearGradient(0, 0, 0, d.HT); k.addColorStop(0, 'rgba(24,30,48,.2)'); k.addColorStop(.75, 'rgba(24,30,48,.1)'); k.addColorStop(1, 'rgba(90,60,30,.16)'); c.globalCompositeOperation = 'source-atop'; c.fillStyle = k; c.fillRect(0, 0, d.w, d.HT); c.globalCompositeOperation = 'source-over';
       d.tex = levels(m); d.t0 = performance.now(); } }
   const blocks = []; // [design, metres from the middle of the road to its near wall]
-  function drawBlock(t) { const d = BLOCKS[t.k], S = t.side, za = t.z, zb = za + 13, xi = S * t.x, xo = xi + S * d.w; if (!d.t0 || za < 16 || coarse && za > 110) return; const e = P(xi, 0, za)[0]; if (S < 0 ? e < -20 : e > W + 20) return; const a = fogA(za) * .8;
-    g.globalAlpha = Math.min(1, (performance.now() - d.t0) / 500); stamp(d.tex, S, xi, 0, d.HT, za, zb, 5); const p = P(Math.min(xi, xo), d.HT, za), q = P(Math.max(xi, xo), 0, za); g.drawImage(level(d.tex, q[1] - p[1]), p[0], p[1], q[0] - p[0], q[1] - p[1]);
-    g.fillStyle = `rgba(${HAZE},${a})`; quad([P(xi, 0, za), P(xi, d.h + .6, za), P(xi, d.h + .6, zb), P(xi, 0, zb)]); g.fillRect(p[0], P(0, d.h + .6, za)[1], q[0] - p[0], q[1] - P(0, d.h + .6, za)[1]); g.globalAlpha = 1; }
+  function drawBlock(t) { const d = BLOCKS[t.k], S = t.side, za = t.z, zb = za + 13, xi = S * t.x, xo = xi + S * d.w; const n = Math.max(NEAR + .2, za), far = coarse ? 125 : FAR - 13; if (!d.t0 || zb <= NEAR + .3 || za > far) return; const e = P(xi, 0, n)[0], e2 = P(xi, 0, zb)[0]; if (S < 0 ? Math.max(e, e2) < -20 : Math.min(e, e2) > W + 20) return; const a = fogA(za) * .8;
+    g.globalAlpha = Math.min(1, (performance.now() - d.t0) / 500, Math.max(0, (far - za) / 45)); stamp(d.tex, S, xi, 0, d.HT, za, zb, 5); const front = za > NEAR + 1 && (S < 0 ? e > -20 : e < W + 20), p = P(Math.min(xi, xo), d.HT, n), q = P(Math.max(xi, xo), 0, n), y = P(0, d.h + .6, n)[1]; if (front) g.drawImage(level(d.tex, q[1] - p[1]), p[0], p[1], q[0] - p[0], q[1] - p[1]);
+    g.fillStyle = `rgba(${HAZE},${a})`; quad([P(xi, 0, n), P(xi, d.h + .6, n), P(xi, d.h + .6, zb), P(xi, 0, zb)]); if (front) g.fillRect(p[0], y, q[0] - p[0], q[1] - y); g.globalAlpha = 1; }
   const LIGHT = { pho: '#c88a48', repair: '#7f9aa0', pharm: '#6f9f88', grocery: '#c08a48', cafe: '#a8683c', books: '#b09a68', gold: '#c8782c', barber: '#86a09c', bread: '#cc9446', school: '#a8a488' }; // what each open shop throws on the pavement
   for (const d of Object.values(HOUSES)) { d.h = d.g + d.fl.reduce((a, b) => a + b, 0); d.open = LIGHT[d.ground]; }
   function letter(d, p) { const b = d.board, w = d.w, y = d.g - .9, h = .74; p.R(.12, y, w - .24, h, b.bg); p.R(.12, y, w - .24, .08, 'rgba(0,0,0,.25)'); p.box(.12, y, w - .24, h, .035); p.T(b.t, w / 2, y + h * .5, .52, b.fg, b.f, w - .8); }
@@ -1891,11 +1891,20 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   function drawCable([S, z0, za, zb]) { g.strokeStyle = `rgba(12,11,17,${.88 * (1 - fogA(za))})`; g.lineWidth = Math.max(.5, Math.min(4, .034 * F / za)); g.beginPath();
     for (let k = 0; k < (LITE ? 6 : 11); k++) { const y = 6.95 + (k % 4) * .14 + (k > 7 ? 1.05 : 0), x = S * 6.05 + ((k * .37) % 1 - .5) * (k > 7 ? 1.4 : .4), sag = .25 + (k * .618 % 1) * .6; for (const z of [za, (za + zb) / 2, zb]) { const t = (z - z0) / 28, p = P(x, y - sag * 4 * t * (1 - t), z); z === za ? g.moveTo(p[0], p[1]) : g.lineTo(p[0], p[1]); } } g.stroke(); }
   const skyCv = document.createElement('canvas');
-  function buildSky() { // a handful of real towers far off, faint in the rain; drawn once and slid sideways in the bends
-    skyCv.width = Math.max(1, Math.ceil(W * 1.2)); skyCv.height = Math.max(1, Math.ceil(horizon)); const c = skyCv.getContext('2d'), k = c.createLinearGradient(0, horizon * .4, 0, horizon); k.addColorStop(0, '#202938'); k.addColorStop(1, '#45464a');
-    [[.3, .1, .05], [.38, .17, .026], [.445, .12, .036], [.52, .23, .03], [.575, .14, .045], [.65, .18, .024], [.72, .1, .05]].forEach(([x, h, w], i) => {
-      const X = (x + .1) * W, h1 = h * H, w1 = Math.max(12, w * W), y = horizon - h1; c.fillStyle = k; c.fillRect(X, y, w1, h1); if (i % 3 === 0) c.fillRect(X + w1 * .3, y - H * .012, w1 * .4, H * .013); if (i === 3) c.fillRect(X + w1 * .47, y - H * .045, 1.5, H * .045);
-      for (let r = 0; r < h1 / 5 - 2; r++) for (let q = 0; q < w1 / 5 - 1; q++) if (((r * 7 + q * 13 + i * 5) * 2654435761 >>> 0) % 100 < 17) { c.fillStyle = (r + q) % 5 ? 'rgba(236,196,140,.42)' : 'rgba(190,208,214,.36)'; c.fillRect(X + 3 + q * 5, y + 5 + r * 5, 2, 2.4); } });
+  function buildSky() { // the skyscrapers downtown, further off than the street ever reaches: drawn once and slid sideways in the bends
+    const q = Math.min(2, DPR); skyCv.width = Math.max(1, Math.ceil(W * 1.2 * q)); skyCv.height = Math.max(1, Math.ceil(horizon * q)); const c = skyCv.getContext('2d'); c.scale(q, q); const U = Math.max(W * .62, H * .5); // widths in one unit, so towers stay slim on phones
+    const haze = c.createLinearGradient(0, horizon - H * .3, 0, horizon); haze.addColorStop(0, 'rgba(64,66,72,0)'); haze.addColorStop(1, 'rgba(66,66,70,.92)');
+    // [centre 0..1 across the screen, height, width, wall, crown]. Farther ones first
+    [[.36, .15, .05, '#2b3140', ''], [.62, .17, .05, '#2b3140', ''], [.3, .2, .042, '#2f3746', 'flat'], [.69, .22, .04, '#303644', 'slant'], [.405, .25, .04, '#34414e', 'slant'], [.565, .215, .055, '#37384a', 'twin'], [.455, .2, .046, '#2e3a48', 'flat'], [.512, .305, .05, '#3a4656', 'spire'], [.76, .19, .05, '#2f3542', 'flat'], [.23, .18, .05, '#303644', 'twin']].forEach(([x, h, w, wall, top], i) => {
+      const X = (x + .1) * W, w1 = Math.max(16, w * U), h1 = h * H, y = horizon - h1, l = X - w1 / 2, k = c.createLinearGradient(l, 0, l + w1, 0); k.addColorStop(0, shd(wall, 1.25)); k.addColorStop(.62, wall); k.addColorStop(.63, shd(wall, .68)); k.addColorStop(1, shd(wall, .58)); // two faces, one catching the light
+      const box = (x0, x1, y0) => { c.fillStyle = k; c.fillRect(x0, y0, x1 - x0, horizon - y0); }, tip = (x0, y0) => { c.fillStyle = '#d8503e'; c.fillRect(x0 - 1, y0 - 1, 2, 2); }; let parts = [[l, l + w1, y]];
+      if (top === 'twin') parts = [[l, l + w1 * .44, y], [l + w1 * .56, l + w1, y + h1 * .06], [l + w1 * .4, l + w1 * .6, y + h1 * .42]];
+      if (top === 'spire') parts = [[l, l + w1, y + h1 * .34], [l + w1 * .13, l + w1 * .87, y + h1 * .13], [l + w1 * .28, l + w1 * .72, y]]; // three steps up to a mast
+      parts.forEach(p => box(...p)); if (top === 'slant') { c.fillStyle = k; c.beginPath(); c.moveTo(l, y + .5); c.lineTo(l + w1, y + .5); c.lineTo(l + w1, y - w1 * .1); c.lineTo(l, y - w1 * .42); c.fill(); tip(l + 1, y - w1 * .42); }
+      if (top === 'spire') { c.fillStyle = shd(wall, 1.2); c.beginPath(); c.moveTo(X - w1 * .1, y); c.lineTo(X + w1 * .1, y); c.lineTo(X + .7, y - h1 * .17); c.lineTo(X - .7, y - h1 * .17); c.fill(); tip(X, y - h1 * .17); } if (top === 'twin') tip(l + w1 * .22, y); if (top === 'flat') { box(l + w1 * .3, l + w1 * .7, y - H * .01); tip(l + w1 * .34, y - H * .01); }
+      const fh = 3.6, bw = 3.2; parts.forEach(([x0, x1, y0], pi) => { const lo = pi && top === 'spire' ? parts[pi - 1][2] : horizon; for (let yy = y0 + 4, n = 0; yy < lo - 3; yy += fh, n++) { c.fillStyle = 'rgba(10,12,18,.22)'; c.fillRect(x0, yy + 2.2, x1 - x0, .8); // floors
+        for (let xx = x0 + 2, m = 0; xx < x1 - 3; xx += bw, m++) { const v = ((n * 73 + m * 151 + i * 37 + pi * 11) * 2654435761 >>> 0) % 100, row = (n * 7 + i) % 11 === 0; if (v < (row ? 62 : 21)) { c.fillStyle = v % 4 ? 'rgba(238,200,140,.62)' : 'rgba(196,216,222,.55)'; c.fillRect(xx, yy, 2.1, 1.7); } } } });
+      c.fillStyle = haze; c.globalCompositeOperation = 'source-atop'; c.fillRect(l - 1, y - h1 * .2, w1 + 2, h1 * 1.2 + 1); c.globalCompositeOperation = 'source-over'; });
   }
   // the plaza you start parked in: a late-night car meet. Shopfronts on three sides, food kiosks, planters,
   // tuned cars parked at angles with people hanging around them. Positions are plaza coordinates: z 0 (you) to PD (the far wall and the exit)
@@ -1966,8 +1975,10 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   { const near = [...plazaHouses, ...blds].sort((a, b) => a.z + (a.z0 || 0) - b.z - (b.z0 || 0)).map(b => b.id), go = () => setTimeout(() => paintStreet(intro ? ['mint', 'hotel', 'gold', ...near] : near), 60); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); } // after the page itself is up
   // power poles with a street lamp each, and trees between them
   const lamps = []; for (let z = 8; z < SPAN; z += 28) { lamps.push({ side: 1, z }); lamps.push({ side: -1, z: z + 14 }); }
-  for (let z = (intro ? PD : 0) + 16, i = 0; z < SPAN + 20; z += 31, i++) { blocks.push({ side: -1, z, x: 14 + i % 2 * 3, k: i % 3 }, { side: 1, z: z + 14, x: 15 + (i + 1) % 2 * 4, k: (i * 2 + 1) % 3 }); }
-  const blockSpan = blocks.length / 2 * 31;
+  // a mix, in turn: high-rise, walk-up flats, office, tower and so on, with gaps between them so the sky and the skyline show
+  const GAP = 48, MIX = { '-1': [3, 5, 1, 0, 5, 2], 1: [5, 0, 4, 5, 2, 3] };
+  for (const side of [-1, 1]) for (let z = (intro ? PD : 0) + (side < 0 ? 18 : 42), i = 0; i < 6; z += GAP, i++) blocks.push({ side, z, k: MIX[side][i], x: [15, 13, 19][(i + (side > 0)) % 3] });
+  const blockSpan = 6 * GAP;
   const trees = []; for (let z = 22; z < SPAN; z += 56) { trees.push({ x: 6.1, z }); trees.push({ x: -6.1, z: z + 14 }); }
   // ---------- cars ----------
   // four original designs. Each body is a row of cross-sections joined into panels, with a glasshouse on top. The panels and the way
@@ -2290,7 +2301,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const glow = g.createRadialGradient(W / 2, horizon, 0, W / 2, horizon, W * .7);
     glow.addColorStop(0, 'rgba(255,190,130,.16)'); glow.addColorStop(.5, 'rgba(255,170,110,.04)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = glow; g.fillRect(-W * .2, -H * .2, W * 1.4, horizon + H * .2);
-    g.drawImage(skyCv, -W * .1 + skyShift - YAW * F, 0);
+    g.drawImage(skyCv, -W * .1 + skyShift - YAW * F, 0, W * 1.2, Math.ceil(horizon));
 
     // ground
     const gg = g.createLinearGradient(0, horizon, 0, H);
@@ -2334,7 +2345,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     blds.forEach(b => b.z -= dz); plaza.end -= dz;
     lamps.forEach(l => l.z -= dz); trees.forEach(t => t.z -= dz); plazaHouses.forEach(b => b.z = plaza.end - PD + b.z0);
     const loop = (arr, span) => { for (const o of arr) if (o.z < NEAR) o.z += span; };
-    loop(lamps, lamps.length * 14); loop(trees, trees.length * 28); loop(blocks, blockSpan);
+    loop(lamps, lamps.length * 14); loop(trees, trees.length * 28); blocks.forEach(t => { t.z -= dz; if (t.z < -13) t.z += blockSpan; });
     cars.forEach(c => { if (c.game) c.z -= c.onc ? dz + c.v * dt : dz - c.v * dt; else if (c.onc) c.z -= dz + c.v * dt; else { c.z += c.v * dt * .5 - boost * dz * .6;
       if (c.x < 3 && c.z < 9) { c.z = Math.max(c.z, 7); c.v = Math.max(c.v, 2); } } }); // a car ahead in your own lane keeps its distance, so you never drive through it
     const lanes = {}; cars.forEach(c => (lanes[c.game ? c.x : c.onc] ||= []).push(c)); // cars sharing a lane queue up behind the one in front instead of driving through it
