@@ -716,13 +716,13 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       <div class="panel stack reveal">
         <span class="eyebrow">How this site works</span>
         <h2>The math behind the drive</h2>
-        <p>There's no 3D engine here. Every frame is drawn flat on a canvas from five equations. The whole page is one HTML file with no libraries, about 73 KB compressed. The neon glow and the wet-road reflections both reuse a small copy of each frame.</p>
+        <p>There's no 3D engine here. Every frame is drawn flat on a canvas from five equations. The whole page is one HTML file with no libraries, about 82 KB compressed. The glow and the wet-road reflections both reuse a small copy of each frame.</p>
         <dl class="eqs">
           <div><dt>Perspective</dt><dd class="formula"><i>x</i>&prime; = <i>W</i>/2 + <i>f</i>&thinsp;(<i>x</i> &minus; <i>c</i>)&thinsp;/&thinsp;<i>z</i></dd><dd>Divide every point by its distance <i>z</i>. Far things shrink toward the horizon. That one division is the whole 3D effect.</dd></div>
           <div><dt>Curves</dt><dd class="formula">&Delta;<i>x</i>(<i>z</i>) = 0.0022&thinsp;<i>&kappa;</i>&thinsp;<i>z</i><sup>2</sup></dd><dd>A circle of radius <i>R</i> drifts sideways by about <i>z</i><sup>2</sup>/2<i>R</i> (a second-order Taylor expansion). Shift each slice of road by <i>&kappa;z</i><sup>2</sup> and it bends.</dd></div>
           <div><dt>Steering</dt><dd class="formula"><i>&kappa;</i>(<i>s</i>) = 0.9 sin(<i>s</i>/110) + 0.25 sin(<i>&phi;</i><sup>2</sup><i>s</i>/110)</dd><dd>Two waves whose frequencies differ by a factor of <i>&phi;</i><sup>2</sup>, the golden ratio squared. That ratio is irrational, so the road is quasi-periodic: the same stretch never comes back twice.</dd></div>
-          <div><dt>Towers</dt><dd class="formula"><i>h<sub>n</sub></i> = 14 + 81&thinsp;{<i>n&phi;</i>}</dd><dd>Street-side tower heights are the fractional parts of <i>n&phi;</i> (on a phone the 81 shrinks to 46). By Weyl's equidistribution theorem they spread evenly between short and tall, with no clumps of identical towers.</dd></div>
-          <div><dt>Fog</dt><dd class="formula"><i>&alpha;</i>(<i>z</i>) = min(1, 1.12&thinsp;(<i>z</i>/280)<sup>0.65</sup>)</dd><dd>A power law blends each colour into the smog, so the city fades out slowly instead of hitting a wall.</dd></div>
+          <div><dt>Houses</dt><dd class="formula">1/<i>z</i> = (1 &minus; <i>t</i>)/<i>z</i><sub>1</sub> + <i>t</i>/<i>z</i><sub>2</sub></dd><dd>Each house is one flat drawing, stood along the street in thin upright slivers. Moving across the screen, 1/<i>z</i> changes at a steady rate, so this finds which part of the drawing each sliver shows.</dd></div>
+          <div><dt>Fog</dt><dd class="formula"><i>&alpha;</i>(<i>z</i>) = min(1, 1.12&thinsp;(<i>z</i>/280)<sup>0.65</sup>)</dd><dd>A power law blends each colour into the rain haze, so the city fades out slowly instead of hitting a wall.</dd></div>
         </dl>
         <div class="links"><button class="btn" type="button" id="mathBtn" aria-pressed="false">Show the math on the road</button><a class="btn ghost" href="https://github.com/gregorytruong/GregoryTruong.github.io/blob/main/index.html" target="_blank" rel="noopener">Read the code</a></div>
       </div>
@@ -1311,13 +1311,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
 
   /* ---------- scene ---------- */
   const cv = document.getElementById('scene'), g = cv.getContext('2d');
-  let W, H, DPR, horizon, F, phone, skyCv, skyTowers = [];
-  const NEONS = ['#ff3b30', '#ff8a3d', '#2fe3ff', '#fff1e0', '#ff3d8b', '#5cf08c', '#ffc23d', '#9d6bff', '#4f8bff', '#b36bff']; // colours real neon gas and phosphor tubes make
-  // Saigon at night: short words stack on vertical blade signs, longer ones go on boards
-  const CN = ['PHỞ', 'BIA', 'CÀ PHÊ', 'KARAOKE', 'BÚN BÒ', 'CƠM', 'TRÀ', 'CHỢ', 'NHÀ NGHỈ', 'TOÁN', 'NHẠC', 'XE', 'VÀNG', 'ĐÊM', 'SÀI GÒN', 'MỞ CỬA'];
-  const EN = ['CÀ PHÊ SỮA ĐÁ', 'BÁNH MÌ', 'CƠM TẤM', 'HỦ TIẾU', 'KHÁCH SẠN', 'CHỢ ĐÊM', 'TIỆM VÀNG', 'CHỨNG KHOÁN', 'MỞ CỬA 24H', 'R² 0.93', 'Σ', '∫ dx'];
+  let W, H, DPR, horizon, F, phone;
   const CJK = '"Barlow Condensed", "Arial Narrow", sans-serif'; // sign lettering, has Vietnamese diacritics
-  const pick = a => a[(Math.random() * a.length) | 0];
   const rnd = (a, b) => a + Math.random() * (b - a);
   // neon lettering: a soft halo, the coloured tube, then a pale hot core. Each word is drawn once
   // into a small cached sprite per colour and size step, then stamped with drawImage (stroking text every frame is slow)
@@ -1356,14 +1351,14 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
 
   let CAMX = 1.6; const CAMH = 1.3, NEAR = .6, FAR = 280, PHI = (1 + Math.sqrt(5)) / 2;
   const SPAN = Math.min(screen.width || innerWidth, screen.height || innerHeight) < 720 ? 236 : FAR; // phones lay the street out less far ahead: past ~236 the fog hides everything, so nothing pops in nearer than that
-  const towerN = { '-1': 0, '1': 0 }; // n for the golden-ratio skyline, per side of the street
   let mathView = false;
-  let curv = 0, skyShift = 0;
+  let curv = 0, skyShift = 0, laneK = 0; // laneK: the extra lane lines painted in for free drive
   const bend = z => curv * z * z * .0022;
   let YAW = 0, pullT = 1; // YAW turns the view a little while you pull out of the parking spot
   const P = (x, y, z) => [W / 2 - YAW * F + (x + bend(z) - CAMX) * F / z, horizon + (CAMH - y) * F / z];
   const fogA = z => Math.min(1, Math.pow(Math.max(0, z) / FAR, .65) * 1.12);
-  function mixFog(r, gg, b, a) { const fr = 24, fg = 22, fb = 40; return `rgb(${(r + (fr - r) * a) | 0},${(gg + (fg - gg) * a) | 0},${(b + (fb - b) * a) | 0})`; }
+  const HAZE = [40, 42, 50]; // distance fades into rain haze lit by the city
+  function mixFog(r, gg, b, a) { const [fr, fg, fb] = HAZE; return `rgb(${(r + (fr - r) * a) | 0},${(gg + (fg - gg) * a) | 0},${(b + (fb - b) * a) | 0})`; }
   function quad(p) { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) g.lineTo(p[i][0], p[i][1]); g.closePath(); g.fill(); }
 
   const LITE = Math.min(screen.width || innerWidth, screen.height || innerHeight) < 720; // a phone: also draws a lighter city (see SPAN, rain, windows, mirror)
@@ -1527,7 +1522,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     DPR = Math.min(devicePixelRatio || 1, dprCap); W = innerWidth; H = innerHeight;
     cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
     phone = W < 720; horizon = H * (phone ? .42 : .46); F = Math.max(W, H) * .62;
-    buildSkyline(); buildGlow(); neonCache.clear();
+    buildSky(); neonCache.clear();
   }
 
   // ---------- light: one small copy of each frame with only its bright parts left feeds both the glow and the wet road ----------
@@ -1574,133 +1569,311 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const hg = g.createRadialGradient(0, 0, 0, 0, 0, r); hg.addColorStop(0, `rgba(255,236,205,${.13 * k})`); hg.addColorStop(.5, `rgba(255,226,190,${.05 * k})`); hg.addColorStop(1, 'rgba(255,226,190,0)');
     g.fillStyle = hg; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
   }
-  function lampBeam(l, armX, top, a, now) { // the cone of lit air under a street lamp, with the rain showing up inside it
-    const h = P(armX, top - .1, l.z), f = P(armX, 0, l.z), u = F / l.z, w0 = .25 * u, w1 = 2.7 * u;
-    g.save(); g.globalCompositeOperation = 'lighter';
-    for (const [m, al] of [[1, .1], [.55, .1]]) { // a wide soft cone and a brighter core
-      const bg = g.createLinearGradient(0, h[1], 0, f[1]); bg.addColorStop(0, `rgba(255,190,120,${al * 2.1 * a})`); bg.addColorStop(.45, `rgba(255,176,100,${al * .8 * a})`); bg.addColorStop(1, `rgba(255,170,90,${al * .12 * a})`);
-      g.fillStyle = bg; quad([[h[0] - w0 * m, h[1]], [h[0] + w0 * m, h[1]], [f[0] + w1 * m, f[1]], [f[0] - w1 * m, f[1]]]);
-    }
-    if (l.z < (LITE ? 24 : 46) && !reduce) {
-      g.strokeStyle = `rgba(255,222,180,${.34 * a})`; g.lineWidth = Math.max(.6, .018 * u); g.beginPath();
-      for (let i = 0; i < (LITE ? 6 : 14); i++) {
-        const y = (now / 1000 * (1.5 + i % 3 * .25) + i * .618) % 1, x = ((i * .381) % 1 - .5) * 2 * (w0 + (w1 - w0) * y) * .9, py = h[1] + (f[1] - h[1]) * y;
-        g.moveTo(h[0] + x, py); g.lineTo(h[0] + x, py + .55 * u);
-      }
-      g.stroke();
-    }
-    g.restore();
-  }
 
-  const lpCv = document.createElement('canvas'), rdCv = document.createElement('canvas');
-  function buildGlow() { // light pollution: cyan on one side, pink on the other, fading up into the dark
-    lpCv.width = Math.max(1, Math.round(W)); lpCv.height = Math.max(1, Math.round(horizon));
-    const c = lpCv.getContext('2d'), hg = c.createLinearGradient(0, 0, W, 0);
-    hg.addColorStop(0, 'rgba(47,227,255,.22)'); hg.addColorStop(.2, 'rgba(79,139,255,.12)'); hg.addColorStop(.38, 'rgba(110,90,255,.08)'); hg.addColorStop(.5, 'rgba(157,107,255,.09)');
-    hg.addColorStop(.65, 'rgba(255,61,139,.09)'); hg.addColorStop(1, 'rgba(255,61,139,.24)');
-    c.fillStyle = hg; c.fillRect(0, 0, W, lpCv.height);
-    const vg = c.createLinearGradient(0, 0, 0, lpCv.height);
-    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(.6, 'rgba(0,0,0,.35)'); vg.addColorStop(1, 'rgba(0,0,0,1)');
-    c.globalCompositeOperation = 'destination-in'; c.fillStyle = vg; c.fillRect(0, 0, W, lpCv.height);
-    // the same colours mirrored in the wet road: strongest near the horizon, fading toward the car
-    rdCv.width = Math.max(1, Math.round(W)); rdCv.height = Math.max(1, Math.round((H - horizon) * .45)); // drawn 1:1 and only near the horizon, a full-screen blit every frame is slow
-    const d = rdCv.getContext('2d'), rh = d.createLinearGradient(0, 0, W, 0);
-    rh.addColorStop(0, 'rgba(47,227,255,.16)'); rh.addColorStop(.22, 'rgba(79,139,255,.08)'); rh.addColorStop(.5, 'rgba(157,107,255,.07)');
-    rh.addColorStop(.62, 'rgba(255,61,139,.06)'); rh.addColorStop(1, 'rgba(255,61,139,.18)');
-    d.fillStyle = rh; d.fillRect(0, 0, rdCv.width, rdCv.height);
-    const rv = d.createLinearGradient(0, 0, 0, rdCv.height);
-    rv.addColorStop(0, 'rgba(0,0,0,1)'); rv.addColorStop(.5, 'rgba(0,0,0,.4)'); rv.addColorStop(1, 'rgba(0,0,0,0)');
-    d.globalCompositeOperation = 'destination-in'; d.fillStyle = rv; d.fillRect(0, 0, rdCv.width, rdCv.height);
+  // ---------- the street: Saigon tube houses ----------
+  // Every house is designed by hand below: its width, floors, colour, what is open and what is on the balcony. Each is painted once,
+  // flat, into its own canvas (a few milliseconds at a time so the page never stalls), then stood up along the road every frame.
+  const TS = LITE ? 60 : 92, INK = '#15131c'; // pixels per metre of the drawings, and the ink their lines are drawn in
+  let seed = 5; const rn = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + rn() * (b - a); // seeded, so the street is the same on every visit
+  const mk = (w, h) => { const m = document.createElement('canvas'); m.width = Math.max(1, Math.ceil(w)); m.height = Math.max(1, Math.ceil(h)); return m; };
+  const rgbOf = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const shd = (h, k) => { const c = rgbOf(h); return `rgb(${c.map(v => Math.max(0, Math.min(255, v * k)) | 0)})`; };
+  // a pen: metres, y up from the pavement, lines with a little wobble and changing weight
+  function pen(c, HT) {
+    const o = {
+      R: (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, HT - y - h, w, h); },
+      poly: (pts, col) => { c.fillStyle = col; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, HT - y) : c.moveTo(x, HT - y)); c.closePath(); c.fill(); },
+      L: (x1, y1, x2, y2, w = .03, col = INK, al = .85) => {
+        c.strokeStyle = col; c.globalAlpha = al; c.lineCap = 'round'; const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / .8)); let px = x1, py = y1;
+        for (let i = 1; i <= n; i++) { const t = i / n, j = i === n ? 0 : .014, x = x1 + (x2 - x1) * t + rr(-j, j), y = y1 + (y2 - y1) * t + rr(-j, j); c.lineWidth = w * rr(.75, 1.25); c.beginPath(); c.moveTo(px, HT - py); c.lineTo(x, HT - y); c.stroke(); px = x; py = y; }
+        c.globalAlpha = 1; },
+      box: (x, y, w, h, lw = .03, al = .85) => { o.L(x, y, x + w, y, lw, INK, al); o.L(x + w, y, x + w, y + h, lw, INK, al); o.L(x + w, y + h, x, y + h, lw, INK, al); o.L(x, y + h, x, y, lw, INK, al); },
+      T: (t, x, y, size, col, font, maxW) => { c.save(); c.translate(x, HT - y); c.scale(.01, .01); c.font = (font || BC).replace('{s}', size * 100); c.textAlign = 'center'; c.textBaseline = 'middle'; const w = c.measureText(t).width; if (maxW && w > maxW * 100) c.scale(maxW * 100 / w, 1); c.fillStyle = col; c.fillText(t, 0, 0); c.restore(); }
+    };
+    return o;
   }
-  // far megacity skyline, pre-rendered wider than the screen so curves can pan it
-  function buildSkyline() {
-    const realRandom = Math.random; let seed = 12345; Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // seeded so a resize never reshuffles the skyline
-    try {
-    const SW = Math.max(1, Math.ceil(W * 1.6)), SH = Math.max(1, Math.ceil(horizon));
-    skyCv = document.createElement('canvas'); skyCv.width = SW; skyCv.height = SH;
-    const s = skyCv.getContext('2d'); skyTowers = [];
-    // megatowers far behind everything: stepped crowns lost in smog, light strips, a few giant screens
-    for (let i = 0, x = SW * rnd(.05, .15); i < 7 && x < SW; i++) {
-      const w = rnd(60, 130), h = SH * rnd(.6, .95), top = SH - h, steps = 2 + Math.floor(rnd(0, 3));
-      const hz = s.createLinearGradient(0, top, 0, SH); hz.addColorStop(0, '#0b0d11'); hz.addColorStop(.7, '#14161b'); hz.addColorStop(1, '#2a2226');
-      s.fillStyle = hz; let cw = w, cx = x, cy = top;
-      for (let k = 0; k < steps; k++) { const sh = (SH - top) * (k === steps - 1 ? 1 : rnd(.08, .16)); s.fillRect(cx, cy, cw, SH - cy); cy += sh; const nw = cw * rnd(1.12, 1.3); cx -= (nw - cw) / 2; cw = nw; }
-      for (let y = top + 6; y < SH; y += 5) if (Math.random() < .5) { s.fillStyle = hexA(pick(['#ffcf8a', '#cfe6dc', '#8fb4ff']), rnd(.05, .16)); s.fillRect(x + 3, y, w - 6, 1); } // floors of lit offices
-      if (Math.random() < .7) { s.fillStyle = hexA(pick(NEONS), .55); s.fillRect(x, top, 1.5, h * rnd(.3, .7)); s.fillRect(x + w - 1.5, top, 1.5, h * rnd(.2, .6)); } // edge strips
-      if (Math.random() < .55) { const sw = w * .7, shh = sw * rnd(.5, .9), sy = top + h * rnd(.2, .45); s.fillStyle = hexA(pick(NEONS), .18); s.fillRect(x + (w - sw) / 2, sy, sw, shh); s.fillStyle = hexA('#ffffff', .05); s.fillRect(x + (w - sw) / 2, sy, sw, shh * .35); } // giant screen
-      s.fillStyle = '#0b0d11'; s.fillRect(x + w / 2 - .75, top - rnd(20, 50), 1.5, 50); // spire
-      skyTowers.push({ x: x + w / 2, top: top - 20, w, color: pick(NEONS), word: '', mega: true });
-      x += w + rnd(60, 220);
-    }
-    for (const layer of [0, 1]) {
-      let x = -10;
-      while (x < SW) {
-        const w = rnd(layer ? 18 : 26, layer ? 50 : 80);
-        const centre = 1 - Math.abs(x / SW - .5) * 1.3;
-        const h = layer ? rnd(.06, .22) * H * centre + 10 : rnd(.12, .52) * H * Math.max(.25, centre) + 20;
-        s.fillStyle = layer ? '#0c0e10' : '#16191c';
-        s.fillRect(x, SH - h, w, h);
-        // rooftop clutter: tanks, masts, plant rooms
-        if (Math.random() < .6) { const tw = rnd(4, w * .4); s.fillRect(x + rnd(0, w - tw), SH - h - rnd(3, 9), tw, 9); }
-        if (!layer && Math.random() < .3) s.fillRect(x + rnd(2, w - 2), SH - h - rnd(12, 34), 1.5, 34);
-        // windows
-        const dots = (w * h) / (layer ? 140 : 90);
-        for (let i = 0; i < dots; i++) {
-          s.fillStyle = hexA(pick(['#ffcf8a', '#ffb066', '#ffcf8a', '#cfe6dc', '#8fb4ff']), rnd(.12, layer ? .4 : .55));
-          s.fillRect(x + rnd(2, w - 3), SH - h + rnd(4, h - 2), 1.5, 1.5);
-        }
-        // neon edge strips
-        if (!layer && Math.random() < .14) { s.fillStyle = hexA(pick(NEONS), .8); s.fillRect(x + w * .2, SH - h - 6, w * .6, 3); }
-        if (!layer && h > H * .3) skyTowers.push({ x: x + w / 2, top: SH - h, w, color: pick(NEONS), word: pick(CN.filter(w => w.length <= 4)) });
-        x += w + rnd(0, layer ? 4 : 10);
-      }
-    }
-    } finally { Math.random = realRandom; }
+  function leaves(c, HT, x, y, rx, ry, n, tones) { // a plant is many small leaf strokes, darker underneath
+    if (LITE) n *= .6; for (let i = 0; i < n; i++) { const a = rr(0, 6.283), r = Math.sqrt(rn()), px = x + Math.cos(a) * r * rx, py = y + Math.sin(a) * r * ry, k = Math.max(0, Math.min(tones.length - 1, ((Math.sin(a) * r + 1) / 2 * tones.length + rr(-.6, .6)) | 0));
+      c.fillStyle = tones[k]; c.beginPath(); c.ellipse(px, HT - py, rr(.05, .1), rr(.02, .04), rr(0, 3.1), 0, 6.283); c.fill(); }
   }
+  const LEAF = ['#24382a', '#345238', '#4b6d45', '#6d8c55'];
 
-  // street buildings
+  // ---- windows. Each paints its unlit colours; anything that gives off light is painted later, in `glow`
+  const WIN = {
+    louver(o, x, y, w, h, s, glow) { // tall wooden shutters, one leaf sometimes open
+      o.R(x - .1, y - .08, w + .2, h + .2, s.trim); const lw = w / 2;
+      for (let k = 0; k < 2; k++) { const lx = x + k * lw, open = s.lit && k === (s.ow || 0);
+        if (open) { o.R(lx, y, lw, h, '#2a2422'); glow.push(p => { p.R(lx + .03, y + .03, lw - .06, h - .06, s.lit); p.R(lx + .03, y + .03, lw * .3, h - .06, 'rgba(120,60,30,.35)'); p.L(lx, y + h * .55, lx + lw, y + h * .55, .03); }); }
+        else { o.R(lx + .02, y, lw - .04, h, s.sh); for (let q = y + .12; q < y + h - .08; q += .1) o.L(lx + .08, q, lx + lw - .08, q, .02, INK, .5); o.box(lx + .02, y, lw - .04, h, .025); o.L(lx + .02, y + h / 2, lx + lw - .02, y + h / 2, .05, shd(s.sh, .7), 1); } }
+      o.box(x - .1, y - .08, w + .2, h + .2, .03);
+    },
+    arch(o, x, y, w, h, s, glow, c, HT) {
+      const top = y + h - w / 2; c.fillStyle = s.trim; c.beginPath(); c.arc(x + w / 2, HT - top, w / 2 + .14, Math.PI, 0); c.lineTo(x + w + .14, HT - y); c.lineTo(x - .14, HT - y); c.fill(); c.strokeStyle = INK; c.lineWidth = .03; c.stroke();
+      c.fillStyle = s.sh; c.beginPath(); c.arc(x + w / 2, HT - top, w / 2, Math.PI, 0); c.lineTo(x + w, HT - y); c.lineTo(x, HT - y); c.fill(); c.stroke();
+      for (let q = y + .1; q < top; q += .1) { o.L(x + .07, q, x + w / 2 - .06, q, .02, INK, .5); o.L(x + w / 2 + .06, q, x + w - .07, q, .02, INK, .5); }
+      o.L(x + w / 2, y, x + w / 2, top, .035);
+      const fan = p => { for (let k = 1; k < 5; k++) { const a = Math.PI * k / 5; p.L(x + w / 2, top, x + w / 2 + Math.cos(a) * w * .46, top + Math.sin(a) * w * .46, .025); } p.L(x, top, x + w, top, .05); };
+      if (s.lit) glow.push((p, k) => { k.fillStyle = s.lit; k.beginPath(); k.arc(x + w / 2, HT - top, w / 2 - .05, Math.PI, 0); k.fill(); fan(p); }); else fan(o);
+    },
+    slide(o, x, y, w, h, s, glow) { // aluminium sliding window, often with a curtain
+      o.R(x - .05, y - .05, w + .1, h + .1, '#8b9194'); o.R(x, y, w, h, '#1d2630'); o.R(x + w * .08, y, w * .2, h, 'rgba(140,165,190,.13)');
+      if (s.lit) glow.push(p => { p.R(x, y, w, h, s.lit); if (s.curtain) { p.R(x, y, w * .34, h, s.curtain); p.R(x + w * .8, y, w * .2, h, s.curtain); for (let q = .06; q < .34; q += .07) p.L(x + w * q, y, x + w * q, y + h, .015, INK, .3); } p.L(x + w / 2, y, x + w / 2, y + h, .05, '#5b6063', 1); p.L(x, y + h * .74, x + w, y + h * .74, .035, '#5b6063', 1); p.box(x, y, w, h, .03); });
+      else { o.L(x + w / 2, y, x + w / 2, y + h, .05, '#7b8184', 1); o.L(x, y + h * .74, x + w, y + h * .74, .035, '#7b8184', 1); o.box(x, y, w, h, .03); }
+    },
+    blocks(o, x, y, w, h, s, glow) { // patterned breeze blocks in front of a stairwell
+      o.R(x, y, w, h, s.sh); const n = Math.max(2, Math.round(w / .36)), m = Math.max(2, Math.round(h / .36)), a = w / n, b = h / m;
+      const holes = (p, col) => { for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const cx = x + (i + .5) * a, cy = y + (j + .5) * b; for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) p.poly([[cx + dx * a * .4, cy + dy * b * .4], [cx + (dx ? dx * a * .16 : -a * .16), cy + (dy ? dy * b * .16 : b * .16)], [cx + (dx ? dx * a * .16 : a * .16), cy + (dy ? dy * b * .16 : -b * .16)]], col); } };
+      holes(o, '#17161c'); for (let i = 0; i <= n; i++) o.L(x + i * a, y, x + i * a, y + h, .02, INK, .5); for (let j = 0; j <= m; j++) o.L(x, y + j * b, x + w, y + j * b, .02, INK, .5); o.box(x, y, w, h, .04);
+      if (s.lit) glow.push(p => holes(p, s.lit));
+    }
+  };
+  // ---- what the ground floor is
+  const shelf = (p, x, y, w, rows, cols) => { for (let r = 0; r < rows; r++) { p.R(x, y + r * .42, w, .04, '#6b5136'); let q = x + .03; while (q < x + w - .1) { const bw = rr(.07, .16), bh = rr(.14, .32); p.R(q, y + r * .42 + .04, Math.min(bw, x + w - q), bh, cols[(rn() * cols.length) | 0]); q += bw + .015; } } };
+  const GROUND = {
+    shutter(o, w, G, s) { o.R(.3, 0, w - .6, G - .93, s.sh); for (let y = .12; y < G - .98; y += .13) o.L(.32, y, w - .32, y, .022, INK, .55); o.R(.3, 0, w - .6, .14, shd(s.sh, .6)); o.box(.3, 0, w - .6, G - .93, .04); o.R(w / 2 - .09, .5, .18, .1, '#2b2b2f'); if (s.tag) o.T(s.tag, w / 2, 1.5, .42, 'rgba(230,226,214,.62)', HAND, w - 1); },
+    gate(o, w, G, s) { o.R(.3, 0, w - .6, G - .93, '#22252c'); for (let x = .36; x < w - .34; x += .16) { o.L(x, .05, x, G - .98, .03, s.sh, 1); } for (let x = .36; x < w - .7; x += .32) { o.L(x, .4, x + .32, 1.3, .018, s.sh, .9); o.L(x + .32, .4, x, 1.3, .018, s.sh, .9); o.L(x, 1.5, x + .32, 2.4, .018, s.sh, .9); o.L(x + .32, 1.5, x, 2.4, .018, s.sh, .9); } o.box(.3, 0, w - .6, G - .93, .04); },
+    pho(o, w, G, s, glow) { glow.push((p, c, HT) => { const h = G - .88; p.R(.25, 0, w - .5, h, '#f2c27a'); p.R(.25, 0, w - .5, 1.25, '#d9e2d2'); for (let x = .25; x < w - .3; x += .2) p.L(x, 0, x, 1.25, .012, '#8da79c', .8); for (let y = .2; y < 1.25; y += .2) p.L(.25, y, w - .25, y, .012, '#8da79c', .8);
+        p.R(.25, h - .5, w - .5, .5, '#b9793f'); p.R(.7, h - .22, w - 1.4, .07, '#fffbe6'); // tube light
+        p.R(.55, 1.65, 1.3, .8, '#f7f0dc'); p.box(.55, 1.65, 1.3, .8, .025); for (let q = 0; q < 5; q++) { p.L(.65, 2.32 - q * .13, 1.25, 2.32 - q * .13, .028, '#9c2f22', .9); p.L(1.5, 2.32 - q * .13, 1.75, 2.32 - q * .13, .028, '#44372c', .9); } // menu
+        p.R(w - 1.35, 1.75, .7, .55, '#c7462f'); p.box(w - 1.35, 1.75, .7, .55, .025); p.R(w - 1.25, 1.85, .5, .35, '#e9b04c');
+        for (const [tx, col] of [[.75, '#b8c3c6'], [2.05, '#b8c3c6']]) { p.R(tx, .52, .85, .06, col); p.L(tx + .1, 0, tx + .1, .52, .03); p.L(tx + .75, 0, tx + .75, .52, .03); p.R(tx + .3, .58, .09, .2, '#a33324'); p.R(tx + .45, .58, .07, .14, '#3d5a35'); }
+        // the broth cart: steel counter, glass case, two pots
+        const cx = w - 1.75; p.R(cx, 0, 1.35, .95, '#c3cdd0'); p.R(cx, .1, 1.35, .3, '#9aa7ac'); p.box(cx, 0, 1.35, .95, .03); p.R(cx, .95, .72, .62, 'rgba(238,246,240,.75)'); p.box(cx, .95, .72, .62, .022); for (let q = 0; q < 4; q++) p.R(cx + .08 + q * .16, 1.02, .1, .34, ['#c9774e', '#8a3b2a', '#d9a066', '#5f8a4a'][q]); p.R(cx + .82, .95, .46, .4, '#8f9ca1'); p.box(cx + .82, .95, .46, .4, .025); p.L(cx + .8, 1.37, cx + 1.3, 1.37, .05, '#6d797e', 1); p.box(.25, 0, w - .5, h, .045); }); },
+    repair(o, w, G, s, glow) { glow.push(p => { const h = G - .88; p.R(.25, 0, w - .5, h, '#c9d6d4'); p.R(.25, 0, w - .5, .9, '#7d9aa0'); p.R(.25, 0, w - .5, .14, '#4c4a48'); p.R(.6, h - .24, w - 1.2, .07, '#ffffff');
+        for (let i = 0; i < 5; i++) { p.R(.45 + i * .3, 1.95, .05, .5, '#2a2a30'); } // hanging tools
+        for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { p.poly(Array.from({ length: 14 }, (_, k) => [w - .8 - i * .32 + Math.cos(k / 14 * 6.283) * .24, 1.5 + j * .55 + Math.sin(k / 14 * 6.283) * .24]), '#26262c'); p.poly(Array.from({ length: 12 }, (_, k) => [w - .8 - i * .32 + Math.cos(k / 12 * 6.283) * .13, 1.5 + j * .55 + Math.sin(k / 12 * 6.283) * .13]), '#c9d6d4'); } // tyres on the wall
+        shelf(p, .4, .95, 1.3, 2, ['#c44b33', '#e0b13f', '#3f6f94', '#e8e4d8', '#4f7f55']); p.R(.45, .14, .9, .62, '#b8362b'); for (let q = 0; q < 4; q++) p.L(.5, .26 + q * .14, 1.3, .26 + q * .14, .02); p.box(.45, .14, .9, .62, .025); p.box(.25, 0, w - .5, h, .045); }); },
+    pharm(o, w, G, s, glow) { glow.push(p => { const h = G - .88; p.R(.25, 0, w - .5, h, '#d5ece2'); p.R(.5, h - .22, w - 1, .07, '#ffffff'); shelf(p, .4, 1.0, w - .8, 3, ['#ffffff', '#e8f1ee', '#5aa583', '#d46a55', '#e9c867', '#6f9dc4']); p.R(.4, 0, w - .8, .9, '#eef5f2'); p.R(.4, .1, w - .8, .16, '#3f9a72'); p.box(.4, 0, w - .8, .9, .03); p.L(w / 2, 0, w / 2, h, .05, '#8fa39b', 1); p.box(.25, 0, w - .5, h, .045); }); },
+    grocery(o, w, G, s, glow) { glow.push(p => { const h = G - .88; p.R(.25, 0, w - .5, h, '#e6b56c'); shelf(p, .35, .1, w - .7, 5, ['#c44b33', '#e9c867', '#3f6f94', '#f1ead8', '#4f7f55', '#d98a4a', '#8a4d74']); for (let i = 0; i < 9; i++) { const x = .5 + i * (w - 1) / 8, l = rr(.25, .55); p.L(x, h, x, h - l, .02); p.R(x - .09, h - l - .28, .18, .28, ['#c44b33', '#e9c867', '#5f9a68', '#f1ead8'][i % 4]); } p.R(.7, h - .14, w - 1.4, .06, '#fffbe6'); p.box(.25, 0, w - .5, h, .045); }); },
+    books(o, w, G, s, glow) { glow.push(p => { const h = G - .88; p.R(.25, 0, w - .5, h, '#ddcfa8'); shelf(p, .4, .15, w * .4, 5, ['#8c3b32', '#2f5570', '#d8c48f', '#4f6b4a', '#e9e0c8', '#6a4a6b']); shelf(p, w * .58, .15, w * .34, 5, ['#8c3b32', '#2f5570', '#d8c48f', '#c97b3f', '#e9e0c8']); p.R(w * .5 - .35, 0, .95, .55, '#7a5736'); for (let q = 0; q < 5; q++) p.R(w * .5 - .3 + q * .17, .55, .15, .08 + q % 2 * .06, ['#c9604c', '#e9e0c8', '#3f6f94', '#e0b13f', '#4f7f55'][q]); p.R(.7, h - .16, w - 1.4, .06, '#fffbe6'); p.box(.25, 0, w - .5, h, .045); }); },
+    gold(o, w, G, s, glow) { glow.push(p => { const h = G - .88; p.R(.25, 0, w - .5, h, '#c23a28'); p.R(.5, 1.1, w - 1, 1.35, '#f3c65a'); for (let y = 0; y < 3; y++) for (let x = .68; x < w - .7; x += .3) p.poly(Array.from({ length: 9 }, (_, k) => [x + Math.cos(k / 9 * 6.283) * .09, 1.33 + y * .42 + Math.sin(k / 9 * 6.283) * .11]), y % 2 ? '#fff3c4' : '#c98a1c'); p.R(.5, 0, w - 1, .95, '#8a2219'); p.R(.5, .82, w - 1, .13, '#f3c65a'); p.box(.5, 1.1, w - 1, 1.35, .035); p.box(.5, 0, w - 1, .95, .03); p.box(.25, 0, w - .5, h, .045); }); },
+    barber(o, w, G, s, glow) { glow.push(p => { const h = G - .88; p.R(.25, 0, w - .5, h, '#d6dfd6'); p.R(.25, 0, w - .5, 1, '#5d8f97'); for (const x of [.55, w * .5 + .1]) { p.R(x, 1.25, 1.2, 1, '#a9c4cd'); p.poly([[x + .2, 1.25], [x + .5, 1.25], [x + .95, 2.25], [x + .65, 2.25]], '#cfe0e4'); p.box(x, 1.25, 1.2, 1, .035); p.R(x + .3, .42, .62, .14, '#a33a30'); p.R(x + .3, .56, .14, .5, '#a33a30'); p.L(x + .6, 0, x + .6, .42, .07, '#8a9096', 1); } p.R(.7, h - .2, w - 1.4, .07, '#ffffff'); p.box(.25, 0, w - .5, h, .045); }); },
+    bread(o, w, G, s, glow) { glow.push(p => { const h = G - .88; p.R(.25, 0, w - .5, h, '#eab766'); p.R(.55, .75, w - 1.1, 1.05, '#fff0c8'); for (let y = 0; y < 3; y++) for (let x = .68; x < w - .85; x += .34) p.poly([[x, .86 + y * .32], [x + .06, .97 + y * .32], [x + .22, .97 + y * .32], [x + .28, .86 + y * .32], [x + .22, .8 + y * .32], [x + .06, .8 + y * .32]], ['#c97f36', '#b86d2b'][(y + Math.round(x * 3)) % 2]); p.box(.55, .75, w - 1.1, 1.05, .035); p.R(.55, 0, w - 1.1, .75, '#b3392c'); p.R(.55, .5, w - 1.1, .1, '#f6dc9a'); p.box(.55, 0, w - 1.1, .75, .03); p.R(.7, h - .16, w - 1.4, .06, '#fffbe6'); p.box(.25, 0, w - .5, h, .045); }); },
+    school(o, w, G, s, glow) { glow.push((p, c, HT) => { const h = G - .88; p.R(.25, 0, w - .5, h, '#e3dcc0'); p.R(.55, 1.05, w - 1.1, 1.3, '#2f5a48'); p.box(.55, 1.05, w - 1.1, 1.3, .06); // a maths class, the board still covered in chalk
+        const ch = 'rgba(240,240,225,.92)'; p.T('∫ f(x) dx', w * .5 - .55, 2, .36, ch); p.T('Σ 1/n²', w * .5 + .8, 1.95, .32, ch); p.L(.85, 1.25, 2.3, 1.25, .025, ch, .9); p.L(1, 1.15, 1, 1.75, .025, ch, .9); let px = .95, py = 1.28; for (let q = 1; q <= 10; q++) { const x = .95 + q * .12, y = 1.28 + q * q * .0042; p.L(px, py, x, y, .03, '#f0d58a', .95); px = x; py = y; }
+        for (let q = 0; q < 3; q++) { const x = .6 + q * (w - 1.9) / 2; p.R(x, .5, .8, .06, '#a8774a'); p.L(x + .08, 0, x + .08, .5, .03); p.L(x + .72, 0, x + .72, .5, .03); } p.R(.7, h - .16, w - 1.4, .06, '#ffffff'); p.box(.25, 0, w - .5, h, .045); }); },
+    cafe(o, w, G, s, glow) { glow.push(p => { const h = G - .88; p.R(.25, 0, w - .5, h, '#8a4f2c'); p.R(.25, 0, w - .5, .9, '#4d3122'); for (let x = .3; x < w - .3; x += .28) p.L(x, 0, x, .9, .02); shelf(p, w - 1.8, 1.35, 1.3, 2, ['#d8b98a', '#6b3f24', '#c98a4a', '#a9b7a0']); for (const x of [.9, 1.8, 2.7]) { if (x > w - .6) continue; p.L(x, h, x, h - .55, .02); p.poly([[x - .2, h - .75], [x + .2, h - .75], [x + .07, h - .53], [x - .07, h - .53]], '#2b2422'); p.R(x - .14, h - .82, .28, .07, '#ffe9b0'); } p.R(.5, .5, .7, .05, '#c79a63'); p.L(.85, 0, .85, .5, .05); p.R(1.5, .5, .7, .05, '#c79a63'); p.L(1.85, 0, 1.85, .5, .05); p.box(.25, 0, w - .5, h, .045); }); }
+  };
+  // ---- the houses. Every one is chosen, nothing here is random: width, floors, colour, what is open, what is on the balcony
+  const W1 = '#ffc67d', W2 = '#ffe0a6', WC = '#d5ece6', TV = '#8fb0d8';
+  const BC = `700 {s}px ${CJK}`, BG = `400 {s}px Bungee, ${CJK}`, HAND = `400 {s}px Pacifico, ${CJK}`; // printed boards, painted capitals, brush script
+  const HOUSES = {
+    pho: { w: 4.6, g: 3.7, fl: [3.2, 3.1, 2.9], wall: '#e0b04e', trim: '#f0e3c2', sh: '#3f7f70', ground: 'pho', win: ['louver', 'louver', 'louver'], lit: [null, W1, null], balc: ['iron', 'iron', null], plants: [1, .4], roof: 'tank', awn: ['#b8402f', '#eadfc6'], board: { t: 'PHỞ BÒ', bg: '#b3271e', fg: '#ffe08a', f: BC }, box: { t: 'PHỞ', bg: '#fff1cf', fg: '#b3271e', y: 5.0, w: 1.25, h: .85 } },
+    mint: { w: 3.9, g: 3.4, fl: [3, 3, 3, 2.8], wall: '#93bda6', trim: '#dfe8dc', sh: '#6d8b94', ground: 'shutter', win: ['slide', 'slide', 'slide', 'slide'], lit: [WC, null, TV, null], balc: ['cage', 'solid', 'cage', null], plants: [.5, .8, 0], laundry: 1, roof: 'tin', tag: 'Cho thuê', ac: 1 },
+    villa: { w: 5.6, g: 3.9, fl: [3.7], wall: '#d99a45', trim: '#efdcb0', sh: '#3f6b58', ground: 'gate', win: ['arch'], lit: [W1], balc: ['iron'], plants: [.7], roof: 'tile', two: 1 },
+    repair: { w: 4.4, g: 3.6, fl: [3, 3, 2.9], wall: '#7d95ab', trim: '#c9d2d6', sh: '#a9b2b4', ground: 'repair', win: ['slide', 'slide', 'slide'], lit: [null, W2, null], curtain: '#c9705c', balc: ['solid', 'cage', null], plants: [.2, .5], roof: 'tank', awn: ['#3f6f94', '#cfd8d8'], ac: 1, board: { t: 'SỬA XE', bg: '#e4c437', fg: '#1d3f78', f: BG }, box: { t: 'SỬA XE', bg: '#fff6d0', fg: '#1d3f78', y: 5.0, w: 1.45, h: .75 } },
+    salmon: { w: 4.2, g: 3.5, fl: [3.1, 3.1], wall: '#d98a78', trim: '#f0d9c4', sh: '#8f5a4a', ground: 'cafe', win: ['blocks', 'louver'], lit: [W1, null], balc: [null, 'iron'], plants: [0, 1], roof: 'terrace', awn: ['#5d7a52', '#e2dcc0'], board: { t: 'Cà phê', bg: '#4d3122', fg: '#f3d9a4', f: HAND }, neon: { t: 'CÀ PHÊ', col: '#ff8a5a', y: 4.3 } },
+    modern: { w: 4.8, g: 3.6, fl: [3.3, 3.3, 3.3, 3.1], wall: '#cfcdc4', trim: '#a88a66', sh: '#77797c', ground: 'shutter', win: ['slide', 'slide', 'slide', 'slide'], lit: [W2, null, W1, null], curtain: '#e7dcc4', balc: ['glass', 'glass', 'glass', null], plants: [.9, .5, .9], roof: 'terrace', fins: 1 },
+    pharm: { w: 4.3, g: 3.6, fl: [3, 3, 2.8], wall: '#b9c7a0', trim: '#e8ead6', sh: '#577a6a', ground: 'pharm', win: ['louver', 'slide', 'louver'], lit: [null, WC, null], balc: ['solid', 'iron', null], plants: [.4, .8], roof: 'tin', ac: 1, board: { t: 'NHÀ THUỐC', bg: '#1f7a55', fg: '#f4fbf4', f: BC }, box: { cross: 1, bg: '#eafff3', fg: '#1f9a62', y: 5.0, w: .9, h: .9 } },
+    hotel: { w: 4.5, g: 3.7, fl: [3, 3, 3, 3, 2.9], wall: '#a9798a', trim: '#e2cfcf', sh: '#6b4a5c', ground: 'gate', win: ['slide', 'slide', 'slide', 'slide', 'slide'], lit: [W1, null, W2, W1, null], curtain: '#a34a4a', balc: ['iron', 'iron', 'iron', 'iron', null], plants: [.2, 0, .3, 0], roof: 'tank', neonV: { t: 'KHÁCH SẠN', col: '#ff4d6d', y: 5.1 } },
+    grocery: { w: 4.1, g: 3.5, fl: [3], wall: '#7fb0b0', trim: '#e5e6d2', sh: '#c98a4a', ground: 'grocery', win: ['louver'], lit: [W1], balc: ['solid'], plants: [.9], roof: 'tile', awn: ['#c9702f', '#eee0c0'], board: { t: 'TẠP HÓA', bg: '#234f86', fg: '#ffe9a8', f: BG } },
+    books: { w: 4.2, g: 3.6, fl: [3.1, 3], wall: '#c9b98c', trim: '#efe6cc', sh: '#4f6f7f', ground: 'books', win: ['louver', 'louver'], lit: [W2, null], balc: ['iron', null], plants: [.6], roof: 'tile', awn: ['#4f6b4a', '#e6dcc0'], board: { t: 'NHÀ SÁCH', bg: '#2d4a3a', fg: '#f1e2b4', f: BC } },
+    barber: { w: 3.9, g: 3.5, fl: [3, 3, 2.9], wall: '#5f9a97', trim: '#dfe6d8', sh: '#c9b083', ground: 'barber', win: ['slide', 'louver', 'slide'], lit: [null, W1, null], balc: ['cage', 'solid', null], plants: [.3, .8], roof: 'tin', ac: 1, board: { t: 'HỚT TÓC', bg: '#e9e4d4', fg: '#a3322a', f: BC } },
+    math: { w: 4.7, g: 3.7, fl: [3.2, 3.2, 3], wall: '#c98f5a', trim: '#f0dfc0', sh: '#4a6a78', ground: 'school', win: ['louver', 'slide', 'louver'], lit: [W2, W2, null], balc: ['iron', 'solid', null], plants: [.8, .4], roof: 'terrace', board: { t: 'LỚP TOÁN', bg: '#23507a', fg: '#fbf6e4', f: BC } },
+    bread: { w: 4, g: 3.5, fl: [3], wall: '#e3c27a', trim: '#f3e6c6', sh: '#8f4a3a', ground: 'bread', win: ['louver'], lit: [null], balc: ['iron'], plants: [1], roof: 'tile', awn: ['#d9a02f', '#f3e6c6'], board: { t: 'BÁNH MÌ', bg: '#f0c33c', fg: '#a3261c', f: BG }, box: { t: 'BÁNH MÌ', bg: '#fff1cf', fg: '#a3261c', y: 5, w: 1.5, h: .7 } },
+    gold: { w: 4.4, g: 3.6, fl: [3.1, 3, 3], wall: '#b8685c', trim: '#ecd3b0', sh: '#5a4a52', ground: 'gold', win: ['slide', 'blocks', 'slide'], lit: [W1, null, W2], curtain: '#d9b45a', balc: ['glass', null, 'iron'], plants: [.3, 0, .4], roof: 'parapet', board: { t: 'TIỆM VÀNG', bg: '#a3261c', fg: '#ffd866', f: BC } },
+    teal: { w: 4.1, g: 3.5, fl: [3.1, 3.1, 3], wall: '#6fa3a8', trim: '#e6e2cf', sh: '#8a5a44', ground: 'gate', win: ['louver', 'slide', 'louver'], lit: [null, TV, null], balc: ['iron', 'cage', 'iron'], plants: [1, .5, .6], laundry: 1, roof: 'tank' },
+    brick: { w: 3.8, g: 3.5, fl: [3, 3, 3], wall: '#9c5f49', trim: '#c9b79c', sh: '#4f5d66', ground: 'shutter', win: ['blocks', 'slide', 'blocks'], lit: [null, TV, W1], balc: [null, 'cage', null], plants: [0, .6, 0], roof: 'parapet', brickwork: 1, tag: 'Nghỉ Tết' }
+  };
+  const LIGHT = { pho: '#c88a48', repair: '#7f9aa0', pharm: '#6f9f88', grocery: '#c08a48', cafe: '#a8683c', books: '#b09a68', gold: '#c8782c', barber: '#86a09c', bread: '#cc9446', school: '#a8a488' }; // what each open shop throws on the pavement
+  for (const d of Object.values(HOUSES)) { d.h = d.g + d.fl.reduce((a, b) => a + b, 0); d.open = LIGHT[d.ground]; }
+  function letter(d, p) { const b = d.board, w = d.w, y = d.g - .9, h = .74; p.R(.12, y, w - .24, h, b.bg); p.R(.12, y, w - .24, .08, 'rgba(0,0,0,.25)'); p.box(.12, y, w - .24, h, .035); p.T(b.t, w / 2, y + h * .5, .52, b.fg, b.f, w - .8); }
+  function levels(m) { const l = [m]; while (l.length < 5 && l[l.length - 1].height > 24) { const a = l[l.length - 1], b = mk(a.width / 2, a.height / 2), c = b.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(a, 0, 0, b.width, b.height); l.push(b); } return l; } // smaller copies for the distance, so nothing shimmers
+  const RT = 3.4; // clear space above the wall for what stands on the roof
+  function* paintHouse(d) {
+    const h = d.h, HT = h + RT, w = d.w; d.HT = HT;
+    const alb = mk(w * TS, HT * TS), c = alb.getContext('2d'); c.scale(TS, TS); const o = pen(c, HT), glow = [];
+    o.R(0, 0, w, h, d.wall);
+    if (d.brickwork) for (let y = 0, r = 0; y < h; y += .11, r++) { o.L(0, y, w, y, .01, '#5e3427', .5); for (let x = r % 2 * .13; x < w; x += .26) if (rn() < .7) o.R(x, y, .25, .1, `rgba(${rn() < .5 ? '60,20,10' : '220,150,110'},${rr(.03, .16)})`); }
+    // age: patches of older paint and rain streaks below every ledge
+    for (let i = 0; i < 14; i++) { const x = rr(0, w), y = rr(d.g, h), r = rr(.3, .9); const k = c.createRadialGradient(x, HT - y, 0, x, HT - y, r); k.addColorStop(0, rn() < .6 ? 'rgba(40,35,40,.16)' : 'rgba(255,245,220,.16)'); k.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = k; c.fillRect(x - r, HT - y - r, 2 * r, 2 * r); }
+    let y = d.g; const fy = [];
+    for (let i = 0; i < d.fl.length; i++) { const fh = d.fl[i]; yield;
+      fy.push(y);
+      o.R(0, y - .1, w, .2, d.trim); o.L(0, y - .1, w, y - .1, .035); o.L(0, y + .1, w, y + .1, .025, INK, .6);
+      for (let k = 0; k < 9; k++) { const x = rr(.05, w - .05), l = rr(.4, 1.5), s = c.createLinearGradient(0, HT - y + .1, 0, HT - y + .1 + l); s.addColorStop(0, 'rgba(35,30,35,.34)'); s.addColorStop(1, 'rgba(35,30,35,0)'); c.fillStyle = s; c.fillRect(x, HT - y + .1, rr(.03, .12), l); }
+      const st = { trim: d.trim, sh: d.sh, lit: d.lit[i], curtain: d.curtain, ow: i % 2 }, kind = d.win[i], wh = Math.min(fh - .75, 2.25), ww = kind === 'blocks' ? w * .42 : Math.min(1.7, w * .4), balc = d.balc[i];
+      const xs = d.two ? [w * .14, w * .58] : kind === 'blocks' ? [i % 2 ? w * .12 : w * .46] : [w * (i % 2 ? .16 : .42)], base = balc ? y + .15 : y + .75;
+      xs.forEach((x, k) => WIN[kind](o, x, base, d.two ? 1.35 : ww, balc ? wh : wh - .6, { ...st, lit: k ? null : st.lit }, glow, c, HT));
+      if (!d.two) { const sx = i % 2 ? w * .68 : w * .1; // the narrower opening beside it: a small window or an air conditioner on its bracket
+        if (d.ac && i % 2 === 0) { o.R(sx, y + 1.1, .85, .58, '#d8d9d2'); o.poly(Array.from({ length: 16 }, (_, k) => [sx + .32 + Math.cos(k / 16 * 6.283) * .22, y + 1.39 + Math.sin(k / 16 * 6.283) * .22]), '#83878a'); for (let q = 0; q < 4; q++) o.L(sx + .62, y + 1.22 + q * .11, sx + .8, y + 1.22 + q * .11, .02); o.box(sx, y + 1.1, .85, .58, .03); o.L(sx + .1, y + 1.1, sx + .1, y + .9, .04); o.L(sx + .75, y + 1.1, sx + .75, y + .9, .04); o.L(sx + .85, y + 1.3, sx + 1, y + .2, .035, '#c9c4b4', 1); }
+        else { o.R(sx - .06, y + 1, w * .22 + .12, 1.16, d.trim); o.R(sx, y + 1.06, w * .22, 1.04, '#1d2630'); for (let q = 0; q < 5; q++) o.L(sx + w * .22 * (q + .5) / 5, y + 1.06, sx + w * .22 * (q + .5) / 5, y + 2.1, .022, '#565c60', 1); o.box(sx - .06, y + 1, w * .22 + .12, 1.16, .03); } }
+      if (balc) o.R(0, y - .55, w, .45, 'rgba(18,16,30,.32)'); // shadow under the balcony
+      y += fh;
+    }
+    yield; if (d.fins) for (let x = .12; x < w * .36; x += .17) { o.R(x, d.g + .2, .09, h - d.g - .7, '#8a5f3c'); o.L(x, d.g + .2, x, h - .5, .02, INK, .7); }
+    o.R(0, h - .35, w, .35, d.trim); o.L(0, h - .35, w, h - .35, .04); if (d.roof === 'parapet' || d.roof === 'tank') for (let x = .25; x < w - .2; x += .4) o.R(x, h - .27, .2, .18, 'rgba(25,22,30,.6)');
+    // pipes and the meter cluster every old house has
+    o.L(w - .14, .3, w - .14, h - .4, .07, '#a9a79c', 1); o.L(w - .1, .3, w - .1, h - .4, .02); o.R(.06, d.g + .35, .26, .34, '#8f9694'); o.box(.06, d.g + .35, .26, .34, .025); o.R(.06, d.g + .75, .26, .34, '#9aa19f'); o.box(.06, d.g + .75, .26, .34, .025);
+    GROUND[d.ground](o, w, d.g, d, glow);
+    yield; // roof
+    if (d.roof === 'tile') { const e = h + 1.7; o.poly([[-.1, h - .05], [w + .1, h - .05], [w * .86, e], [w * .14, e]], '#a5523a'); for (let k = 0; k < 7; k++) { const q = h + k * .24; o.L(.02 * k * w, q, w - .02 * k * w, q, .03, '#5f2a20', .9); } for (let k = 0; k < 16; k++) { const x = w * k / 15; o.L(x, h, w * .14 + x * .72, e, .022, '#5f2a20', .7); } o.L(w * .14, e, w * .86, e, .07); }
+    if (d.roof === 'tank') { o.L(.8, h, .8, h + .8, .06); o.L(2, h, 2, h + .8, .06); o.L(.8, h, 2, h + .8, .03); const t = c.createLinearGradient(0, HT - h - 1.75, 0, HT - h - .75); t.addColorStop(0, '#dfe6e8'); t.addColorStop(.5, '#a4afb3'); t.addColorStop(1, '#59646a'); c.fillStyle = t; c.beginPath(); c.roundRect ? c.roundRect(.5, HT - h - 1.75, 1.8, .95, .22) : c.rect(.5, HT - h - 1.75, 1.8, .95); c.fill(); c.strokeStyle = INK; c.lineWidth = .035; c.stroke(); for (const x of [.95, 1.4, 1.85]) o.L(x, h + .82, x, h + 1.73, .02, INK, .5); o.R(1.3, h + 1.75, .25, .1, '#8b979b'); o.R(w - 1.5, h, 1.2, 1.9, shd(d.wall, .8)); o.R(w - 1.15, h, .55, 1.5, '#3b4148'); o.box(w - 1.5, h, 1.2, 1.9, .035); }
+    if (d.roof === 'tin') { for (const x of [.3, w - .3]) o.L(x, h, x, h + 1.7, .06); o.poly([[0, h + 1.55], [w, h + 1.95], [w, h + 2.1], [0, h + 1.7]], '#8b9ba1'); for (let x = 0; x < w; x += .16) o.L(x, h + 1.56 + x / w * .4, x, h + 1.69 + x / w * .4, .025); o.R(.3, h, w - .6, .5, '#5f7077'); o.L(.4, h + 1.1, w - .4, h + 1.05, .02); ['#c96a55', '#dfe3da', '#5f87a8', '#e0b45a'].forEach((k, i) => { const x = .55 + i * (w - 1.4) / 3.4; o.poly([[x, h + 1.1], [x + .5, h + 1.08], [x + .47, h + .5], [x + .03, h + .47]], k); o.L(x, h + 1.1, x + .03, h + .47, .02); }); }
+    if (d.roof === 'terrace') { for (let x = .1; x < w; x += .22) o.L(x, h, x, h + .85, .025, '#40464d', 1); o.L(.05, h + .85, w - .05, h + .85, .05); leaves(c, HT, w * .28, h + .9, .8, .55, 260, LEAF); leaves(c, HT, w * .75, h + 1.05, .6, .75, 240, LEAF); }
+    if (d.roof !== 'tile') { o.L(w - .4, h, w - .4, h + 2.9, .03); for (const q of [2.2, 2.45, 2.7]) o.L(w - .75, h + q, w - .05, h + q, .022); } // antenna
+    o.L(0, 0, 0, h, .05); o.L(w, 0, w, h, .05); 
+    yield; // light: paint is only as bright as the light that reaches it
+    const lm = mk(w * 12, HT * 12), lc = lm.getContext('2d'); lc.scale(12, 12);
+    const am = lc.createLinearGradient(0, 0, 0, HT); am.addColorStop(0, '#3d4664'); am.addColorStop(.55, '#4c4f68'); am.addColorStop(.8, '#6b5f66'); am.addColorStop(1, '#75635c'); lc.fillStyle = am; lc.fillRect(0, 0, w, HT);
+    lc.globalCompositeOperation = 'lighter'; const lamp = (x, y, r, col) => { const k = lc.createRadialGradient(x, HT - y, 0, x, HT - y, r); k.addColorStop(0, col); k.addColorStop(1, 'rgba(0,0,0,0)'); lc.fillStyle = k; lc.fillRect(0, 0, w, HT); };
+    const open = d.open;
+    if (open) lamp(w / 2, d.g + .1, 4.6, open);
+    lamp(w * .8, 7, 5.5, '#7a5230'); d.lit.forEach((l, i) => { if (l) lamp(w * .5, fy[i] + 1.2, 1.9, l === WC || l === TV ? '#34485a' : '#6a4a28'); });
+    if (d.neonV) lamp(w * .1, 9, 4, '#5a1626');
+    const out = mk(w * TS, HT * TS), oc = out.getContext('2d'); oc.drawImage(alb, 0, 0); oc.globalCompositeOperation = 'multiply'; oc.drawImage(lm, 0, 0, out.width, out.height); oc.globalCompositeOperation = 'destination-in'; oc.drawImage(alb, 0, 0); oc.globalCompositeOperation = 'source-over';
+    yield; oc.scale(TS, TS); const po = pen(oc, HT); for (const f of glow) f(po, oc, HT); yield;
+    d.board && letter(d, po); d.pen = po; d.tex = levels(out); d.fy = fy; d.t0 = performance.now();
+    // balcony fronts, one strip per floor
+    d.bal = []; for (let i = 0; i < d.balc.length; i++) { const k = d.balc[i]; if (!k) continue; yield; const bh = k === 'cage' ? d.fl[i] - .25 : 1.0, top = bh + 1, m = mk(w * TS, top * TS), q = m.getContext('2d'); q.scale(TS, TS); const p = pen(q, top), a = .15, b = w - .15, day = [1, .8, .66, .58, .5][i] * (open ? 1 : .82);
+      const col = (hx, f = 1) => shd(hx, f * day * .62);
+      if (k === 'solid') { p.R(a, 0, b - a, bh, col(d.trim, .95)); for (let x = a + .25; x < b - .3; x += .5) { p.R(x, .22, .26, .5, col(d.wall, .6)); p.box(x, .22, .26, .5, .025); } p.R(a - .04, bh - .1, b - a + .08, .12, col(d.trim, 1.15)); p.box(a, 0, b - a, bh, .035); }
+      if (k === 'iron') { for (let x = a; x < b; x += .15) p.L(x, .04, x, bh, .026, '#22242c', 1); for (let x = a + .3; x < b - .2; x += .6) { q.strokeStyle = '#22242c'; q.lineWidth = .025; for (const s of [-1, 1]) { q.beginPath(); q.arc(x + s * .13, top - .5, .13, 0, 6.283); q.stroke(); } } p.L(a, bh, b, bh, .06, '#3a3d47', 1); p.L(a, .08, b, .08, .04, '#22242c', 1); }
+      if (k === 'glass') { p.R(a, .05, b - a, bh - .1, 'rgba(150,190,200,.16)'); p.poly([[a + .5, .05], [a + 1.1, .05], [a + 1.7, bh - .05], [a + 1.1, bh - .05]], 'rgba(220,235,240,.1)'); p.L(a, bh, b, bh, .06, '#8b8f90', 1); for (let x = a; x <= b + .01; x += (b - a) / 3) p.L(x, 0, x, bh, .035, '#6c7072', 1); }
+      if (k === 'cage') { for (let x = a; x < b; x += .19) p.L(x, 0, x, bh, .022, '#4d5257', 1); for (const y of [.03, .9, 1.7, bh]) p.L(a, y, b, y, .045, '#5d6267', 1); if (d.laundry) ['#c9604c', '#d9dcd2', '#4f7fa6', '#d9b04e', '#8a5a86'].forEach((kk, j) => { const x = a + .25 + j * .66; if (x > b - .5) return; p.poly([[x, bh - .35], [x + .5, bh - .35], [x + .46, bh - 1.15], [x + .05, bh - 1.12]], col(kk, 1.2)); p.box(x + .03, bh - 1.12, .44, .77, .02, .6); }); }
+      const pl = d.plants[i] || 0; if (pl) { const tones = LEAF.map(t => shd(t, .55 + day * .5)); for (let j = 0; j < Math.ceil(pl * 5); j++) { const x = a + .3 + (b - a - .6) * ((j * .618 + i * .3) % 1), y0 = k === 'cage' ? .3 : bh - .05; p.R(x - .13, y0 - .16, .26, .22, col('#a5583c', 1.2)); leaves(q, top, x, y0 + .3 + (j % 2) * .12, .3, .32, 90, tones); if (j % 2 === 0) leaves(q, top, x + .1, y0 - .35, .16, .42, 60, tones); } }
+      d.bal.push({ m: levels(m), i, h: top, bh, k, day }); }
+  }
+  // ---- sprites that stand on the pavement and face you
+  const spr = (w, h, fn) => { const S = LITE ? 80 : 140, m = mk(w * S, h * S), c = m.getContext('2d'); c.scale(S, S); fn(pen(c, h), c, h); return { m: levels(m), w, h }; };
+  const wheel = (o, x, r) => { const ring = (q, col) => o.poly(Array.from({ length: 26 }, (_, k) => [x + Math.cos(k / 26 * 6.283) * q, r + Math.sin(k / 26 * 6.283) * q]), col); ring(r, '#121217'); ring(r * .74, '#6d7278'); ring(r * .66, '#1a1a20'); for (let k = 0; k < 9; k++) o.L(x, r, x + Math.cos(k * .698) * r * .68, r + Math.sin(k * .698) * r * .68, .012, '#8b9096', 1); ring(r * .16, '#7b8086'); };
+  const bike = (col, seat = '#1b191e', box) => spr(1.95, 1.2, (o, c, H) => { // a step-through motorbike, side on
+    const C = (pts, f) => { c.fillStyle = f; c.beginPath(); pts.forEach((p, i) => i === 0 ? c.moveTo(p[0], H - p[1]) : p.length === 2 ? c.lineTo(p[0], H - p[1]) : c.quadraticCurveTo(p[0], H - p[1], p[2], H - p[3])); c.closePath(); c.fill(); c.strokeStyle = INK; c.lineWidth = .018; c.stroke(); };
+    wheel(o, .34, .28); wheel(o, 1.58, .28);
+    o.L(1.58, .28, 1.4, .72, .05, '#8a9096', 1); o.L(.34, .28, .8, .36, .06, '#4d5258', 1); o.L(.32, .3, .42, .66, .035, '#9aa0a5', 1); // fork, swingarm, shock
+    C([[.72, .22], [1.08, .22], [1.12, .4], [.98, .5], [.74, .46]], '#6a7074'); for (let q = 0; q < 4; q++) o.L(.8, .27 + q * .05, 1.02, .27 + q * .05, .014); o.L(.16, .25, .8, .22, .06, '#b3b9bc', 1); o.L(.16, .25, .46, .24, .075, '#8d9397', 1); // engine and exhaust
+    C([[.1, .7], [.16, .58, .42, .54], [.7, .5], [.86, .44], [1.16, .42], [1.3, .52, 1.36, .86], [1.4, 1], [1.3, 1.02], [1.22, .8, 1.1, .6], [.98, .54, .9, .64], [.84, .72], [.5, .74], [.14, .78]], col); // body, dipping at the step
+    C([[1.22, .98], [1.14, .7, 1.18, .44], [1.26, .42], [1.36, .7, 1.42, .98]], '#d1d1d1'); // pale leg shield
+    C([[1.3, .54], [1.5, .66, 1.8, .52], [1.88, .4], [1.86, .36], [1.62, .56, 1.34, .46]], col); // front mudguard
+    C([[.18, .77], [.2, .86, .46, .84], [.8, .82, .86, .72], [.5, .73]], seat); C([[1.24, 1], [1.28, 1.1, 1.42, 1.06], [1.52, .98, 1.46, .88], [1.36, .9]], col); C([[1.44, .92], [1.5, .94, 1.52, .98], [1.48, 1.03], [1.42, 1.02]], '#eef0ea');
+    o.L(1.32, 1.06, 1.16, 1.09, .04, '#1c1c22', 1); o.L(1.3, 1.06, 1.24, 1.17, .014, '#7b8086', 1); o.poly([[1.18, 1.13], [1.27, 1.14], [1.27, 1.19], [1.18, 1.18]], '#2a2b32'); o.R(.05, .64, .08, .1, '#b0262c'); o.L(.1, .8, .3, .82, .03, '#8d9397', 1); o.L(.9, .24, .8, .02, .035, '#5c6167', 1);
+    if (box) { C([[.02, .84], [.46, .84], [.46, 1.14], [.02, 1.14]], box); o.L(.02, 1.04, .46, 1.04, .018); }
+    c.globalCompositeOperation = 'source-atop'; const g1 = c.createLinearGradient(0, 0, 0, H); g1.addColorStop(0, 'rgba(16,18,40,.05)'); g1.addColorStop(1, 'rgba(12,12,28,.42)'); c.fillStyle = g1; c.fillRect(0, 0, 2, 2); });
+  const stool = col => spr(.42, .4, o => { o.poly([[.05, .36], [.37, .36], [.33, .28], [.09, .28]], col); o.L(.1, .3, .05, 0, .04, shd(col, .7), 1); o.L(.32, .3, .37, 0, .04, shd(col, .7), 1); o.L(.17, .3, .15, .03, .03, shd(col, .5), 1); o.L(.25, .3, .27, .03, .03, shd(col, .5), 1); o.L(.08, .12, .34, .12, .02, shd(col, .6), 1); });
+  const tableS = () => spr(.9, .62, o => { o.poly([[.02, .6], [.88, .6], [.84, .52], [.06, .52]], '#aeb8ba'); o.L(.12, .52, .08, 0, .035, '#6e777b', 1); o.L(.78, .52, .82, 0, .035, '#6e777b', 1); });
+  const potS = () => spr(.9, 1.5, (o, c, H) => { o.poly([[.25, .42], [.65, .42], [.58, 0], [.32, 0]], '#7c4430'); o.L(.25, .42, .65, .42, .05); leaves(c, H, .45, .85, .4, .5, 330, LEAF); });
+  function* paintTree() { // a tall street tree with a whitewashed foot, the way the city paints them
+    const w = 7, H = 11, S = LITE ? 50 : 84, m = mk(w * S, H * S), c = m.getContext('2d'); c.scale(S, S); const o = pen(c, H);
+    o.poly([[3.24, 0], [3.76, 0], [3.66, 3], [3.6, 6.4], [3.42, 6.4], [3.36, 3]], '#383032'); o.poly([[3.24, 0], [3.76, 0], [3.7, 1.25], [3.3, 1.25]], '#6f6c6c'); o.L(3.3, 1.25, 3.7, 1.25, .04);
+    for (let i = 0; i < 12; i++) o.L(3.32 + rr(0, .28), rr(1.4, 5), 3.34 + rr(0, .28), rr(1.6, 6), .022, '#1c181b', .7);
+    const br = [[1.4, 8], [2.3, 9.4], [3.6, 9.9], [4.8, 9.2], [5.7, 7.9], [2.4, 7.4], [4.8, 7.5]], tones = ['#141f22', '#1c2c2b', '#263b33', '#34503c', '#4d6a44'];
+    br.forEach(([x, y]) => { o.L(3.5, 5.6, (3.5 + x) / 2 + rr(-.2, .2), (5.6 + y) / 2 + .3, .14, '#2f2829', 1); o.L((3.5 + x) / 2, (5.6 + y) / 2 + .3, x, y, .07, '#2f2829', 1); });
+    for (const [x, y] of br) for (let k = 0; k < 3; k++) { yield; const cx = x + rr(-.8, .8), cy = y + rr(-.6, .5); // undersides are lit by the street, tops stay dark
+      for (let q = 0; q < (LITE ? 150 : 320); q++) { const a = rr(0, 6.283), r = Math.sqrt(rn()), dy = Math.sin(a) * r; c.fillStyle = tones[Math.max(0, Math.min(4, (1.9 - dy * 1.7 + rr(-1, 1)) | 0))]; c.beginPath(); c.ellipse(cx + Math.cos(a) * r * 1.15, H - cy - dy * .75, rr(.07, .14) * (LITE ? 1.4 : 1), rr(.03, .055) * (LITE ? 1.4 : 1), rr(0, 3.1), 0, 6.283); c.fill(); } }
+    SP.tree = { m: levels(m), w, h: H };
+  }
+  const SP = {}, PROPS = { b1: () => bike('#a33a30'), b2: () => bike('#31557a', '#5b3a2c'), b3: () => bike('#d8d6cc', '#1b191e', '#3f7a55'), b4: () => bike('#2b3038'), b5: () => bike('#c79a3f', '#3a2620'), s1: () => stool('#c23b34'), s2: () => stool('#2f69a3'), table: tableS, pot: potS };
+  function* paintProps() { for (const k in PROPS) { yield; SP[k] = PROPS[k](); } }
+
+  // the order of the houses is fixed: the ones with a sign over the pavement stand at least three doors apart. The far side runs the other way round.
+  const FACE = 8.1, ORD = ['pho', 'mint', 'grocery', 'hotel', 'villa', 'books', 'pharm', 'brick', 'salmon', 'repair', 'modern', 'barber', 'bread', 'math', 'gold', 'teal'], doorN = { '-1': 2, '1': 11 };
+  const house = (id, side, x, z, more) => ({ id, side, x: side * x, z, depth: HOUSES[id].w, d: HOUSES[id], sv: 0, ...more });
+  const nextHouse = (side, z) => { const n = doorN[side]; doorN[side] = (n + (side < 0 ? 1 : 15)) % 16; return house(ORD[n], side, FACE, z); };
   const blds = [];
-  // in free drive the street is mostly plain blocks: only some buildings keep a shop or a sign, so the road isn't a wall of neon
-  let sparse = false; const thin = b => { b.full = { blade: b.blade, board: b.board, screen: b.screen, shop: b.shop }; if (Math.random() < .68) b.blade = null; if (Math.random() < .6) b.board = null; if (b.screen && Math.random() < .5) b.screen = null; if (b.shop && Math.random() < .45) b.shop = null; };
-  function makeBld(side, z) {
-    const h = 14 + (innerWidth < 720 ? 46 : 81) * ((++towerN[side] * PHI) % 1), depth = rnd(9, 22), off = rnd(9.5, 13); // h_n = 14 + 81{nφ}
-    const cols = Math.max(3, Math.round(depth / 1.8)), rows = Math.max(4, Math.round(h / 2.2));
-    const lit = []; for (let i = 0; i < cols * rows; i++) lit.push(Math.random() < .24 ? (Math.random() < .5 ? 0 : Math.random() < .45 ? 3 : Math.random() < .7 ? 1 : 2) : -1);
-    const stains = []; for (let i = 0; i < 3; i++) if (Math.random() < .6) stains.push({ z: rnd(0, depth - 1), w: rnd(.3, 1.2), top: rnd(h * .4, h) });
-    const b = { side, z, depth, h, x: side * off, cols, rows, lit, stains, shade: rnd(.75, 1.2), shop: Math.random() < .6 ? { a: rnd(0, depth * .4), b: rnd(depth * .5, depth), c: Math.random() < .7 ? '#ffbf7a' : pick(NEONS) } : null };
-    if (Math.random() < .65) { const word = pick(CN); b.blade = { word, n: [...word].length, color: pick(NEONS), zOff: rnd(.6, depth * .5), y0: rnd(4, 14), flick: 0, big: Math.random() < .35 }; }
-    if (Math.random() < .5) b.board = { text: pick(EN), color: pick(NEONS), y0: rnd(h * .35, h * .75) };
-    b.tint = b.blade ? b.blade.color : b.board ? b.board.color : pick(NEONS);
-    // megacity massing: tall blocks step back above a podium, some carry a light strip on their corner, a mast, or a giant ad screen
-    b.h0 = h; const bTop = b.blade ? b.blade.y0 + b.blade.n * 1.7 * (b.blade.big ? 1.6 : 1) : 0;
-    if (h > 30 && Math.random() < .7 && h * .5 > bTop + 2) { b.h0 = Math.max(h * rnd(.5, .72), bTop + 2); b.tier = { inset: rnd(3, 7), za: rnd(0, depth * .25), zb: depth - rnd(0, depth * .25) }; }
-    b.strip = Math.random() < .4 ? pick(NEONS) : null; b.mast = Math.random() < .55 ? rnd(4, 12) : 0; b.ph = Math.random() * 6.283;
-    // giant ad screen across several floors, low enough to see from the road; the blade sign moves just past it so neither covers the other
-    const sl = Math.min(rnd(8, 13), depth * .6), sh = rnd(7, 11);
-    if (b.h0 > 5 + sh + 3 && Math.random() < .5) {
-      b.screen = { ya: 5, yb: 5 + sh, za: rnd(.3, 1.2), len: sl, text: pick(EN), color: pick(NEONS), bg: pick(NEONS) }; b.board = null;
-      if (b.blade) { const zb = b.screen.za + sl + 1; if (zb < depth - .5) b.blade.zOff = zb; else b.blade = null; }
+  // painting goes through one queue, a few milliseconds per turn, nearest houses first
+  const paintQ = []; let frameMs = 16;
+  function paintSome() { const t = performance.now(), most = Math.max(7, Math.min(24, frameMs * .3)); while (paintQ.length && performance.now() - t < most) { let done = true; try { done = paintQ[0].next().done; } catch (e) { console.warn(e); } if (done) paintQ.shift(); } if (paintQ.length) setTimeout(paintSome, 12); else signFonts(); }
+  function paintStreet(first) { const ids = [...new Set([...first, ...ORD])]; ids.forEach((id, i) => { paintQ.push(paintHouse(HOUSES[id])); if (i === 3) paintQ.push(paintProps(), paintTree()); }); paintSome(); }
+  // two sign-painter's typefaces, only the letters the boards use, fetched after everything else; then those boards are lettered again
+  function signFonts() {
+    const l = document.createElement('link'), set = Object.values(HOUSES).filter(d => d.board && d.board.f !== BC || d.tag), txt = [...new Set(set.map(d => (d.board ? d.board.t : '') + (d.tag || '')).join(''))].join('');
+    l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Bungee&family=Pacifico&display=swap&text=' + encodeURIComponent(txt); l.onload = () => Promise.all(['Bungee', 'Pacifico'].map(f => document.fonts.load(`400 20px ${f}`, txt))).then(() => set.forEach(d => { if (d.board) { letter(d, d.pen); d.tex = levels(d.tex[0]); } })).catch(() => {});
+    document.head.append(l);
+  }
+  // a flat drawing stood up along the street at distance x, cut into upright slivers so it narrows properly
+  let coarse = false; // set on slow devices: wider slivers, and balconies only on the nearest houses
+  function stamp(tex, side, x, y0, y1, za, zb) {
+    const m = level(tex, (y1 - y0) * F / Math.max(NEAR, (za + zb) / 2));
+    const n1 = Math.max(NEAR + .15, za, Math.abs(x - CAMX) * F / (W * .5 + 60 + Math.abs(YAW) * F) * .9); if (zb <= n1) return; // starts where the wall comes into frame
+    const X1 = P(x, 0, n1)[0], X2 = P(x, 0, zb)[0], n = Math.max(1, Math.min(400, Math.ceil(Math.abs(X2 - X1) / (coarse ? 4 : LITE ? 2.6 : za > 45 ? 3 : 2))));
+    let pz = n1, pX = X1;
+    for (let i = 1; i <= n; i++) { const z = 1 / (1 / n1 + (1 / zb - 1 / n1) * i / n), X = P(x, 0, z)[0], l = Math.min(pX, X), r = Math.max(pX, X);
+      if (r > -4 && l < W + 4) { let u0 = (pz - za) / (zb - za), u1 = (z - za) / (zb - za); if (side > 0) { const t = 1 - u0; u0 = 1 - u1; u1 = t; } const zm = (pz + z) / 2, t = P(x, y1, zm)[1], b = P(x, y0, zm)[1]; g.drawImage(m, u0 * m.width, 0, Math.max(.5, (u1 - u0) * m.width), m.height, l - .35, t, r - l + .7, b - t); }
+      pz = z; pX = X; }
+  }
+  const hazeC = (r, gg, b, z) => mixFog(r, gg, b, fogA(z));
+  const level = (l, px) => { let i = 0; px *= DPR; while (i < l.length - 1 && l[i + 1].height > px * .9) i++; return l[i]; };
+  const box3 = (side, x0, x1, y0, y1, za, zb, cols) => { const n = Math.max(NEAR + .15, za); if (zb <= n) return; // a slab sticking out over the pavement: underside, end, front
+    if (y0 > CAMH) { g.fillStyle = cols[0]; quad([P(x0, y0, n), P(x1, y0, n), P(x1, y0, zb), P(x0, y0, zb)]); }
+    if (za > NEAR + .15) { g.fillStyle = cols[1]; quad([P(x0, y0, n), P(x1, y0, n), P(x1, y1, n), P(x0, y1, n)]); }
+    g.fillStyle = cols[2]; quad([P(x1, y0, n), P(x1, y1, n), P(x1, y1, zb), P(x1, y0, zb)]); };
+  // signs over the pavement. A sign that would sit across a nearer one on screen fades out, so two never overlap.
+  function signRect(b) { const d = b.d, zs = b.z + .25, X = Math.abs(b.x); if (!(d.box || d.neonV) || zs < NEAR + 1.5 || zs > 60) return null;
+    const [x0, x1, y0, y1] = d.box ? [X - 1.1 - d.box.w, X - 1.1, d.box.y, d.box.y + d.box.h] : [X - 2, X - 1.1, d.neonV.y, d.neonV.y + 7.6], p = P(b.side * x0, y1, zs), q = P(b.side * x1, y0, zs); return [Math.min(p[0], q[0]), p[1], Math.max(p[0], q[0]), q[1], zs]; }
+  function planSigns(list, dt) { const shown = [], front = {}; for (const b of list.sort((p, q) => p.z - q.z)) { const f = front[b.x]; b.under = f && b.z - f.z - f.depth < .5 ? f.d.h : 0; front[b.x] = b; const r = b.sign = signRect(b); if (!r) { b.sv = 0; continue; }
+    const m = 5, hit = r[4] > 52 || shown.some(q => r[0] < q[2] + m && r[2] > q[0] - m && r[1] < q[3] + m && r[3] > q[1] - m); b.sv = Math.max(0, Math.min(1, b.sv + (hit ? -dt * 5 : dt * 2.5))); if (b.sv > .02) shown.push(r); } }
+  function drawHouse(b) {
+    const d = b.d, S = b.side, x = b.x, za = b.z, zb = b.z + b.depth; if (zb <= NEAR + .2 || za > FAR) return; const n = Math.max(NEAR + .15, za), a = fogA(Math.max(2, za)), out = x + S * 9;
+    if (za > NEAR + .15 && d.h > b.under) { const w = rgbOf(d.wall), k = .3; g.fillStyle = hazeC(w[0] * k + 8, w[1] * k + 9, w[2] * k + 20, za); // the bare end wall, where it shows above the house in front
+      quad([P(x, b.under, za), P(x, d.h, za), P(out, d.h, za), P(out, b.under, za)]); }
+    const age = d.t0 ? Math.min(1, (performance.now() - d.t0) / 500) : 0; // plain walls until its drawing is ready, then it fades in
+    if (age < 1) { const w = rgbOf(d.wall); g.fillStyle = hazeC(w[0] * .32, w[1] * .32, w[2] * .36, 0); quad([P(x, 0, n), P(x, d.h, n), P(x, d.h, zb), P(x, 0, zb)]); }
+    if (age) { g.globalAlpha = age; stamp(d.tex, S, x, 0, d.HT, za, zb); g.globalAlpha = 1; }
+    if (a > .02) { g.fillStyle = `rgba(${HAZE},${a})`; quad([P(x, 0, n), P(x, d.h, n), P(x, d.h, zb), P(x, 0, zb)]); }
+    if (age < 1 || za > (coarse ? 30 : LITE ? 55 : 80)) return;
+    const t = rgbOf(d.trim);
+    d.bal.forEach(q => { const i = q.i; if (P(x, d.fy[i] - .2, zb)[1] < H * .08) return; const y = d.fy[i], D = .95, x1 = x - S * D, lit = i === 0 && d.open ? .85 : .4 * q.day, c = k => hazeC(t[0] * k, t[1] * k * .95, t[2] * k * .95 + 6, za + 1);
+      box3(S, x, x1, y - .16, y + .04, za + .15, zb - .15, [c(lit), c(.36 * q.day), c(.5 * q.day)]);
+      g.globalAlpha = 1 - a; if (za + .15 > NEAR + .4) { const e0 = P(x, y, za + .15), e1 = P(x1, y, za + .15), top = P(x1, y + q.bh, za + .15)[1]; // the end railing that faces you
+        if (q.k === 'solid') { g.fillStyle = c(.34 * q.day); quad([[e0[0], e0[1]], [e1[0], e1[1]], [e1[0], top], [e0[0], top]]); }
+        else if (q.k === 'glass') { g.fillStyle = 'rgba(150,190,200,.14)'; quad([[e0[0], e0[1]], [e1[0], e1[1]], [e1[0], top], [e0[0], top]]); g.strokeStyle = '#7b8082'; g.lineWidth = Math.max(.6, .05 * F / za); g.beginPath(); g.moveTo(e0[0], top); g.lineTo(e1[0], top); g.stroke(); }
+        else { g.strokeStyle = q.k === 'cage' ? '#3c4147' : '#22242c'; g.lineWidth = Math.max(.6, .03 * F / za); g.beginPath(); for (let k = 0; k <= 6; k++) { const X = e0[0] + (e1[0] - e0[0]) * k / 6; g.moveTo(X, e0[1]); g.lineTo(X, top); } g.moveTo(e0[0], top); g.lineTo(e1[0], top); g.stroke(); } }
+      stamp(q.m, S, x1, y, y + q.h, za, zb); g.globalAlpha = 1; });
+    if (d.awn) { // a striped canvas awning over the shop, light coming through it
+      const y1 = d.g - .92, y0 = d.g - 1.45, x1 = x - S * 1.5, m = 12; for (let k = 0; k < m; k++) { const z0 = Math.max(NEAR + .15, za + .15 + (zb - za - .3) * k / m), z1 = za + .15 + (zb - za - .3) * (k + 1) / m; if (z1 <= z0) continue; const col = rgbOf(d.awn[k % 2]); g.fillStyle = hazeC(col[0] * .74, col[1] * .66, col[2] * .6, z0);
+        quad([P(x, y1, z0), P(x1, y0, z0), P(x1, y0, z1), P(x, y1, z1)]); g.fillStyle = hazeC(col[0] * .5, col[1] * .45, col[2] * .45, z0); quad([P(x1, y0, z0), P(x1, y0 - .22, z0), P(x1, y0 - .16, (z0 + z1) / 2), P(x1, y0 - .22, z1), P(x1, y0, z1)]); }
     }
-    if (sparse) thin(b);
-    return b;
+    if (d.neon) { const z0 = za + .4, z1 = zb - .4; if (z0 > NEAR + .5) { const p = P(x - S * .1, d.neon.y + .9, S < 0 ? z0 : z1), q = P(x - S * .1, d.neon.y + .9, S < 0 ? z1 : z0), r = P(x - S * .1, d.neon.y, S < 0 ? z0 : z1); g.save(); g.transform((q[0] - p[0]) / 100, (q[1] - p[1]) / 100, 0, (r[1] - p[1]) / 30, p[0], p[1]); g.textAlign = 'center'; g.textBaseline = 'middle'; neonText(d.neon.t, 50, 15, 26, d.neon.col, 1 - a, 90); g.restore(); } }
+    if (b.sign && b.sv > .02) { const [l, tp, r, bt, zs] = b.sign, w = r - l, h = bt - tp, f = 1 - fogA(zs); g.save(); g.globalAlpha = b.sv; { const wx = P(x, 0, zs)[0], ix = S > 0 ? r : l; g.strokeStyle = '#26262e'; g.lineWidth = Math.max(.7, .05 * F / zs); g.beginPath(); for (const q of [.2, .8]) { g.moveTo(ix, tp + h * q); g.lineTo(wx, tp + h * q); } g.stroke(); }
+      if (d.box) { g.fillStyle = '#17161c'; g.fillRect(l - w * .04, tp - h * .05, w * 1.08, h * 1.1); g.globalAlpha = (.35 + .65 * f) * b.sv; const k = g.createLinearGradient(0, tp, 0, bt); k.addColorStop(0, d.box.bg); k.addColorStop(1, shd(d.box.bg, .86)); g.fillStyle = k; g.fillRect(l, tp, w, h); g.fillStyle = d.box.fg;
+        if (d.box.cross) { g.fillRect(l + w * .38, tp + h * .16, w * .24, h * .68); g.fillRect(l + w * .16, tp + h * .38, w * .68, h * .24); } else { g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = h * .72; g.font = `700 ${fs}px ${CJK}`; const tw = g.measureText(d.box.t).width; if (tw > w * .86) { fs *= w * .86 / tw; g.font = `700 ${fs}px ${CJK}`; } g.fillText(d.box.t, l + w / 2, tp + h * .54); g.strokeStyle = d.box.fg; g.lineWidth = Math.max(.5, w * .025); g.strokeRect(l + w * .06, tp + h * .08, w * .88, h * .84); } }
+      else { g.fillStyle = `rgba(20,17,24,${.55 + .4 * f})`; g.fillRect(l, tp, w, h); const L = [...d.neonV.t], fs = Math.min(w * .8, h / L.length * .92); g.textAlign = 'center'; g.textBaseline = 'middle'; L.forEach((ch, i) => { if (ch !== ' ') neonText(ch, l + w / 2, tp + h * (i + .5) / L.length, fs, d.neonV.col, f * 1.1 * b.sv); }); }
+      g.restore(); }
+  }
+  // pavement things, each tied to the house it stands in front of: [sprite, distance from the kerb line, metres along the house]
+  const STUFF = { pho: [['table', 6.55, 1.3], ['s1', 6.15, 1], ['s2', 7.1, 1], ['s1', 6.3, 1.9], ['table', 6.6, 3], ['s2', 6.2, 2.7], ['s1', 7.1, 2.7], ['s1', 6.2, 3.6]], repair: [['b4', 6.6, .7], ['b1', 6.75, 1.6], ['b5', 6.6, 2.6], ['s2', 7.4, 3.6]], mint: [['b2', 6.8, .6], ['b1', 6.7, 1.35], ['b3', 6.85, 2.1], ['b4', 6.7, 2.9]], hotel: [['pot', 7.4, .4], ['b4', 6.8, 1.5], ['b2', 6.75, 2.3], ['pot', 7.4, 4.1]], salmon: [['s1', 6.6, 1], ['pot', 7.3, .4], ['table', 6.6, 1.5], ['s2', 6.4, 2.2], ['b5', 6.8, 3.4]], modern: [['pot', 7.3, .5], ['b3', 6.8, 2.6]], pharm: [['b1', 6.75, 1.4], ['b2', 6.8, 2.3]], grocery: [['pot', 7.4, .3], ['b5', 6.7, 2.7], ['s1', 7.1, 1.4]], brick: [['b4', 6.8, 1], ['b1', 6.7, 1.8], ['b3', 6.8, 2.6]], books: [['pot', 7.4, .4], ['b2', 6.8, 2.4]], barber: [['b4', 6.75, 1], ['b1', 6.7, 1.8], ['s2', 7.2, 3.2]], math: [['b2', 6.8, .8], ['b5', 6.7, 1.5], ['b1', 6.8, 2.2], ['b4', 6.7, 2.9], ['b3', 6.8, 3.6]], bread: [['s2', 6.6, .9], ['s1', 7, 1.6], ['b5', 6.8, 3]], gold: [['b3', 6.8, 2.2], ['pot', 7.4, 4]], teal: [['pot', 7.4, .5], ['b1', 6.75, 2], ['pot', 7.4, 3.6]], villa: [['pot', 7.4, .5], ['pot', 7.4, 5], ['b2', 6.7, 2.6]] };
+  function addHouse(items, b) { // the house, then whatever stands on the pavement in front of it
+    items.push({ z: b.z, t: 'b', o: b }); if (b.z > (LITE ? 40 : 66) || b.flat) return;
+    for (const [k, x, dz] of STUFF[b.id] || []) if (SP[k]) items.push({ z: b.z + dz, t: 'q', s: SP[k], x: b.x - b.side * (FACE - x) });
+  }
+  function drawSprite(s, x, z, y = .12, size = 1) { if (z < NEAR + .8) return; const u = F / z * size, p = P(x, y, z), w = s.w * u, h = s.h * u; if (p[0] + w < 0 || p[0] - w > W) return;
+    const f = 1 - fogA(z) * .55 * Math.min(1, z / 30), sw = Math.min(s.w, .9); g.fillStyle = 'rgba(7,7,12,.5)'; g.beginPath(); g.ellipse(p[0], p[1], sw * u * .5, sw * u * .06, 0, 0, 6.283); g.fill(); g.globalAlpha = f;
+    const m = level(s.m, h); if (x > 0) { g.save(); g.translate(p[0], 0); g.scale(-1, 1); g.drawImage(m, -w / 2, p[1] - h, w, h); g.restore(); } else g.drawImage(m, p[0] - w / 2, p[1] - h, w, h); g.globalAlpha = 1; }
+  function shopLight(b) { // what an open shop throws out of its door onto the wet ground
+    if (!b.d.open || b.z > 60 || b.z + b.depth < NEAR + .3) return; const n = Math.max(NEAR + .3, b.z), f = 1 - fogA(n), zc = Math.max(3.2, (b.z + b.z + b.depth) / 2), u = F / zc, c0 = P(b.x - b.side * 1.2, .1, zc), R = 5.2 * u;
+    const h = R * Math.min(.42, .68 / Math.sqrt(zc)), k = glowOf(b.d.open); g.globalAlpha = f; g.drawImage(k, c0[0] - R, c0[1] - h, R * 2, h * 2); g.globalAlpha = 1;
+  }
+  const glows = {}, glowOf = col => glows[col] || (glows[col] = (() => { const m = mk(96, 96), c = m.getContext('2d'), k = c.createRadialGradient(48, 48, 0, 48, 48, 48); k.addColorStop(0, hexA(col, .42)); k.addColorStop(.35, hexA(col, .2)); k.addColorStop(1, hexA(col, 0)); c.fillStyle = k; c.fillRect(0, 0, 96, 96); return m; })());
+  function streetGround() { // paving, then the light each open shop throws out of its door onto it
+    g.strokeStyle = 'rgba(10,10,16,.4)'; g.lineWidth = 1;
+    const z0 = Math.max(2, plaza.end + .5); for (const S of [-1, 1]) { g.beginPath(); for (const x of [6.2, 6.8, 7.4]) for (let z = z0; z < 70; z *= 1.15) { const p = P(S * x, .15, z), q = P(S * x, .15, z * 1.15); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); } g.stroke(); }
+    g.save(); g.globalCompositeOperation = 'lighter'; blds.forEach(shopLight); g.restore();
+  }
+  // concrete poles every 28 m a side, with the thick black knots of cable between them
+  function drawPole(l) { const S = l.side, x = S * 6.05, z = l.z; if (z < NEAR + 1) return; const a = 1 - fogA(z), u = F / z, b = P(x, 0, z), t = P(x, 8.4, z); g.fillStyle = hazeC(74, 71, 74, z); quad([[b[0] - .17 * u, b[1]], [b[0] + .17 * u, b[1]], [t[0] + .1 * u, t[1]], [t[0] - .1 * u, t[1]]]); g.fillStyle = hazeC(40, 38, 46, z); quad([[b[0] + (S > 0 ? .02 : -.17) * u, b[1]], [b[0] + (S > 0 ? .17 : -.02) * u, b[1]], [t[0] + (S > 0 ? .1 : 0) * u, t[1]], [t[0] - (S > 0 ? 0 : .1) * u, t[1]]]);
+    g.fillStyle = hazeC(26, 25, 32, z); for (const y of [7.9, 7.2]) { const p = P(x, y, z); g.fillRect(p[0] - .8 * u, p[1], 1.6 * u, .1 * u); for (const k of [-.7, -.35, .35, .7]) g.fillRect(p[0] + k * u - .04 * u, p[1] - .16 * u, .08 * u, .16 * u); } const bx = P(x, 4.4, z); g.fillStyle = hazeC(92, 98, 98, z); g.fillRect(bx[0] - .28 * u, bx[1], .56 * u, .75 * u); g.strokeStyle = INK; g.lineWidth = Math.max(.5, .025 * u); g.strokeRect(bx[0] - .28 * u, bx[1], .56 * u, .75 * u);
+    const c = P(x, 6.95, z); g.strokeStyle = 'rgba(12,11,17,.9)'; for (let k = 0; k < 6; k++) { g.lineWidth = Math.max(.5, .025 * u); g.beginPath(); g.ellipse(c[0] + Math.sin(k * 2.4) * .12 * u, c[1] + Math.cos(k * 1.7) * .1 * u, (.13 + (k % 4) * .04) * u, (.18 + (k % 3) * .05) * u, k * .5, 0, 6.283); g.stroke(); }
+    const arm = P(S * 4.5, 8.1, z), h0 = P(x, 7.7, z); g.strokeStyle = hazeC(48, 48, 56, z); g.lineWidth = Math.max(.8, .09 * u); g.beginPath(); g.moveTo(h0[0], h0[1]); g.quadraticCurveTo(h0[0], arm[1] - .1 * u, arm[0], arm[1]); g.stroke(); g.fillStyle = hazeC(40, 40, 46, z); g.fillRect(arm[0] - .35 * u, arm[1] - .08 * u, .7 * u, .13 * u); g.fillStyle = `rgba(255,214,150,${.95 * a})`; g.fillRect(arm[0] - .26 * u, arm[1] + .04 * u, .52 * u, .06 * u);
+    g.save(); g.globalCompositeOperation = 'lighter'; const r = 1.3 * u, lg = g.createRadialGradient(arm[0], arm[1], 0, arm[0], arm[1], r); lg.addColorStop(0, `rgba(255,190,110,${.3 * a})`); lg.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = lg; g.fillRect(arm[0] - r, arm[1] - r, 2 * r, 2 * r); const pl = P(S * 4.5, 0, z), R = 5 * u; g.translate(pl[0], pl[1]); g.scale(1, .2); const pg = g.createRadialGradient(0, 0, 0, 0, 0, R); pg.addColorStop(0, `rgba(255,176,96,${.26 * a})`); pg.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = pg; g.fillRect(-R, -R, 2 * R, 2 * R); g.restore(); }
+  function addCables(items) { // cut into short lengths, each sorted with the houses, so signs and cables pass in front of each other properly
+    for (const S of [-1, 1]) { const ps = lamps.filter(l => l.side === S).map(l => l.z).sort((a, b) => a - b), all = [ps[0] - 28, ...ps];
+      for (let i = 0; i < all.length - 1; i++) { const z0 = all[i], n = z0 > 50 ? 2 : LITE ? 5 : 8; if (z0 > (LITE ? 60 : 110)) break; for (let k = 0; k < n; k++) { const a = Math.max(NEAR + 1, plaza.end + 1, z0 + 28 * k / n), b = z0 + 28 * (k + 1) / n; if (b > a) items.push({ z: a, t: 'w', o: [S, z0, a, b] }); } } } }
+  function drawCable([S, z0, za, zb]) { g.strokeStyle = `rgba(12,11,17,${.88 * (1 - fogA(za))})`; g.lineWidth = Math.max(.5, Math.min(4, .034 * F / za)); g.beginPath();
+    for (let k = 0; k < (LITE ? 6 : 11); k++) { const y = 6.95 + (k % 4) * .14 + (k > 7 ? 1.05 : 0), x = S * 6.05 + ((k * .37) % 1 - .5) * (k > 7 ? 1.4 : .4), sag = .25 + (k * .618 % 1) * .6; for (const z of [za, (za + zb) / 2, zb]) { const t = (z - z0) / 28, p = P(x, y - sag * 4 * t * (1 - t), z); z === za ? g.moveTo(p[0], p[1]) : g.lineTo(p[0], p[1]); } } g.stroke(); }
+  const skyCv = document.createElement('canvas');
+  function buildSky() { // a handful of real towers far off, faint in the rain; drawn once and slid sideways in the bends
+    skyCv.width = Math.max(1, Math.ceil(W * 1.2)); skyCv.height = Math.max(1, Math.ceil(horizon)); const c = skyCv.getContext('2d'), k = c.createLinearGradient(0, horizon * .4, 0, horizon); k.addColorStop(0, '#202938'); k.addColorStop(1, '#45464a');
+    [[.3, .1, .05], [.38, .17, .026], [.445, .12, .036], [.52, .23, .03], [.575, .14, .045], [.65, .18, .024], [.72, .1, .05]].forEach(([x, h, w], i) => {
+      const X = (x + .1) * W, h1 = h * H, w1 = Math.max(12, w * W), y = horizon - h1; c.fillStyle = k; c.fillRect(X, y, w1, h1); if (i % 3 === 0) c.fillRect(X + w1 * .3, y - H * .012, w1 * .4, H * .013); if (i === 3) c.fillRect(X + w1 * .47, y - H * .045, 1.5, H * .045);
+      for (let r = 0; r < h1 / 5 - 2; r++) for (let q = 0; q < w1 / 5 - 1; q++) if (((r * 7 + q * 13 + i * 5) * 2654435761 >>> 0) % 100 < 17) { c.fillStyle = (r + q) % 5 ? 'rgba(236,196,140,.42)' : 'rgba(190,208,214,.36)'; c.fillRect(X + 3 + q * 5, y + 5 + r * 5, 2, 2.4); } });
   }
   // the plaza you start parked in: a late-night car meet. Shopfronts on three sides, food kiosks, planters,
   // tuned cars parked at angles with people hanging around them. Positions are plaza coordinates: z 0 (you) to PD (the far wall and the exit)
   const PD = 40, plaza = { end: intro ? PD : -999 };
-  const rng = (() => { let t = 7; return () => (t = (t * 16807) % 2147483647) / 2147483647; })(); // seeded, same plaza every visit
   const PW = 17, BAYX = -3.6; // side walls at x = ±PW; you start parked at x = BAYX and pull out into the lane at x = 1.6
-  const plazaWin = []; for (let i = 0; i < 240; i++) plazaWin.push(rng() < .32 ? (rng() < .7 ? '#ffbf7a' : '#cfe3ff') : null);
-  // shopfronts: glass at street level, a canopy, a lit sign box; some have a blade sign sticking out above
-  const shops = [
-    { side: -1, a: 6, len: 10, word: 'CƠM TẤM', color: '#ffc23d', glass: '#ffb870' },
-    { side: -1, a: 18, len: 9, word: 'TIỆM VÀNG', color: '#fff1e0', glass: '#ffd9a0' },
-    { side: -1, a: 29, len: 11, word: 'TRÀ SỮA', color: '#ff3d8b', glass: '#ffc0d8' },
-    { side: -1, a: 42, len: 12, word: 'ĐIỆN THOẠI', color: '#2fe3ff', glass: '#bfe9ff', shut: true },
-    { side: 1, a: 5, len: 11, word: 'BÚN BÒ', color: '#ff8a3d', glass: '#ffc08a' },
-    { side: 1, a: 18, len: 10, word: 'SÁCH', color: '#5cf08c', glass: '#d8ffe0', shut: true },
-    { side: 1, a: 30, len: 10, word: 'NHÀ HÀNG', color: '#ff3b30', glass: '#ffb08a' },
-    { side: 1, a: 42, len: 12, word: 'KARAOKE', color: '#ff3d8b', glass: '#ff9ccf' }
-  ];
+  // the square is walled in by the same houses as the street, set back behind the parked cars
+  const row = (side, ids) => { let z = PD; return ids.map(id => (z -= HOUSES[id].w, house(id, side, PW, 0, { z0: z }))); }; // laid from the far corner back towards you
+  const plazaHouses = intro ? [...row(-1, ['bread', 'gold', 'teal', 'pho', 'math', 'villa', 'repair', 'mint', 'grocery', 'modern']), ...row(1, ['pharm', 'mint', 'salmon', 'books', 'brick', 'barber', 'hotel', 'pho', 'villa', 'teal'])] : [];
   // the far side: a 24-hour mart with a long cyan roof strip and vending machines, and a bar, either side of the exit
   const mart = { x1: -PW, x2: -5.6, word: 'MART 24H', color: '#2fe3ff' }, bar = { x1: 8.8, x2: PW, word: 'CÀ PHÊ ĐÊM', color: '#ffc23d' };
   // a scoreboard bolted to the far wall above the bar, showing the free-drive top 5. It is painted once into its own
@@ -1740,19 +1913,12 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const pad = (br[0] - tl[0]) * .05; g.fillRect(tl[0] - pad, tl[1] - pad, br[0] - tl[0] + pad * 2, br[1] - tl[1] + pad * 2); g.restore();
   }
   const kiosks = [ // free-standing food stalls; the lit serving window faces the lane
-    { x: -13.4, z: 20, w: 3.2, d: 2.4, word: 'BÁNH MÌ', color: '#ffc23d' },
-    { x: -13.6, z: 33, w: 3.2, d: 2.4, word: 'PHỞ 24H', color: '#ff8a3d' },
-    { x: 13.4, z: 27, w: 3.2, d: 2.4, word: 'BÁNH XÈO', color: '#2fe3ff' }
+    { x: -13.4, z: 20, w: 3.2, d: 2.4, word: 'CHÈ', color: '#c4922f', ink: '#5c2417', paint: '#7a4a2a' },
+    { x: -13.6, z: 33, w: 3.2, d: 2.4, word: 'BÚN BÒ HUẾ', color: '#a8402f', ink: '#f3e3b8', paint: '#2f5d57' },
+    { x: 13.4, z: 27, w: 3.2, d: 2.4, word: 'BÁNH XÈO', color: '#2c6f66', ink: '#f3e3b8', paint: '#8a5a2c' }
   ];
-  // street trees in raised planters: tall trunks so the crowns sit above the shop signs, crowns built from ragged leaf clumps
+  // the same trees as the street, in raised planters
   const planters = [{ x: -4.2, z: 41, w: 2.4, d: 5 }, { x: 14.2, z: 15, w: 2.4, d: 4.4 }, { x: 6.8, z: 47, w: 2.6, d: 4.6 }];
-  planters.forEach(pl => {
-    pl.lean = (rng() - .5) * .5;
-    pl.branches = [[-1.1, 5.6], [.9, 5.9], [.1, 6.6], [-.4, 6.1]].map(([dx, dy]) => [dx + (rng() - .5) * .4, dy + (rng() - .5) * .4]);
-    pl.clumps = []; for (let i = 0; i < 16; i++) { const t = rng() * 6.283, d = Math.sqrt(rng());
-      pl.clumps.push({ dx: Math.cos(t) * d * 1.9, dy: 6.5 + Math.sin(t) * d * 1.15, r: .42 + rng() * .4, pts: Array.from({ length: 9 }, () => .72 + rng() * .4) }); }
-    pl.clumps.sort((a, b) => b.dy - a.dy); // top first, so the lit undersides land on top
-  });
   const parkedCars = [ // x, z, heading (0 = facing the exit), design, paint, underglow
     { x: -4.6, z: 20, h: .04, m: 'fastback', c: [34, 104, 108] },
     { x: -7.6, z: 12, h: .55, m: 'wedge', c: [186, 82, 28], glow: '#ff8a3d' },
@@ -1764,15 +1930,13 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     { x: 12.4, z: 50, h: -1.1, m: 'super', c: [44, 82, 164], glow: '#2fe3ff' }
   ];
   { const S = PD / 58; // laid out on a 58-deep grid, squeezed to PD so the far wall reads up close
-    shops.forEach(o => { o.a *= S; o.len *= S; }); [kiosks, planters, parkedCars].forEach(l => l.forEach(o => { o.z *= S; })); }
+    [kiosks, planters, parkedCars].forEach(l => l.forEach(o => { o.z *= S; })); }
   if (intro) { CAMX = BAYX; pullT = 0; }
-  for (const side of [-1, 1]) { let z = intro ? PD + 2 : 4; while (z < SPAN) { const b = makeBld(side, z); if (intro && z < PD + 40) b.blade = null; blds.push(b); z += b.depth + rnd(1.5, 7); } }
-  // overhead sign gantries, sodium street lamps, steam vents and overhead cables
-  const gantries = []; for (let z = 60; z < FAR; z += 140) gantries.push({ z });
-  const bridges = []; for (let z = 100; z < FAR; z += 95) bridges.push({ z, y: rnd(16, 30) }); // skybridges strung across the road between towers
+  for (const side of [-1, 1]) { let z = intro ? PD + 1 : -2; while (z < SPAN) { const b = nextHouse(side, z); blds.push(b); z += b.depth + .02; } }
+  { const near = [...plazaHouses, ...blds].sort((a, b) => a.z + (a.z0 || 0) - b.z - (b.z0 || 0)).map(b => b.id), go = () => setTimeout(() => paintStreet(intro ? ['mint', 'hotel', 'gold', ...near] : near), 60); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); } // after the page itself is up
+  // power poles with a street lamp each, and trees between them
   const lamps = []; for (let z = 8; z < SPAN; z += 28) { lamps.push({ side: 1, z }); lamps.push({ side: -1, z: z + 14 }); }
-  const vents = []; for (let z = 20; z < SPAN; z += rnd(40, 80)) vents.push({ z, x: (Math.random() < .5 ? -1 : 1) * rnd(7.2, 8.6), ph: Math.random() });
-  const wires = []; for (let z = 12; z < SPAN; z += rnd(18, 40)) wires.push({ z, y1: rnd(9, 16), y2: rnd(9, 16) });
+  const trees = []; for (let z = 22; z < SPAN; z += 56) { trees.push({ x: 6.1, z }); trees.push({ x: -6.1, z: z + 14 }); }
   // ---------- cars ----------
   // four original designs. Each body is a row of cross-sections joined into panels, with a glasshouse on top. The panels and the way
   // they face are worked out once; each frame only projects the corners and skips panels facing away.
@@ -1821,6 +1985,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   const PAINTS = [[176, 42, 50], [70, 116, 170], [196, 200, 206], [214, 140, 38], [36, 124, 114], [112, 118, 130], [118, 74, 168], [208, 94, 38]];
   let lastPaint = -1;
   const dressCar = c => { lastPaint = (lastPaint + 1 + Math.floor(Math.random() * (PAINTS.length - 2))) % PAINTS.length; c.m = MODELS[Math.floor(Math.random() * MODELS.length)]; c.c = PAINTS[lastPaint]; c.h = c.onc ? Math.PI : 0; return c; }; // never the same paint twice running
+  const hull = p => { p.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const half = l => { const o = []; for (const q of l) { while (o.length > 1 && (o[o.length - 1][0] - o[o.length - 2][0]) * (q[1] - o[o.length - 2][1]) - (o[o.length - 1][1] - o[o.length - 2][1]) * (q[0] - o[o.length - 2][0]) <= 0) o.pop(); o.push(q); } o.pop(); return o; }; return [...half(p), ...half([...p].reverse())]; }; // the outline round a set of points
   const rimsPts = [22, 12].map(n => Array.from({ length: n }, (_, i) => [Math.sin(i / n * 6.283), Math.cos(i / n * 6.283)]));
   function drawShell(c, start) { // the whole car except its light on the road
     const m = CARS[c.m], ch = Math.cos(c.h), sh = Math.sin(c.h), zc = start + c.z, a = fogA(zc), k = 1 - a, px = F / Math.max(1, zc), small = px < (LITE ? 34 : 24), clear = NEAR + .05;
@@ -1840,7 +2005,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
         const t = i => Math.min(255, q.k * (col[i] * (.32 + .75 * up * (.6 + [.42, .46, .62][i]) + .24 * b + .45 * r * [1, .45, .5][i] + .45 * l * [.55, .6, .9][i]) + 26 * up * [.42, .46, .62][i] + 14 * (r * [1, .45, .5][i] + l * [.55, .6, .9][i])));
         return mixFog(t(0), t(1), t(2), f); }); }
     const panel = (q, col) => { const w = q.v.map(V); if (q.tag !== 'both' && !faces(q.n, w)) return null;
-      if (paint(w, col) && !small) { g.strokeStyle = col; g.lineWidth = .7; g.stroke(); } return w; }; // the hairline hides seams between panels
+      if (paint(w, col) && !small) { g.lineJoin = 'round'; g.strokeStyle = col; g.lineWidth = .7; g.stroke(); } return w; }; // the hairline hides seams between panels
     const part = (name, back) => { const l = m[name], t = c.tones[name]; for (let j = 0; j < l.length; j++) { const i = back ? l.length - 1 - j : j, p = panel(l[i], t[i]); if (p && l[i].tag) trim(l[i].tag, p); } };
     const mixP = (A, B, t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t], fill = (w, u0, u1, v0, v1, col) => { const at = (u, v) => mixP(mixP(w[0], w[1], u), mixP(w[3], w[2], u), v); paint([at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)], col); }; // a patch on a panel: u across, v up
     const glass = `rgb(${mixFog(14, 20, 31, a).slice(4, -1)})`, sheen = `rgba(140,178,235,${.13 * k})`;
@@ -1853,8 +2018,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const ring = (sx, i, rr, x) => { const w = m.wAt[i] - x, z = m.wh[i], p = []; for (const [s, co] of circ) { p.push(V([sx * w, r + s * rr, z + co * rr])); } return p; };
     const black = mixFog(6, 7, 9, a * .8);
     for (const i of [0, 1]) for (const sx of [-1, 1]) { // tyres, seen under the body
-      const z = m.wh[i] - Math.sign(ch || 1) * r * .5, w = m.wAt[i], q = [[sx * (w - .03), 0, z], [sx * (w - .27), 0, z], [sx * (w - .27), r * 1.6, z], [sx * (w - .03), r * 1.6, z]].map(V); if (Math.abs(sh) < .3) paint(q, black); // straight on, a tyre is a plain block; at an angle it is two circles
-      else for (const x of [.27, .15, .03]) paint(ring(sx, i, r, x), black); }
+      const z = m.wh[i] - Math.sign(ch || 1) * r * .5, w = m.wAt[i], q = [[sx * (w - .03), 0, z], [sx * (w - .27), 0, z], [sx * (w - .27), r * 1.6, z], [sx * (w - .03), r * 1.6, z]].map(V); if (Math.abs(sh) < .3) paint(q, black); // straight on, a tyre is a plain block; at an angle, the outline round its two rims
+      else { const p = flat([...ring(sx, i, r, .27), ...ring(sx, i, r, .03)]); if (p) { g.fillStyle = black; quad(hull(p)); } } }
     if (ch < 0) part('wingF'); // from the front the wing is behind everything
     part('body', ch > 0);
     const red = v => `rgba(255,49,72,${v * k})`, hot = `rgba(255,170,172,${.85 * k})`, tail = m.ends[0].map(V), nose = m.ends[1].map(V);
@@ -1872,7 +2037,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const q of o) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } if (x1 - x0 < (y1 - y0) * .14) continue; // edge-on: hidden by the bodywork
       const rim = `rgba(116,121,133,${k})`; paint(ring(sx, i, r + .055, 0).filter((_, j) => circ[j][0] > -.35), mixFog(5, 5, 7, a));
       paint(w0, mixFog(9, 10, 12, a)); paint(ring(sx, i, r * .7, 0), rim); paint(ring(sx, i, r * .6, 0), mixFog(14, 15, 18, a)); if (small) continue;
-      const hub = V([sx * m.wAt[i], r, m.wh[i]]); if (hub[2] < clear) continue; const h0 = P(...hub); g.strokeStyle = rim; g.lineWidth = Math.max(.8, F / hub[2] * r * .11); g.beginPath();
+      const hub = V([sx * m.wAt[i], r, m.wh[i]]); if (hub[2] < clear) continue; const h0 = P(...hub); g.strokeStyle = rim; g.lineJoin = "round"; g.lineWidth = Math.max(.8, F / hub[2] * r * .11); g.beginPath();
       for (let j = 0; j < 5; j++) { const t = j / 5 * 6.283 + .3, e = V([sx * m.wAt[i], r + Math.sin(t) * r * .64, m.wh[i] + Math.cos(t) * r * .64]); if (e[2] < clear) continue; const e0 = P(...e); g.moveTo(h0[0], h0[1]); g.lineTo(e0[0], e0[1]); } g.stroke(); }
     if (ch >= 0) part('pops'); part('cabin'); part(ch >= 0 ? 'wingF' : 'pops'); // whatever is on the far side of the cabin goes first
   }
@@ -1895,18 +2060,12 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       if (!initial && new Set(cars.filter(c => c.z > FAR - 40).map(c => c.x)).size >= 2) return false; // always leave a gap
       cars.push(dressCar({ onc, x, z, v: onc ? rnd(16, 28) : rnd(16, 30), game: true })); return true;
     }
-    cars.push(dressCar({ onc, x: onc ? rnd(-4.6, -1.4) : (Math.random() < .5 ? 1.6 : 4.6), z: initial ? rnd(30, FAR) : FAR, v: onc ? rnd(14, 24) : rnd(-4, 5) }));
+    const way = onc || cars.filter(c => !c.onc).length > 2; // one lane each way, and never a queue in front of you
+    cars.push(dressCar({ onc: way, x: way ? rnd(-3, -2.2) : 1.9, z: initial ? rnd(30, FAR) : FAR, v: way ? rnd(14, 24) : rnd(-4, 5) }));
     return true;
   }
   const game = { on: false, over: false, t: 0, dist: 0, near: 0, steer: 0, x: 1.6, flash: 0, best: 0, keys: {}, touch: 0 };
   for (let i = 0; i < 8; i++) spawnCar(true);
-  // flying traffic in the sky
-  const flyers = [];
-  function spawnFlyer(initial) {
-    const dir = Math.random() < .5 ? 1 : -1;
-    flyers.push({ x: initial ? Math.random() : (dir > 0 ? -.05 : 1.05), y: rnd(.1, .6), dir, v: rnd(.01, .03), c: '#ff5040', size: rnd(.8, 1.6), ph: Math.random() * 6 });
-  }
-  for (let i = 0; i < 6; i++) spawnFlyer(true);
   // rain
   let rainN = LITE ? 90 : 220; const rain = []; for (let i = 0; i < 220; i++) rain.push({ x: Math.random(), y: Math.random(), l: rnd(8, 22), v: rnd(.6, 1.2) });
   // speed lines
@@ -1931,7 +2090,6 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     if (!game.on) gameReturnY = scrollY;
     Object.assign(game, { on: true, over: false, t: 0, dist: 0, near: 0, bumps: 0, score: 0, combo: 0, lastNear: -9, steer: 0, x: 1.6, flash: 0, keys: {}, touch: 0 });
     CAMX = 1.6; YAW = 0; pullT = 1; speed = 30; boost = 0;
-    if (!sparse) { sparse = true; blds.forEach(thin); }
     cars.length = 0; for (let i = 0; i < 6; i++) spawnCar(true);
     document.documentElement.classList.add('driving'); gameEl.hidden = false; bestScore = Math.max(bestScore, storedBest()); gBest.textContent = fmt(bestScore); gScore.textContent = '0'; gNear.textContent = '0'; gPops.replaceChildren();
     gHelp.classList.remove('gone'); clearTimeout(helpTimer); helpTimer = setTimeout(() => gHelp.classList.add('gone'), 5000);
@@ -1939,7 +2097,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     boardRunStarted();
   }
   function endGame() {
-    sparse = false; blds.forEach(b => { if (b.full) { Object.assign(b, b.full); b.full = null; } }); game.on = false; game.over = false; document.documentElement.classList.remove('driving'); gameEl.hidden = true;
+    game.on = false; game.over = false; document.documentElement.classList.remove('driving'); gameEl.hidden = true;
     CAMX = 1.6; cars.length = 0; for (let i = 0; i < 8; i++) spawnCar(true);
     saveBest();
     window.scrollTo(0, gameReturnY); document.getElementById('playGame').focus({ preventScroll: true }); showBest();
@@ -2043,7 +2201,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     const cruise = Math.min(58, 34 + game.t * .6);
     const target = k.d ? 12 : k.u ? Math.min(80, cruise + 22) : cruise;
     speed += (target - speed) * Math.min(1, dt * (k.d ? 2.5 : 1.2));
-    game.x = Math.max(-5.6, Math.min(5.6, game.x + game.steer * dt * (5 + speed * .06)));
+    game.x = Math.max(-4.9, Math.min(4.9, game.x + game.steer * dt * (5 + speed * .06)));
     CAMX = game.x; game.dist += speed * dt;
     game.score += speed * dt * .6; // points build with distance, faster driving earns more
     if (game.score > bestScore) bestScore = game.score;
@@ -2064,12 +2222,12 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   let shownSpeed = -1, shownMode = '', shownYoke = '', shownTrip = '';
 
   function frame(now) {
-    const rawDt = (now - last) / 1000; const dt = Math.min(.05, rawDt); last = now;
+    const rawDt = (now - last) / 1000; const dt = Math.min(.05, rawDt); last = now; frameMs = rawDt * 1000;
     // slow device? measure ~2 s of frames, then lower resolution, then thin out the rain
     if (perfN < 120 && !document.hidden && rawDt < .5) { perfN++; /* a long gap means the tab was away, not that the device is slow */ perfSum += rawDt; if (rawDt > .024) perfLate++;
       if (FX && perfN === 40 && perfLate > 24) { FX = false; tooSlow = true; } // the lights cost too much here: off again within a second or so
       if (perfN === 120) { const avg = perfSum / 120;
-      if (avg > .024 && dprCap > 1) { dprCap = 1; resize(); perfReset(); } else if (avg > .03) { rainN = 90; FX = false; tooSlow = true; } } }
+      if (avg > .024 && dprCap > 1) { dprCap = 1; resize(); perfReset(); } else if (avg > .03) { rainN = 90; coarse = true; FX = false; tooSlow = true; } } }
     const dy = scrollY - lastY; lastY = scrollY;
     scrollVel = scrollVel * .9 + Math.abs(dy) / Math.max(dt, .001) * .1;
     boost = Math.max(0, boost - dt * .7);
@@ -2084,7 +2242,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     // highway turns: the road snakes left and right as you drive
     const curvTarget = game.on ? Math.sin(travel / 140) * .55 : reduce ? 0 : Math.sin(travel / 110) * .9 + Math.sin(PHI * PHI * travel / 110) * .25;
     curv += (curvTarget - curv) * Math.min(1, dt * 1.5);
-    skyShift += (-curv * W * .18 - skyShift) * Math.min(1, dt * 2);
+    laneK += ((game.on ? 1 : 0) - laneK) * Math.min(1, dt * 2);
+    skyShift += (-curv * W * .1 - skyShift) * Math.min(1, dt * 2);
     if (mathView) { kHist.push(curv); if (kHist.length > KH) kHist.shift(); }
 
     g.save();
@@ -2094,32 +2253,12 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
 
     // sky
     const sg = g.createLinearGradient(0, -H * .1, 0, horizon);
-    sg.addColorStop(0, '#07090b'); sg.addColorStop(.55, '#121619'); sg.addColorStop(1, '#2b2a27');
+    sg.addColorStop(0, '#0f141d'); sg.addColorStop(.5, '#1b2430'); sg.addColorStop(1, '#4d4a47');
     g.fillStyle = sg; g.fillRect(-W * .2, -H * .2, W * 1.4, horizon + H * .2 + 2);
     const glow = g.createRadialGradient(W / 2, horizon, 0, W / 2, horizon, W * .7);
-    glow.addColorStop(0, 'rgba(255,96,110,.18)'); glow.addColorStop(.5, 'rgba(255,120,90,.05)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+    glow.addColorStop(0, 'rgba(255,190,130,.16)'); glow.addColorStop(.5, 'rgba(255,170,110,.04)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = glow; g.fillRect(-W * .2, -H * .2, W * 1.4, horizon + H * .2);
-    g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(lpCv, 0, 0); g.restore(); // the city's neon lighting the low clouds
-    // skyline
-    const sx = (W - skyCv.width) / 2 + skyShift - YAW * F;
-    g.drawImage(skyCv, sx, 0);
-    skyTowers.forEach((t, i) => {
-      const x = sx + t.x, blink = .5 + .5 * Math.sin(now / 500 + i);
-      g.fillStyle = `rgba(255,60,80,${blink})`; g.fillRect(x - 1.5, t.top - 3, 3, 3);
-      if (i % 4 === 0 && t.word) { // rooftop neon sign
-        const fs = Math.max(10, t.w * .5), a = Math.random() < .01 ? .15 : .66;
-        g.font = `700 ${fs}px ${CJK}`; g.textAlign = 'center';
-        [...t.word].forEach((ch, k) => neonText(ch, x, t.top + fs * (1.3 + k * 1.05), fs, t.color, a * 1.5));
-      }
-    });
-    // flying cars
-    flyers.forEach(f => {
-      f.x += f.dir * f.v * dt * (1 + speed / 60);
-      const x = f.x * W, y = f.y * horizon;
-      g.fillStyle = 'rgba(230,230,225,.55)'; g.fillRect(x - f.size, y - f.size / 2, f.size * 2, f.size);
-      if (Math.sin(now / 260 + f.ph) > .6) { g.fillStyle = f.c; g.fillRect(x - f.dir * f.size * 3, y - f.size, f.size * 1.4, f.size * 1.4); }
-    });
-    for (let i = flyers.length - 1; i >= 0; i--) if (flyers[i].x < -.1 || flyers[i].x > 1.1) { flyers.splice(i, 1); spawnFlyer(false); }
+    g.drawImage(skyCv, -W * .1 + skyShift - YAW * F, 0);
 
     // ground
     const gg = g.createLinearGradient(0, horizon, 0, H);
@@ -2132,16 +2271,16 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       const z = NEAR * Math.pow(FAR / NEAR, i / N), a = fogA(z);
       if (z < plaza.end) { g.fillStyle = mixFog(24, 28, 36, a); quad([P(-26, 0, prevZ), P(-26, 0, z), P(26, 0, z), P(26, 0, prevZ)]); prevZ = z; continue; }
       g.fillStyle = mixFog(15, 16, 17, a);
-      quad([P(-6.6, 0, prevZ), P(-6.6, 0, z), P(6.6, 0, z), P(6.6, 0, prevZ)]);
+      quad([P(-5.6, 0, prevZ), P(-5.6, 0, z), P(5.6, 0, z), P(5.6, 0, prevZ)]);
       // kerb and sidewalk
       g.fillStyle = mixFog(24, 25, 25, a);
-      quad([P(-9.5, .15, prevZ), P(-9.5, .15, z), P(-6.6, .15, z), P(-6.6, .15, prevZ)]);
-      quad([P(6.6, .15, prevZ), P(6.6, .15, z), P(9.5, .15, z), P(9.5, .15, prevZ)]);
+      quad([P(-FACE, .12, prevZ), P(-FACE, .12, z), P(-5.6, .12, z), P(-5.6, .12, prevZ)]);
+      quad([P(5.6, .12, prevZ), P(5.6, .12, z), P(FACE, .12, z), P(FACE, .12, prevZ)]);
       // painted edge lines
       if (z < 160) {
         g.fillStyle = `rgba(215,214,206,${.35 * (1 - a)})`;
-        quad([P(-6.3, 0, prevZ), P(-6.3, 0, z), P(-6.2, 0, z), P(-6.2, 0, prevZ)]);
-        quad([P(6.2, 0, prevZ), P(6.2, 0, z), P(6.3, 0, z), P(6.3, 0, prevZ)]);
+        quad([P(-5.32, 0, prevZ), P(-5.32, 0, z), P(-5.24, 0, z), P(-5.24, 0, prevZ)]);
+        quad([P(5.24, 0, prevZ), P(5.24, 0, z), P(5.32, 0, z), P(5.32, 0, prevZ)]);
       }
       prevZ = z;
     }
@@ -2151,66 +2290,51 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     for (let z = seg - off; z < 150; z += seg) {
       const z1 = Math.max(NEAR, z, plaza.end), z2 = z + dash; if (z2 <= z1) continue;
       const a = 1 - fogA(z);
-      for (const lx of [-3.2, 3.2]) {
-        g.fillStyle = `rgba(215,214,206,${.45 * a})`;
+      for (const lx of laneK > .02 ? [0, -3.1, 3.1] : [0]) {
+        g.fillStyle = `rgba(215,214,206,${(lx ? .4 * laneK : .55) * a})`;
         quad([P(lx - .07, 0, z1), P(lx - .07, 0, z2), P(lx + .07, 0, z2), P(lx + .07, 0, z1)]);
       }
     }
-    prevZ = NEAR;
-    for (let i = 1; i <= 40; i++) {
-      const z = NEAR * Math.pow(140 / NEAR, i / 40), a = 1 - fogA(z);
-      g.fillStyle = `rgba(214,170,80,${.5 * a})`;
-      if (z < plaza.end) { prevZ = z; continue; }
-      for (const cx of [-.16, .16]) quad([P(cx - .05, 0, prevZ), P(cx - .05, 0, z), P(cx + .05, 0, z), P(cx + .05, 0, prevZ)]);
-      prevZ = z;
-    }
-    if (plaza.end < 30) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, (30 - plaza.end) / 30); g.drawImage(rdCv, 0, horizon); g.restore(); } // city colour on the wet asphalt
-
+    streetGround();
     if (FX) { drawWetRoad(now); drawHeadlights(); }
 
     // advance objects
     blds.forEach(b => b.z -= dz); plaza.end -= dz;
-    gantries.forEach(l => l.z -= dz); bridges.forEach(l => l.z -= dz); lamps.forEach(l => l.z -= dz); vents.forEach(v => v.z -= dz); wires.forEach(w => w.z -= dz);
-    const loop = (arr, span) => { const mx = Math.max(...arr.map(o => o.z)); arr.forEach(o => { if (o.z < NEAR) o.z = mx + span; }); };
-    loop(lamps, 14); loop(vents, rnd(40, 80)); loop(wires, rnd(18, 40));
+    lamps.forEach(l => l.z -= dz); trees.forEach(t => t.z -= dz); plazaHouses.forEach(b => b.z = plaza.end - PD + b.z0);
+    const loop = (arr, span) => { for (const o of arr) if (o.z < NEAR) o.z += span; };
+    loop(lamps, lamps.length * 14); loop(trees, trees.length * 28);
     cars.forEach(c => { if (c.game) c.z -= c.onc ? dz + c.v * dt : dz - c.v * dt; else if (c.onc) c.z -= dz + c.v * dt; else { c.z += c.v * dt * .5 - boost * dz * .6;
       if (c.x < 3 && c.z < 9) { c.z = Math.max(c.z, 7); c.v = Math.max(c.v, 2); } } }); // a car ahead in your own lane keeps its distance, so you never drive through it
+    if (!game.on) { const own = cars.filter(c => !c.onc).sort((a, b) => a.z - b.z); for (let i = 1; i < own.length; i++) own[i].z = Math.max(own[i].z, own[i - 1].z + 11); } // and from the next one
     for (const side of [-1, 1]) {
       const list = blds.filter(b => b.side === side);
       let maxZ = Math.max(...list.map(b => b.z + b.depth));
-      list.forEach(b => { if (b.z + b.depth < NEAR) { Object.assign(b, makeBld(side, maxZ + rnd(1.5, 7))); maxZ = b.z + b.depth; } });
+      list.forEach(b => { if (b.z + b.depth < NEAR) { Object.assign(b, nextHouse(side, maxZ + .02)); maxZ = b.z + b.depth; } });
     }
-    const gMax = Math.max(...gantries.map(l => l.z));
-    gantries.forEach(l => { if (l.z < NEAR) l.z = gMax + 140; });
-    const bMax = Math.max(...bridges.map(l => l.z)); bridges.forEach(l => { if (l.z < NEAR) { l.z = Math.max(FAR, bMax + rnd(70, 120)); l.y = rnd(16, 30); } });
     for (let i = cars.length - 1; i >= 0; i--) if (cars[i].z < NEAR - 2 || cars[i].z > FAR + 5) { if (game.on && cars[i].z < NEAR) passed(cars[i]); cars.splice(i, 1); if (!game.on) spawnCar(false); }
 
     const items = [];
-    blds.forEach(b => items.push({ z: b.z, t: 'b', o: b }));
-    gantries.forEach(l => items.push({ z: l.z, t: 'g', o: l }));
-    bridges.forEach(l => { if (l.z > plaza.end + 2) items.push({ z: l.z + 3, t: 's', o: l }); });
+    planSigns([...plazaHouses, ...blds], dt); blds.forEach(b => addHouse(items, b));
     cars.forEach(c => { if (c.z > plaza.end + 4) items.push({ z: c.z, t: 'c', o: c }); });
     if (plaza.end > NEAR - 60) addPlazaItems(items);
     const outside = z => z > plaza.end + .5; // street furniture belongs to the road, not inside the square
     lamps.forEach(l => { if (outside(l.z)) items.push({ z: l.z, t: 'l', o: l }); });
-    vents.forEach(v => { if (outside(v.z)) items.push({ z: v.z, t: 'v', o: v }); });
-    wires.forEach(w => { if (outside(w.z)) items.push({ z: w.z, t: 'w', o: w }); });
+    if (SP.tree) trees.forEach(t => { if (outside(t.z) && t.z < 150) items.push({ z: t.z, t: 'q', s: SP.tree, x: t.x }); });
+    addCables(items);
     items.sort((a, b) => b.z - a.z);
     for (const it of items) {
       if (it.z > FAR) continue;
-      if (it.t === 'b') drawBld(it.o, now);
-      else if (it.t === 'g') drawGantry(it.o, now);
-      else if (it.t === 's') drawBridge(it.o, now);
-      else if (it.t === 'l') drawLamp(it.o, now);
-      else if (it.t === 'v') drawVent(it.o, now);
-      else if (it.t === 'w') drawWire(it.o);
+      if (it.t === 'b') drawHouse(it.o);
+      else if (it.t === 'q') drawSprite(it.s, it.x, it.z, it.y, it.k);
+      else if (it.t === 'l') drawPole(it.o);
+      else if (it.t === 'w') drawCable(it.o);
       else if (it.t === 'p') it.o(now);
       else drawCar(it.o);
     }
 
     // haze band at the horizon
     const fg = g.createLinearGradient(0, horizon - H * .14, 0, horizon + H * .14);
-    fg.addColorStop(0, 'rgba(120,60,100,0)'); fg.addColorStop(.5, 'rgba(110,62,98,.28)'); fg.addColorStop(1, 'rgba(60,90,110,0)');
+    fg.addColorStop(0, 'rgba(104,96,86,0)'); fg.addColorStop(.5, 'rgba(104,96,86,.2)'); fg.addColorStop(1, 'rgba(60,90,110,0)');
     g.fillStyle = fg; g.fillRect(-W * .2, horizon - H * .14, W * 1.4, H * .28);
     if (plaza.end > NEAR + 4) { // the square's own light: cyan from the mart, a little pink from the bar, hanging in the wet air
       const k = Math.min(1, (plaza.end - NEAR - 4) / 12), pg = g.createLinearGradient(0, horizon - H * .3, 0, horizon + H * .2);
@@ -2277,246 +2401,6 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     requestAnimationFrame(frame);
   }
 
-  function drawBld(b, now) {
-    const z1 = Math.max(NEAR, b.z), z2 = b.z + b.depth; if (z2 <= NEAR) return;
-    const a = fogA(z1);
-    const face = b.x, outer = b.x + b.side * 10;
-    const h0 = b.h0, t = b.tier, f2 = t ? face + b.side * t.inset : face;
-    if (t) { // the tower stepping back above its podium
-      const ta = Math.max(NEAR, b.z + t.za), tb = b.z + t.zb, at = fogA(ta);
-      if (tb > NEAR) {
-        if (b.z + t.za > NEAR) { g.fillStyle = mixFog(10 * b.shade, 11 * b.shade, 13 * b.shade, at); quad([P(f2, h0, ta), P(f2, b.h, ta), P(outer, b.h, ta), P(outer, h0, ta)]); }
-        g.fillStyle = mixFog(17 * b.shade, 18 * b.shade, 21 * b.shade, at); quad([P(f2, h0, ta), P(f2, b.h, ta), P(f2, b.h, tb), P(f2, h0, tb)]);
-      }
-    }
-    if (b.z > NEAR) { g.fillStyle = mixFog(11 * b.shade, 12 * b.shade, 13 * b.shade, a); quad([P(face, 0, z1), P(face, h0, z1), P(outer, h0, z1), P(outer, 0, z1)]); }
-    g.fillStyle = mixFog(20 * b.shade, 21 * b.shade, 22 * b.shade, a);
-    quad([P(face, 0, z1), P(face, h0, z1), P(face, h0, z2), P(face, 0, z2)]);
-    const wa0 = 1 - a;
-    if (wa0 > .06) { // cladding bands: every few floors a panel of slightly different concrete
-      const rh = b.h / b.rows; g.fillStyle = `rgba(150,160,180,${.035 * wa0})`;
-      for (let y = rh * 3; y < h0 - rh; y += rh * 7) quad([P(face, y, z1), P(face, y + rh * 2, z1), P(face, y + rh * 2, z2), P(face, y, z2)]);
-    }
-    if (wa0 > .06) { // floor slabs and structural columns: the grid that makes it read as a megastructure, one path each
-      const rh = b.h / b.rows, cw = b.depth / b.cols;
-      g.beginPath();
-      for (let y = rh; y < h0; y += rh) { const l = P(face, y, z1), q = P(face, y, z2); g.moveTo(l[0], l[1]); g.lineTo(q[0], q[1]); }
-      if (t) for (let y = h0 + rh; y < b.h; y += rh) { const l = P(f2, y, Math.max(NEAR, b.z + t.za)), q = P(f2, y, b.z + t.zb); if (b.z + t.zb > NEAR) { g.moveTo(l[0], l[1]); g.lineTo(q[0], q[1]); } }
-      g.strokeStyle = `rgba(0,0,0,${.55 * wa0})`; g.lineWidth = Math.max(1, Math.min(3, F / Math.max(z1, 1) * .04)); g.stroke();
-      g.beginPath();
-      for (let c = 2; c < b.cols; c += 2) { const zc = b.z + c * cw; if (zc < NEAR + .3) continue; const lo = P(face, 0, zc), hi = P(face, h0, zc); g.moveTo(lo[0], lo[1]); g.lineTo(hi[0], hi[1]); }
-      g.strokeStyle = `rgba(150,160,175,${.1 * wa0})`; g.stroke();
-      // ledge every fourth floor catching the street light
-      g.beginPath();
-      for (let y = rh * 4; y < h0; y += rh * 4) { const l = P(face, y, z1), q = P(face, y, z2); g.moveTo(l[0], l[1]); g.lineTo(q[0], q[1]); }
-      g.strokeStyle = `rgba(214,170,120,${.1 * wa0})`; g.lineWidth = Math.max(1, Math.abs(P(face, 0, z1)[1] - P(face, .25, z1)[1])); g.stroke();
-    }
-    // the sign's colour washing over the wall it hangs from
-    if (b.blade && wa0 > .06) {
-      const bl = b.blade, zs = b.z + bl.zOff;
-      if (zs > NEAR + .4) {
-        const yc = bl.y0 + bl.n * .85 * (bl.big ? 1.6 : 1), c0 = P(b.x, yc, zs), rad = Math.abs(P(b.x, yc + 6, zs)[1] - c0[1]);
-        const fade = Math.min(1, Math.max(0, (H * .6 - rad) / (H * .3))) * (bl.flick > 0 ? .4 : 1); // huge near walls cost a full-screen fill each frame, so the wash fades out as they pass
-        if (rad > 2 && fade > 0) {
-          const wg = g.createRadialGradient(c0[0], c0[1], 0, c0[0], c0[1], rad);
-          wg.addColorStop(0, hexA(bl.color, .3 * wa0 * fade)); wg.addColorStop(.4, hexA(bl.color, .08 * wa0 * fade)); wg.addColorStop(1, hexA(bl.color, 0));
-          g.save(); g.beginPath(); const q = [P(face, 0, z1), P(face, b.h0, z1), P(face, b.h0, z2), P(face, 0, z2)];
-          g.moveTo(q[0][0], q[0][1]); q.slice(1).forEach(p => g.lineTo(p[0], p[1])); g.closePath(); g.clip();
-          g.globalCompositeOperation = 'lighter'; g.fillStyle = wg; g.fillRect(c0[0] - rad, c0[1] - rad, rad * 2, rad * 2); g.restore();
-        }
-      }
-    }
-    // water stains running down the concrete
-    if (wa0 > .1) {
-      g.fillStyle = `rgba(0,0,0,${.22 * wa0})`;
-      b.stains.forEach(st => { const za = Math.max(NEAR, b.z + st.z), zb = b.z + st.z + st.w; if (zb > NEAR) quad([P(face, 0, za), P(face, st.top, za), P(face, st.top, zb), P(face, 0, zb)]); });
-    }
-    // lit shopfront at street level
-    if (b.shop && wa0 > .05) {
-      const za = Math.max(NEAR, b.z + b.shop.a), zb = b.z + b.shop.b;
-      if (zb > NEAR) { g.fillStyle = hexA(b.shop.c, .24 * wa0); quad([P(face, .4, za), P(face, 3, za), P(face, 3, zb), P(face, .4, zb)]);
-        g.fillStyle = `rgba(8,8,9,${.9 * wa0})`; quad([P(face, 3, za), P(face, 3.5, za), P(face - b.side * 1.2, 3.3, zb), P(face - b.side * 1.2, 3.2, za)]); }
-    }
-    // windows
-    const near = P(face, 0, z1);
-    if (Math.abs(near[0] - W / 2) < W * 2) {
-      const cw = b.depth / b.cols, rh = b.h / b.rows;
-      for (let c = 0; c < b.cols; c++) {
-        const za = b.z + c * cw + cw * .3, zb = b.z + c * cw + cw * .7; if (za < NEAR) continue;
-        const wa = 1 - fogA(za); if (wa < (LITE ? .18 : .04)) continue; // phones skip the faintest far windows
-        for (let r = 1; r < b.rows; r++) {
-          const s = b.lit[c * b.rows + r]; if (s < 0) continue;
-          const ya = r * rh + rh * .25, yb = r * rh + rh * .65; let fx = face;
-          if (yb > h0) { if (!t || za < b.z + t.za || zb > b.z + t.zb) continue; fx = f2; }
-          const p1 = P(fx, yb, za), p2 = P(fx, ya, zb);
-          g.fillStyle = s === 3 ? hexA(b.tint, .6 * wa) : s === 0 ? `rgba(255,200,130,${.55 * wa})` : s === 1 ? `rgba(205,230,215,${.45 * wa})` : `rgba(130,165,255,${.35 * wa})`;
-          g.fillRect(Math.min(p1[0], p2[0]), p1[1], Math.abs(p2[0] - p1[0]) || 1, Math.max(1, p2[1] - p1[1]));
-        }
-      }
-    }
-    // giant ad screen bolted across several floors, seen at an angle down the street
-    if (b.screen && wa0 > .05) {
-      const sc = b.screen, za = b.z + sc.za, zb = za + sc.len;
-      if (za > NEAR + .3) {
-        const p00 = P(face, sc.yb, za), p10 = P(face, sc.yb, zb), p01 = P(face, sc.ya, za), p11 = P(face, sc.ya, zb);
-        g.fillStyle = `rgba(6,7,9,${.95 * wa0})`; quad([p00, p10, p11, p01]);
-        const on = Math.sin(now / 2400 + b.ph) > -.85 ? 1 : .35; // the odd blank frame between ads
-        g.save(); g.globalCompositeOperation = 'lighter';
-        g.fillStyle = hexA(sc.bg, .22 * wa0 * on); quad([p00, p10, p11, p01]);
-        const mid = [P(face, sc.ya + (sc.yb - sc.ya) * .3, za), P(face, sc.ya + (sc.yb - sc.ya) * .3, zb)];
-        g.fillStyle = hexA(sc.bg, .16 * wa0 * on); quad([mid[0], mid[1], p11, p01]);
-        g.restore();
-        // the text, painted on the screen's own plane (affine fit of the projected quad)
-        const ux = (p10[0] - p00[0]) / 100, uy = (p10[1] - p00[1]) / 100, vx = (p01[0] - p00[0]) / 100, vy = (p01[1] - p00[1]) / 100;
-        if (Math.abs(p10[0] - p00[0]) > 18) {
-          g.save(); g.transform(ux, uy, vx, vy, p00[0], p00[1]); if (b.side > 0) { g.translate(100, 0); g.scale(-1, 1); } // right-hand walls run right to left on screen
-          const fs = 34; g.font = `700 ${fs}px ${CJK}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-          neonText(sc.text, 50, 50, fs, sc.color, wa0 * on, 90); g.textBaseline = 'alphabetic'; g.restore();
-        }
-        g.strokeStyle = `rgba(20,22,26,${wa0})`; g.lineWidth = Math.max(1, Math.abs(p00[1] - P(face, sc.yb - .35, za)[1])); g.beginPath(); g.moveTo(p00[0], p00[1]); g.lineTo(p10[0], p10[1]); g.lineTo(p11[0], p11[1]); g.lineTo(p01[0], p01[1]); g.closePath(); g.stroke();
-      }
-    }
-    // a thin light strip up the corner and along the podium's roofline
-    if (b.strip && wa0 > .06) {
-      g.save(); g.globalCompositeOperation = 'lighter'; g.beginPath();
-      if (b.z > NEAR) { const lo = P(face, 0, z1), hi = P(face, h0, z1); g.moveTo(lo[0], lo[1]); g.lineTo(hi[0], hi[1]); }
-      const r0 = P(face, h0, z1), r1 = P(face, h0, z2); g.moveTo(r0[0], r0[1]); g.lineTo(r1[0], r1[1]);
-      if (t && b.z + t.za > NEAR) { const lo = P(f2, h0, b.z + t.za), hi = P(f2, b.h, b.z + t.za); g.moveTo(lo[0], lo[1]); g.lineTo(hi[0], hi[1]); }
-      const lw = Math.max(1, F / Math.max(z1, 2) * .1);
-      g.strokeStyle = hexA(b.strip, .16 * wa0); g.lineWidth = lw * 5; g.stroke();
-      g.strokeStyle = hexA(b.strip, .8 * wa0); g.lineWidth = lw; g.stroke(); g.restore();
-    }
-    // mast with an aircraft warning light
-    if (b.mast && wa0 > .05) {
-      const zm = b.z + (t ? (t.za + t.zb) / 2 : b.depth / 2), xm = f2 + b.side * 1.5;
-      if (zm > NEAR + 1) {
-        const lo = P(xm, b.h, zm), hi = P(xm, b.h + b.mast, zm);
-        if (hi[1] > -20) {
-          g.strokeStyle = `rgba(30,32,36,${wa0})`; g.lineWidth = Math.max(1, F / zm * .12); g.beginPath(); g.moveTo(lo[0], lo[1]); g.lineTo(hi[0], hi[1]); g.stroke();
-          const bl = Math.sin(now / 600 + b.ph) > .2 ? 1 : .15, rr = Math.max(1.5, F / zm * .25);
-          g.fillStyle = `rgba(255,50,60,${bl * Math.min(1, wa0 * 1.6)})`; g.fillRect(hi[0] - rr / 2, hi[1] - rr / 2, rr, rr);
-        }
-      }
-    }
-    // billboard on the end facing the road
-    if (b.board && b.z > NEAR + .5 && wa0 > .05) {
-      const bb = b.board, x1 = face + b.side * .6, x2 = face + b.side * 8.5;
-      const pA = P(x1, bb.y0 + 4, z1), pB = P(x2, bb.y0, z1);
-      const L = Math.min(pA[0], pB[0]), T = pA[1], Wd = Math.abs(pB[0] - pA[0]), Hd = pB[1] - pA[1];
-      if (Hd > 2) {
-        const hue = Math.random() < .006 ? .2 : 1;
-        g.fillStyle = `rgba(10,10,11,${.9 * wa0})`; g.fillRect(L, T, Wd, Hd);
-        g.save(); g.globalCompositeOperation = 'lighter';
-        g.strokeStyle = hexA(bb.color, .85 * wa0 * hue); g.lineWidth = Math.max(1, Hd * .03); g.strokeRect(L, T, Wd, Hd);
-        g.restore();
-        g.font = `700 ${Hd * .62}px ${CJK}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-        neonText(bb.text, L + Wd / 2, T + Hd / 2, Hd * .62, bb.color, wa0 * hue, Wd * .9);
-        g.textBaseline = 'alphabetic';
-      }
-    }
-    // vertical blade sign sticking out toward the road (faces the camera)
-    if (b.blade) {
-      const bl = b.blade, zs = b.z + bl.zOff; if (zs < NEAR + .4) return;
-      const wa = Math.min(1, (1 - fogA(zs)) * 1.5); if (wa < .04) return; // neon cuts through haze better than a dark wall does
-      if (Math.random() < .004) bl.flick = 6;
-      const on = bl.flick > 0 ? (bl.flick--, Math.random() < .5 ? .2 : 1) : 1;
-      const n = [...bl.word].length, k = bl.big ? 1.6 : 1, xIn = face - b.side * (.2 + 1.5 * k), xOut = face - b.side * .2;
-      const pA = P(xIn, bl.y0 + n * 1.7 * k, zs), pB = P(xOut, bl.y0, zs);
-      const L = Math.min(pA[0], pB[0]), T = pA[1], Wd = Math.abs(pB[0] - pA[0]), Hd = pB[1] - pA[1];
-      const cx = L + Wd / 2;
-      const rg = g.createRadialGradient(cx, T + Hd / 2, 0, cx, T + Hd / 2, Hd * 1.3);
-      rg.addColorStop(0, hexA(bl.color, .58 * wa * on)); rg.addColorStop(1, hexA(bl.color, 0));
-      g.fillStyle = rg; g.fillRect(cx - Hd * 1.3, T - Hd * .8, Hd * 2.6, Hd * 2.6);
-      g.fillStyle = `rgba(12,12,13,${.9 * wa})`; g.fillRect(L, T, Wd, Hd);
-      g.save(); g.globalCompositeOperation = 'lighter';
-      g.strokeStyle = hexA(bl.color, .95 * wa * on); g.lineWidth = Math.max(1, Wd * .045); g.strokeRect(L, T, Wd, Hd);
-      g.restore();
-      const fs = Math.min(Wd * .72, Hd / n * .8);
-      if (fs > 3) {
-        g.font = `700 ${fs}px ${CJK}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-        [...bl.word].forEach((ch, k) => neonText(ch, cx, T + (k + .5) * (Hd / n), fs, bl.color, wa * on));
-        g.textBaseline = 'alphabetic';
-      }
-      // reflection on the wet road
-      const base = P(xIn * .5 + xOut * .5, 0, zs), rl = Hd * 1.3; // long streak, the way neon smears on wet asphalt
-      const rr = g.createLinearGradient(0, base[1], 0, base[1] + rl);
-      rr.addColorStop(0, hexA(bl.color, .34 * wa * on)); rr.addColorStop(.35, hexA(bl.color, .13 * wa * on)); rr.addColorStop(1, hexA(bl.color, 0));
-      g.save(); g.globalCompositeOperation = 'lighter';
-      g.fillStyle = rr; g.fillRect(base[0] - Wd * .45, base[1], Wd * .9, rl);
-      g.globalAlpha = .5; g.fillRect(base[0] - Wd * .12, base[1], Wd * .24, rl * .7);
-      g.restore();
-    }
-  }
-
-  function drawBridge(l, now) { // an enclosed skybridge between the towers on either side
-    const z = l.z; if (z < NEAR + 1) return;
-    const at = side => blds.find(b => b.side === side && b.z <= z && b.z + b.depth >= z + 3 && b.h0 > l.y + 3);
-    const L = at(-1), R = at(1); if (!L || !R) return;
-    const a = fogA(z), k = 1 - a; if (k < .03) return;
-    const xl = L.x, xr = R.x, y = l.y, h2 = 2.4;
-    g.fillStyle = mixFog(9, 10, 12, a); quad([P(xl, y, z), P(xr, y, z), P(xr, y, z + 3), P(xl, y, z + 3)]); // underside
-    g.fillStyle = mixFog(18, 19, 23, a); quad([P(xl, y, z), P(xr, y, z), P(xr, y + h2, z), P(xl, y + h2, z)]);
-    g.fillStyle = `rgba(255,196,130,${.32 * k})`; quad([P(xl + .5, y + .8, z), P(xr - .5, y + .8, z), P(xr - .5, y + 1.6, z), P(xl + .5, y + 1.6, z)]); // lit corridor
-    g.strokeStyle = `rgba(10,10,12,${.8 * k})`; g.lineWidth = 1; g.beginPath();
-    for (let x = xl + 1.5; x < xr; x += 1.5) { const p = P(x, y + .8, z), q = P(x, y + 1.6, z); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); } g.stroke();
-    g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(47,227,255,${.5 * k})`; quad([P(xl, y - .05, z), P(xr, y - .05, z), P(xr, y + .12, z), P(xl, y + .12, z)]); g.restore(); // light strip under it
-  }
-  function drawGantry(l, now) {
-    if (l.z < NEAR + .5) return;
-    const a = 1 - fogA(l.z); if (a < .03) return;
-    const top = 9.5;
-    g.fillStyle = `rgba(18,19,20,${Math.min(1, a * 1.5)})`;
-    const lw = Math.max(1, .45 * F / l.z);
-    for (const px of [-8, 8]) { const b0 = P(px, 0, l.z), b1 = P(px, top, l.z); g.fillRect(b0[0] - lw / 2, b1[1], lw, b0[1] - b1[1]); }
-    const L = P(-8, top + .5, l.z), R = P(8, top, l.z);
-    g.fillRect(L[0], L[1], R[0] - L[0], R[1] - L[1]);
-    // two green direction signs hanging from the truss
-    for (const [x1, x2] of [[-5.5, -.8], [.8, 5.5]]) {
-      const pA = P(x1, top, l.z), pB = P(x2, top - 2.4, l.z);
-      g.fillStyle = `rgba(18,53,39,${a})`; g.fillRect(pA[0], pA[1], pB[0] - pA[0], pB[1] - pA[1]);
-      g.strokeStyle = `rgba(232,228,220,${.7 * a})`; g.lineWidth = Math.max(.5, (pB[0] - pA[0]) * .012); g.strokeRect(pA[0], pA[1], pB[0] - pA[0], pB[1] - pA[1]);
-    }
-  }
-
-  function drawLamp(l, now) {
-    if (l.z < NEAR + .3) return;
-    const a = 1 - fogA(l.z); if (a < .03) return;
-    const px = l.side * 7.4, top = 8, armX = l.side * 5.6;
-    const b0 = P(px, 0, l.z), b1 = P(px, top, l.z), arm = P(armX, top, l.z);
-    g.strokeStyle = `rgba(14,15,16,${Math.min(1, a * 1.4)})`; g.lineWidth = Math.max(1, .18 * F / l.z);
-    g.beginPath(); g.moveTo(b0[0], b0[1]); g.lineTo(b1[0], b1[1]); g.lineTo(arm[0], arm[1]); g.stroke();
-    const r = Math.max(3, 2.6 * F / l.z * .12);
-    const lg = g.createRadialGradient(arm[0], arm[1], 0, arm[0], arm[1], r * 4);
-    lg.addColorStop(0, `rgba(255,205,150,${.9 * a})`); lg.addColorStop(.15, `rgba(255,170,90,${.35 * a})`); lg.addColorStop(1, 'rgba(255,150,70,0)');
-    g.fillStyle = lg; g.fillRect(arm[0] - r * 4, arm[1] - r * 4, r * 8, r * 8);
-    if (FX && l.z < (LITE ? 70 : 130)) lampBeam(l, armX, top, a * fxK * Math.min(1, Math.max(0, (l.z - 3) / 9)), now); // fades out as you pass under it
-    const pool = P(armX, 0, l.z), pr = 3.4 * F / l.z;
-    g.save(); g.translate(pool[0], pool[1]); g.scale(1, .22);
-    const pg = g.createRadialGradient(0, 0, 0, 0, 0, pr);
-    pg.addColorStop(0, `rgba(255,170,90,${.13 * a})`); pg.addColorStop(1, 'rgba(255,170,90,0)');
-    g.fillStyle = pg; g.fillRect(-pr, -pr, pr * 2, pr * 2); g.restore();
-  }
-
-  function drawVent(v, now) { // steam rising from a street grate
-    if (v.z < NEAR + 1) return;
-    const a = 1 - fogA(v.z); if (a < .05) return;
-    for (let k = 0; k < 6; k++) {
-      const ph = (now / 1000 * .25 + v.ph + k / 6) % 1;
-      const p = P(v.x + Math.sin(ph * 4 + k) * .4, ph * 5, v.z), r = (.6 + ph * 2.2) * F / v.z;
-      const sg = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r);
-      sg.addColorStop(0, `rgba(190,182,170,${.10 * (1 - ph) * a})`); sg.addColorStop(1, 'rgba(190,182,170,0)');
-      g.fillStyle = sg; g.fillRect(p[0] - r, p[1] - r, r * 2, r * 2);
-    }
-  }
-
-  function drawWire(w) { // power and data cables strung across the street
-    if (w.z < NEAR + .5) return;
-    const a = 1 - fogA(w.z); if (a < .05) return;
-    const p1 = P(-10, w.y1, w.z), p2 = P(10, w.y2, w.z), c = P(0, Math.min(w.y1, w.y2) - 2.5, w.z);
-    g.strokeStyle = `rgba(8,8,9,${.85 * a})`; g.lineWidth = Math.max(.6, .05 * F / w.z);
-    g.beginPath(); g.moveTo(p1[0], p1[1]); g.quadraticCurveTo(c[0], c[1], p2[0], p2[1]); g.stroke();
-  }
-
   function drawCar(c) { // cars are drawn until their front has passed you
     const a = 1 - fogA(c.z); if (a < .03) return;
     const m = CARS[c.m], e = m.st[c.onc ? m.st.length - 1 : 0], full = c.z < 1 || F / c.z > (LITE ? 10 : 11); // far away only the lights and a dark shape show
@@ -2566,12 +2450,12 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       m.x.setTransform(-1, 0, 0, 1, w, 0); m.x.drawImage(cv, sx, sy, sw, sh, 0, 0, w, h);
     }
   }
-  // the brightest sign or screen close by throws its colour over the dash, sliding to its side as you pass it
+  // the brightest shop or neon sign close by throws its colour over the dash, sliding to its side as you pass it
   const sweepEl = document.getElementById('sweep'); let shownSweep = '';
   function updateSweep() {
     let best = 0, col = '#000', sx = 50;
     const consider = (zs, c, side) => { if (zs < NEAR || zs > 26) return; const k = (1 - zs / 26) * (1 - fogA(zs)); if (k > best) { best = k; col = c; sx = 50 + side * (1 - zs / 26) * 55; } };
-    for (const b of blds) { if (b.blade) consider(b.z + b.blade.zOff, b.blade.color, b.side); if (b.screen) consider(b.z + b.screen.za + b.screen.len / 2, b.screen.bg, b.side); }
+    for (const b of blds) { if (b.d.open) consider(b.z + b.depth / 2, b.d.open, b.side); if (b.sign && b.d.neonV) consider(b.z, b.d.neonV.col, b.side); }
     const a = Math.round(Math.min(.32, best * .45) / .03) * .03, px = Math.round(sx / 4) * 4, key = `${col}|${a.toFixed(2)}|${px}`; // coarse steps: a style write only when it visibly changes
     if (key !== shownSweep) { shownSweep = key; sweepEl.style.setProperty('--sc', col); sweepEl.style.setProperty('--sa', a.toFixed(2)); sweepEl.style.setProperty('--sx', px + '%'); }
   }
@@ -2625,7 +2509,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     g.font = '500 11px "JetBrains Mono", monospace'; g.textBaseline = 'middle';
     // lines of constant depth z on the road
     for (const z of phone ? [4, 16, 64] : [3, 6, 12, 24, 48, 96]) {
-      const L = P(-6.6, 0, z), R = P(6.6, 0, z);
+      const L = P(-5.6, 0, z), R = P(5.6, 0, z);
       g.strokeStyle = amber + '.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(R[0], R[1]); g.stroke();
       g.fillStyle = amber + '.9)'; g.textAlign = 'left'; g.fillText(`z = ${z}`, R[0] + 8, R[1]);
     }
@@ -2714,15 +2598,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       const p = [[-1.35, 2.8], [-1.35, -2.8], [1.35, -2.8], [1.35, 2.8]].map(([lx, lz]) => pz(c, lx, 0, lz, start));
       g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < 4; i++) g.lineTo(p[i][0], p[i][1]); g.stroke();
     });
-    // light spilling out of the shops onto the ground, and their reflection in the wet paving
-    g.save(); g.globalCompositeOperation = 'lighter';
-    shops.forEach(sh => {
-      const x = sh.side * PW, z1 = Math.max(zA, start + sh.a), z2 = start + sh.a + sh.len; if (z2 <= z1) return;
-      const a = 1 - fogA((z1 + z2) / 2), k = sh.shut ? .35 : 1;
-      g.fillStyle = hexA(sh.glass, .07 * a * k); quad([P(x, 0, z1), P(x - sh.side * 4.5, 0, z1), P(x - sh.side * 4.5, 0, z2), P(x, 0, z2)]);
-      for (const [y0, y1, al] of [[0, -1, .15], [-1, -2.2, .06]]) { g.fillStyle = hexA(sh.glass, al * a * k); quad([P(x, y0, z1), P(x, y1, z1), P(x, y1, z2), P(x, y0, z2)]); } // mirrored storefront, fading out
-      g.fillStyle = hexA(sh.color, .1 * a); quad([P(x, -3.4, z1), P(x, -4.1, z1), P(x, -4.1, z2), P(x, -3.4, z2)]);
-    });
+    // light spilling out of the open shops onto the ground
+    g.save(); g.globalCompositeOperation = 'lighter'; plazaHouses.forEach(shopLight);
     const zm = start + PD;
     for (const [lx, lz, col, al] of [[-10, PD - 4, '47,227,255', .16], [12, PD * .8, '255,61,139', .12], [-12, PD * .45, '255,194,61', .08]]) {
       const z = start + lz; if (z < zA + 2) continue; const c = P(lx, 0, z), r = Math.abs(P(lx + 12, 0, z)[0] - c[0]), a = 1 - fogA(z);
@@ -2731,17 +2608,17 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     }
     if (zm > zA) {
       const a = 1 - fogA(zm);
-      g.fillStyle = hexA('#cfe9ff', .16 * a); quad([P(mart.x1 + 1, 0, zm), P(mart.x2 - .6, 0, zm), P(mart.x2 - .6, -2.6, zm), P(mart.x1 + 1, -2.6, zm)]);
-      g.fillStyle = hexA(mart.color, .32 * a); quad([P(mart.x1, -3.55, zm), P(mart.x2, -3.55, zm), P(mart.x2, -3.75, zm), P(mart.x1, -3.75, zm)]);
-      g.fillStyle = hexA('#ffbf7a', .14 * a); quad([P(bar.x1 + .8, 0, zm), P(bar.x2, 0, zm), P(bar.x2, -2.6, zm), P(bar.x1 + .8, -2.6, zm)]);
+      const fall = (x1, x2, col, al, d) => { const p = P(x1, 0, zm), q = P(x2, 0, zm), y = P(0, -d, zm)[1], k = g.createLinearGradient(0, p[1], 0, y); k.addColorStop(0, hexA(col, al * a)); k.addColorStop(.35, hexA(col, al * a * .45)); k.addColorStop(1, hexA(col, 0));
+        const e = (q[0] - p[0]) * .04; g.fillStyle = k; for (let i = 0; i < 3; i++) g.fillRect(p[0] + e * i, p[1], q[0] - p[0] - e * i * 2, y - p[1]); }; // three widths, so the sides are soft too
+      fall(mart.x1 + 1, mart.x2 - .6, '#cfe9ff', .1, 4.2); fall(bar.x1 + .8, bar.x2, '#ffbf7a', .09, 4.2);
       g.fillStyle = hexA('#cfe9ff', .06 * a); quad([P(mart.x1, 0, zm), P(mart.x2, 0, zm), P(mart.x2, 0, zm - 7), P(mart.x1, 0, zm - 7)]);
     }
     kiosks.forEach(kk => { const z = start + kk.z; if (z < zA + 2) return; const a = 1 - fogA(z), x = kk.x - Math.sign(kk.x) * kk.w / 2;
       g.fillStyle = hexA(kk.color, .1 * a); quad([P(x, 0, z - 1.6), P(x - Math.sign(kk.x) * 4, 0, z - 2.2), P(x - Math.sign(kk.x) * 4, 0, z + 2.2), P(x, 0, z + 1.6)]); });
     parkedCars.forEach(c => { const z = zOf(c, 0, -2.25, start); if (z < zA + 2 || Math.abs(Math.cos(c.h)) < .6) return; const a = 1 - fogA(z);
       const t = pz(c, 0, .7, -2.25, start), b = pz(c, 0, -1.4, -2.25, start), w = Math.abs(pz(c, .9, 0, -2.25, start)[0] - pz(c, -.9, 0, -2.25, start)[0]);
-      const y0 = pz(c, 0, 0, -2.25, start)[1]; g.fillStyle = `rgba(255,46,66,${.1 * a})`;
-      for (const f of [-.42, .3]) { g.fillRect(t[0] + w * f, y0, w * .12, (b[1] - y0) * .5); g.fillRect(t[0] + w * f, y0, w * .12, b[1] - y0); } });
+      const y0 = pz(c, 0, 0, -2.25, start)[1], r = b[1] - y0;
+      for (const f of [-.36, .36]) { g.save(); g.translate(t[0] + w * f, y0); g.scale(w * .13 / r, 1); const k = g.createRadialGradient(0, 0, 0, 0, 0, r); k.addColorStop(0, `rgba(255,46,66,${.42 * a})`); k.addColorStop(.4, `rgba(255,46,66,${.15 * a})`); k.addColorStop(1, 'rgba(255,46,66,0)'); g.fillStyle = k; g.fillRect(-r, 0, r * 2, r); g.restore(); } }); // each tail light as a soft streak
     parkedCars.forEach(c => { if (!c.glow) return; const z = start + c.z; if (z < zA + 3) return; const a = 1 - fogA(z);
       const p = pz(c, 0, 0, 0, start), r = F / z * 2.7, ug = g.createRadialGradient(0, 0, r * .25, 0, 0, r); ug.addColorStop(0, hexA(c.glow, .6 * a)); ug.addColorStop(.5, hexA(c.glow, .26 * a)); ug.addColorStop(1, hexA(c.glow, 0));
       g.save(); g.translate(p[0], p[1]); g.scale(1, Math.min(.5, CAMH / z * 1.7)); g.fillStyle = ug; g.fillRect(-r, -r, r * 2, r * 2); g.restore(); });
@@ -2749,75 +2626,40 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   }
   function addPlazaItems(items) {
     const pe = plaza.end, start = pe - PD;
-    items.push({ z: pe + .5, t: 'p', o: now => drawPlazaWalls(pe, start, now) });
+    items.push({ z: pe + .5, t: 'p', o: now => drawFarSide(pe, now) }); plazaHouses.forEach(b => { if (b.z + b.depth > NEAR) addHouse(items, b); });
     kiosks.forEach(kk => { const z = start + kk.z; if (z > NEAR + 2) items.push({ z: z + 1, t: 'p', o: now => drawKiosk(kk, start, now) }); });
-    planters.forEach(pl => { const z = start + pl.z; if (z > NEAR + 2) items.push({ z: z + pl.d / 2, t: 'p', o: () => drawPlanter(pl, start) }); });
+    planters.forEach(pl => { const z = start + pl.z; if (z > NEAR + 2) { items.push({ z: z + pl.d / 2, t: 'p', o: () => drawBox({ x: pl.x, z: pl.z, h: 0 }, start, pl.w, pl.d, 0, .5, [58, 55, 54], { top: .5 }) }); if (SP.tree) items.push({ z, t: 'q', s: SP.tree, x: pl.x, y: .5, k: .86 }); } });
     parkedCars.forEach(c => { const z = start + c.z; if (z > NEAR - 2.4) items.push({ z: z + 1.4, t: 'p', o: () => drawParked(c, start) }); });
     if (start + PD - 1 > NEAR + 2) items.push({ z: start + PD - 1, t: 'p', o: () => drawVending(start) });
   }
-  function drawPlazaWalls(pe, start, now) {
-    const zA = Math.max(NEAR + .05, start), H2 = 22;
-    for (const side of [-1, 1]) {
-      const x = side * PW;
-      if (pe > zA) { // side facade facing into the square, upper floors with windows
-        g.fillStyle = mixFog(32, 31, 38, fogA((zA + pe) / 2)); quad([P(x, 0, zA), P(x, H2, zA), P(x, H2, pe), P(x, 0, pe)]);
-        let wi = side < 0 ? 0 : 120;
-        for (let y = 6.2; y < H2 - 1; y += 2.2) for (let z = Math.max(zA, start + 2); z < pe - 1; z += 2.4) {
-          const c = plazaWin[wi++ % 240]; if (!c) continue;
-          g.fillStyle = hexA(c, .42 * (1 - fogA(z))); quad([P(x, y, z), P(x, y + 1.1, z), P(x, y + 1.1, z + 1.3), P(x, y, z + 1.3)]);
-        }
-        // a ledge between the shops and the flats above
-        g.fillStyle = mixFog(34, 33, 36, fogA((zA + pe) / 2)); quad([P(x, 5.1, zA), P(x, 5.5, zA), P(x, 5.5, pe), P(x, 5.1, pe)]);
-        shops.filter(sh => sh.side === side).forEach(sh => drawShop(sh, x, start, zA, now));
-      }
-      // far wall that closes the square, with the exit in the middle
-      if (pe > NEAR + .5) {
-        const a = fogA(pe), xi = side < 0 ? mart.x2 : bar.x1;
-        g.fillStyle = mixFog(32, 31, 38, a);
-        quad([P(xi, 0, pe), P(xi, H2 + 4, pe), P(x, H2 + 4, pe), P(x, 0, pe)]);
-        let wi = side < 0 ? 60 : 180;
-        for (let y = 6.2; y < H2 + 3; y += 2.2) for (let xx = Math.abs(xi) + 1; xx < PW - 1; xx += 2) {
-          const c = plazaWin[wi++ % 240]; if (!c) continue;
-          g.fillStyle = hexA(c, .42 * (1 - a)); quad([P(side * xx, y, pe), P(side * xx, y + 1.1, pe), P(side * (xx + 1.1), y + 1.1, pe), P(side * (xx + 1.1), y, pe)]);
-        }
-        drawFarShop(side < 0 ? mart : bar, pe, side < 0, now);
-      }
-    }
-    if (pe > NEAR + 2) drawBoardSign(pe);
-  }
-  function drawShop(sh, x, start, zA, now) { // glass shopfront, door, canopy, sign box, maybe a blade sign
-    const z1 = Math.max(zA, start + sh.a), z2 = start + sh.a + sh.len; if (z2 <= z1 + .2) return;
-    const a = 1 - fogA((z1 + z2) / 2), s = -Math.sign(x);
-    const Q = (y0, y1, za, zb, f) => { g.fillStyle = f; quad([P(x, y0, za), P(x, y1, za), P(x, y1, zb), P(x, y0, zb)]); };
-    if (sh.shut) { // roller shutter pulled down for the night, with a little light leaking under it
-      Q(0, 3, z1, z2, mixFog(46, 46, 50, 1 - a));
-      g.strokeStyle = `rgba(0,0,0,${.35 * a})`; g.lineWidth = 1; g.beginPath();
-      for (let y = .25; y < 3; y += .25) { const p = P(x, y, z1), q = P(x, y, z2); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); } g.stroke();
-      Q(0, .08, z1, z2, hexA(sh.glass, .5 * a));
-    } else {
-      // warm room behind the glass, then shelves, people inside, and the window frames
-      Q(0, 3, z1, z2, hexA(sh.glass, .9 * a)); Q(0, 1, z1, z2, `rgba(40,24,18,${.3 * a})`); // lit room, a little darker low down
-      for (const y of [.9, 1.7]) Q(y, y + .12, z1 + .3, z2 - .3, `rgba(40,28,22,${.45 * a})`);
-      g.fillStyle = `rgba(14,14,16,${.85 * a})`;
-      for (let zz = start + sh.a; zz <= z2 + .01; zz += sh.len / 4) { if (zz < z1) continue; const p = P(x, 0, zz), q = P(x, 3, zz); g.fillRect(p[0] - .5, q[1], Math.max(1, Math.abs(P(x, 0, zz + .12)[0] - p[0])), p[1] - q[1]); }
-      const dz = start + sh.a + sh.len * .7; if (dz > z1) Q(0, 2.4, dz, Math.min(z2, dz + 1.3), `rgba(20,16,14,${.75 * a})`); // door
-    }
-    // canopy over the pavement: lit underside, dark top edge
-    const cz1 = z1, cz2 = z2, xo = x + s * 1.5;
-    g.fillStyle = hexA(sh.color, (sh.shut ? .12 : .32) * a); quad([P(x, 3.15, cz1), P(xo, 2.95, cz1), P(xo, 2.95, cz2), P(x, 3.15, cz2)]);
-    g.fillStyle = mixFog(16, 16, 18, 1 - a); quad([P(xo, 2.95, cz1), P(xo, 2.75, cz1), P(xo, 2.75, cz2), P(xo, 2.95, cz2)]);
-    // sign box with neon lettering
-    Q(3.4, 4.8, z1, z2, `rgba(10,10,11,${.95 * a})`);
-    const m = P(x, 4.1, (z1 + z2) / 2), top = P(x, 4.8, (z1 + z2) / 2), fs = (m[1] - top[1]) * 1.45;
-    const flick = sh.shut && Math.sin(now / 170 + sh.a) > .93 ? .3 : 1;
-    if (fs > 4 && z2 - z1 > 3) { g.font = `700 ${fs}px ${CJK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; neonText(sh.word, m[0], m[1], fs, sh.color, .95 * a * flick, Math.abs(P(x, 4.1, z2)[0] - P(x, 4.1, z1)[0]) * .9); g.textBaseline = 'alphabetic'; }
+  // the houses that close the far end of the square stand above the mart and the bar, either side of the exit
+  const farHouses = [['mint', mart.x1, 3.8], ['math', mart.x1 + 3.8, 3.9], ['teal', mart.x1 + 7.7, 3.7], ['repair', bar.x1, 4.1], ['pharm', bar.x1 + 4.1, 4.1]];
+  function drawFarSide(pe, now) {
+    if (pe <= NEAR + .5) return; const a = fogA(pe), put = (l, x, w, y, h, z) => { const p = P(x, y + h, z), q = P(x + w, y, z); g.drawImage(level(l, q[1] - p[1]), p[0], p[1], q[0] - p[0], q[1] - p[1]); };
+    for (const [id, x, w] of farHouses) { const d = HOUSES[id], y0 = 4.6 - d.g, k = rgbOf(d.wall), age = d.t0 ? Math.min(1, (performance.now() - d.t0) / 500) : 0; // raised so their first floor starts above the shop signs
+      if (age < 1) { g.fillStyle = mixFog(k[0] * .32, k[1] * .32, k[2] * .36, a); quad([P(x, 0, pe), P(x, y0 + d.h, pe), P(x + w, y0 + d.h, pe), P(x + w, 0, pe)]); }
+      if (!age) continue; g.globalAlpha = age; put(d.tex, x, w, y0, d.HT, pe); g.globalAlpha = 1; g.fillStyle = `rgba(${HAZE},${a})`; quad([P(x, 0, pe), P(x, y0 + d.h, pe), P(x + w, y0 + d.h, pe), P(x + w, 0, pe)]);
+      g.globalAlpha = age * (1 - a); for (const q of d.bal) if (q.i) { const y = y0 + d.fy[q.i], z = pe - .9; g.fillStyle = shd(d.trim, .3); if (z > NEAR) { quad([P(x + .1, y - .16, z), P(x + w - .1, y - .16, z), P(x + w - .1, y + .04, z), P(x + .1, y + .04, z)]); put(q.m, x, w, y, q.h, z); } } g.globalAlpha = 1; }
+    drawFarShop(mart, pe, true, now); drawFarShop(bar, pe, false, now); if (pe > NEAR + 2) drawBoardSign(pe);
   }
   function drawFarShop(f, z, isMart, now) { // the mart and the bar on the far wall, either side of the exit
     const a = 1 - fogA(z); if (z < NEAR + 2) return;
     const Q = (x1, x2, y0, y1, fill) => { g.fillStyle = fill; quad([P(x1, y0, z), P(x2, y0, z), P(x2, y1, z), P(x1, y1, z)]); };
-    const glass = isMart ? '#dff2ff' : '#ffc890';
-    Q(f.x1 + 1, f.x2 - .6, 0, 3.2, hexA(glass, .9 * a));
-    for (let x = f.x1 + 1.6; x < f.x2 - 1; x += 1.4) Q(x, x + .9, .2, .95 + (x * 7 % 3) * .12, `rgba(${isMart ? '60,80,110' : '80,40,26'},${.5 * a})`); // shelves or bar stools inside
+    const L = f.x1 + 1, R = f.x2 - .6, c = (h, k = 1) => { const q = rgbOf(h); return mixFog(q[0] * k, q[1] * k, q[2] * k, 1 - a); };
+    Q(f.x1, f.x2, 0, 4.6, mixFog(30, 30, 34, 1 - a));
+    if (isMart) { // a bright shop: tube lights, stocked shelves, drinks fridges along the back
+      Q(L, R, 0, 3.2, c('#c9dcdf')); Q(L, R, 2.75, 3.2, c('#9fb6bb')); for (let x = L + .5; x < R - 1.2; x += 2.1) Q(x, x + 1.3, 2.88, 2.98, c('#fbfdf6'));
+      const n = 7, w = (R - L - .3) / n; for (let k = 0; k < n; k++) { const x = L + .15 + k * w, ice = k > 4; Q(x, x + w - .12, .25, 2.5, c(ice ? '#e7f4f2' : '#7f8f8c'));
+        for (let q = 0; q < 4; q++) { const y = .42 + q * .52; Q(x + .05, x + w - .17, y - .06, y, c('#4d5a5a')); for (let m = 0; m < 5; m++) { const u = x + .1 + m * (w - .3) / 5, h = .2 + ((k * 5 + q * 3 + m * 7) % 5) * .04; Q(u, u + (w - .3) / 5 - .03, y, y + h, c(['#b8433a', '#d9a23c', '#3f7d5a', '#e6e0cc', '#386a94', '#c96f3a'][(k * 3 + q * 5 + (m >> 1)) % 6])); } } }
+      Q(L, R, 0, .22, c('#7d8b88')); }
+    else { // a small cafe: brick back wall, shelf of tins, counter with a menu board, three low lamps
+      Q(L, R, 0, 3.2, c('#a4683f')); Q(L, R, 0, 1.15, c('#5a3626')); Q(L, R, 1.15, 1.2, c('#2f1d17')); const w = R - L;
+      Q(L + w * .06, L + w * .34, 1.5, 2.55, c('#24332c')); for (let q = 0; q < 4; q++) Q(L + w * .09, L + w * (.2 + (q * 5 % 3) * .045), 2.32 - q * .2, 2.38 - q * .2, c('#d8cfae'));
+      for (const y of [1.75, 2.25]) { Q(L + w * .42, L + w * .94, y - .06, y, c('#2f1d17')); for (let m = 0; m < 9; m++) { const u = L + w * (.435 + m * .056); Q(u, u + w * .036, y, y + .2 + (m * 7 % 4) * .035, c(['#e4d3a6', '#7c3b2a', '#c98a3e', '#4d6b57', '#e4d3a6'][(m + (y > 2 ? 2 : 0)) % 5])); } }
+      Q(L + w * .4, L + w * .96, 0, .98, c('#3b241b')); Q(L + w * .38, L + w * .98, .98, 1.08, c('#c79055')); Q(L + w * .52, L + w * .62, 1.08, 1.5, c('#99a19b')); Q(L + w * .54, L + w * .6, 1.2, 1.32, c('#2b2b2d'));
+      for (const u of [.08, .2, .32]) { Q(L + w * u, L + w * (u + .07), .5, .57, c('#24170f')); Q(L + w * (u + .028), L + w * (u + .042), 0, .5, c('#24170f')); }
+      for (const u of [.16, .5, .84]) { const x = L + w * u; Q(x - .015, x + .015, 2.75, 3.2, c('#1c1512')); g.fillStyle = c('#1f3a35'); quad([P(x - .09, 2.78, z), P(x + .09, 2.78, z), P(x + .3, 2.55, z), P(x - .3, 2.55, z)]); Q(x - .2, x + .2, 2.48, 2.55, c('#fff0c4'));
+        const p = P(x, 2.5, z), r = Math.abs(P(x + 1.5, 2.5, z)[0] - p[0]), k = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r); k.addColorStop(0, `rgba(255,216,150,${.5 * a})`); k.addColorStop(1, 'rgba(255,216,150,0)'); g.fillStyle = k; g.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); } }
     for (let x = f.x1 + 1; x <= f.x2 - .5; x += (f.x2 - f.x1 - 1.6) / 5) Q(x, x + .1, 0, 3.2, `rgba(14,14,16,${.85 * a})`);
     Q(f.x1, f.x2, 3.3, 4.6, `rgba(10,10,11,${.96 * a})`);
     if (isMart) { // the long cyan strip that lights the whole square
@@ -2837,45 +2679,30 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       });
     }
   }
-  function drawKiosk(kk, start, now) { // food stall: dark body, lit serving window towards the lane, awning, neon name
+  function drawKiosk(kk, start, now) { // food stall: a painted cart with a lit counter towards the lane, a name board and an awning
     const s = -Math.sign(kk.x), face = s > 0 ? 'right' : 'left', o = { x: kk.x, z: kk.z, h: 0 };
     drawBox(o, start, kk.w, kk.d, 0, 2.5, [34, 30, 28], null, (name, pts, a) => {
-      if (name === face) {
-        g.fillStyle = hexA('#ffd59a', .95 * (1 - a)); quad(onFace(pts, .12, .88, .45, .9));
-        g.fillStyle = `rgba(60,36,24,${.6 * (1 - a)})`; quad(onFace(pts, .12, .88, .45, .52)); // counter
-        g.fillStyle = hexA(kk.color, .55 * (1 - a)); quad(onFace(pts, 0, 1, .92, 1)); // painted awning edge
-      }
+      if (name !== face) return; const k = 1 - a, c = (h, m = 1) => { const q = rgbOf(h); return mixFog(q[0] * m, q[1] * m, q[2] * m, a); }, R = (u0, u1, v0, v1, h, m) => { g.fillStyle = c(h, m); quad(onFace(pts, u0, u1, v0, v1)); };
+      R(.04, .96, .06, .4, kk.paint); for (let i = 0; i < 9; i++) R(.06 + i * .1, .065 + i * .1, .06, .4, kk.paint, .7); // boarded front
+      R(.06, .94, .43, .82, '#e2a95e'); R(.06, .94, .66, .82, '#c98d48'); R(.1, .9, .6, .615, '#6b4227');
+      for (let i = 0; i < 10; i++) R(.12 + i * .078, .165 + i * .078, .615, .675 + (i * 7 % 4) * .012, ['#e9dfc3', '#8d3a2b', '#3f6b58', '#d9a23c'][i % 4]); // jars on the back shelf
+      R(.14, .3, .43, .55, '#b9c0bd'); R(.17, .27, .55, .57, '#8a918f'); R(.55, .84, .43, .5, '#f1e6cb'); R(.55, .84, .5, .515, '#9aa7a2'); // the stock pot and a glass case
+      R(.03, .97, .4, .435, '#6f7674'); R(0, 1, .84, 1, kk.color, .8); R(0, 1, .84, .855, kk.color, .5);
+      const A = onFace(pts, 0, 1, .845, .995), w = Math.hypot(A[1][0] - A[0][0], A[1][1] - A[0][1]); if (w > 14) { const [bl, br, tr, tl] = A; g.save(); g.transform((tr[0] - tl[0]) / 100, (tr[1] - tl[1]) / 100, (bl[0] - tl[0]) / 14, (bl[1] - tl[1]) / 14, tl[0], tl[1]); g.globalAlpha = k; g.fillStyle = kk.ink; g.font = `700 11px ${CJK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(kk.word, 50, 7.6, 90); g.restore(); }
     });
+    const x0 = kk.x + s * kk.w / 2, x1 = x0 + s * 1.15, n = 10; for (let i = 0; i < n; i++) { const z0 = start + kk.z + kk.d / 2 - kk.d * i / n, z1 = z0 - kk.d / n; if (z1 < NEAR + .3) break; const c = rgbOf(i % 2 ? '#d9cdb0' : kk.color), f = fogA(z0); // the awning
+      g.fillStyle = mixFog(c[0] * .8, c[1] * .72, c[2] * .66, f); quad([P(x0, 2.14, z0), P(x1, 1.82, z0), P(x1, 1.82, z1), P(x0, 2.14, z1)]); g.fillStyle = mixFog(c[0] * .5, c[1] * .46, c[2] * .44, f); quad([P(x1, 1.82, z0), P(x1, 1.66, z0), P(x1, 1.66, z1), P(x1, 1.82, z1)]); }
     for (let i = 0; i < 3; i++) { // stools in front of the counter
       const x = kk.x + s * (kk.w / 2 + .5), z = start + kk.z - .9 + i * .9; if (z < NEAR + 1) continue;
       const a = 1 - fogA(z), b = P(x, 0, z), t = P(x, .75, z), w = Math.max(1, Math.abs(P(x + .2, 0, z)[0] - b[0]));
       g.fillStyle = `rgba(10,10,12,${a})`; g.fillRect(b[0] - w * .2, t[1], w * .4, b[1] - t[1]); g.fillRect(b[0] - w, t[1], w * 2, Math.max(1, w * .35));
     }
   }
-  function drawPlanter(pl, start) { // concrete planter, a thin leaning trunk with a few limbs, and a ragged crown lit from below by the shops
-    const seen = drawBox({ x: pl.x, z: pl.z, h: 0 }, start, pl.w, pl.d, 0, .5, [48, 47, 48], { top: .5 });
-    if (!seen) return;
-    const z = start + pl.z, a = 1 - fogA(z), fa = fogA(z), u = Math.abs(P(pl.x + 1, 0, z)[0] - P(pl.x, 0, z)[0]);
-    const T = (dx, dy) => P(pl.x + dx + pl.lean * dy / 6, dy, z);
-    const b0 = T(0, .5), b1 = T(0, 5.4);
-    g.fillStyle = mixFog(20, 17, 15, fa); g.beginPath(); // trunk, wider at the base
-    g.moveTo(b0[0] - u * .11, b0[1]); g.lineTo(b1[0] - u * .05, b1[1]); g.lineTo(b1[0] + u * .05, b1[1]); g.lineTo(b0[0] + u * .11, b0[1]); g.fill();
-    g.strokeStyle = mixFog(20, 17, 15, fa); g.lineCap = 'round';
-    pl.branches.forEach(([dx, dy]) => { const q = T(dx, dy); g.lineWidth = Math.max(1, u * .05); g.beginPath(); g.moveTo(b1[0], b1[1]); g.lineTo(q[0], q[1]); g.stroke(); });
-    pl.clumps.forEach(c => { // each clump a ragged blob; lower ones catch more shop light
-      const m = T(c.dx, c.dy), R = c.r * u, low = Math.max(0, Math.min(1, (6.9 - c.dy) / 1.4));
-      g.fillStyle = mixFog(14 + low * 22, 22 + low * 20, 18 + low * 10, fa);
-      g.beginPath(); c.pts.forEach((k, i) => { const t = i / c.pts.length * 6.283; const x = m[0] + Math.cos(t) * R * k, y = m[1] + Math.sin(t) * R * k * .8; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.fill();
-    });
-    g.fillStyle = `rgba(214,161,92,${.5 * a})`; // a worn painted kerb line along the planter's top
-    if (seen.top) { const t = seen.top; g.beginPath(); g.moveTo(t[0][0], t[0][1]); for (let i = 1; i < 4; i++) g.lineTo(t[i][0], t[i][1]); g.closePath(); g.strokeStyle = `rgba(170,140,96,${.45 * a})`; g.lineWidth = 1; g.stroke(); }
-  }
-  function roundRect(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
   addEventListener('resize', resize);
   resize(); layoutDash(); addEventListener('resize', layoutDash); addEventListener('load', layoutDash);
   // fetch the sign font (with its Vietnamese letters) early; the font stylesheet loads without blocking, so ask again once it's in
-  const signFont = () => { if (document.fonts && document.fonts.load) document.fonts.load(`700 20px ${CJK}`, CN.join('') + EN.join('')).catch(() => {}); };
+  const signFont = () => { if (document.fonts && document.fonts.load) document.fonts.load(`700 20px ${CJK}`, [...Object.values(HOUSES).map(d => (d.board ? d.board.t : '') + (d.neon || d.neonV ? (d.neon || d.neonV).t : '')), mart.word, bar.word, ...kiosks.map(k => k.word)].join('')).catch(() => {}); };
   const fontCss = document.querySelector('link[href*="fonts.googleapis.com/css2"]'); signFont();
   if (fontCss) { if (fontCss.rel === 'stylesheet' && fontCss.sheet) signFont(); fontCss.addEventListener('load', () => setTimeout(signFont, 0)); }
   // the web fonts load without holding up the first paint, so once the sign font arrives, redraw the cached signs (once, however many files it comes in)
