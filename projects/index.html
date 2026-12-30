@@ -348,12 +348,12 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   <section class="wrap project" id="site" aria-labelledby="site-h">
     <div class="sign"><span class="exit">Project 03</span><span class="to">Night drive</span><span class="vn">Sài Gòn</span></div>
     <h2 id="site-h">A late-night drive through Saigon.</h2>
-    <p class="lede">My home page. You scroll to drive through a rainy neon city, and each exit is a part of my story. After the last one, you can take the wheel.</p>
+    <p class="lede">My home page. You scroll to drive down a rainy Saigon street at night, and each exit is a part of my story. After the last one, you can take the wheel.</p>
 
     <div class="demo">
       <div class="demo-head"><span class="eyebrow">Demo</span><small>gregorytruong.com</small></div>
       <div class="shots">
-        <figure><img src="img/night-drive.jpg" width="1440" height="860" loading="lazy" alt="The home page: a first-person view from a car cabin at night, driving down a rainy street lined with Vietnamese neon signs, with an exit sign and the About panel"><figcaption>Scrolling drives the car. Each exit sign is a chapter.</figcaption></figure>
+        <figure><img src="img/night-drive.jpg" width="1440" height="860" loading="lazy" alt="The home page: a first-person view from a car cabin at night, driving down a rainy street of narrow Saigon tube houses with lit shops and balconies, with an exit sign and the About panel"><figcaption>Scrolling drives the car. Each exit sign is a chapter.</figcaption></figure>
         <figure><img src="img/night-drive-game.jpg" width="1440" height="860" loading="lazy" alt="The driving game at the end of the site, weaving between cars with a score and near-miss counter"><figcaption>The driving game at the end, with near-miss bonuses.</figcaption></figure>
       </div>
       <div class="demo-foot"><p>Runs best on a laptop or desktop. Sound is off until you turn it on.</p><a class="btn" href="../">Take the drive</a></div>
@@ -361,11 +361,12 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 
     <div class="body">
       <div class="copy">
-        <div><h3>What it does</h3><p>Everything you see is drawn frame by frame on an HTML canvas: the road, towers, traffic, rain and the Vietnamese neon signs. How fast you scroll sets how fast you drive. The cabin has a working dashboard with a speedometer, a route screen, four music stations, and ambient light and leather colours you can change. The last exit turns into a driving game with a saved best score.</p></div>
+        <div><h3>What it does</h3><p>Everything you see is drawn frame by frame on an HTML canvas: the road, sixteen different tube houses, the shops, traffic and rain. How fast you scroll sets how fast you drive. The cabin has a working dashboard with a speedometer, a route screen, four music stations, and ambient light and leather colours you can change. The last exit turns into a driving game with a saved best score.</p></div>
         <div><h3>Why I built it</h3><p>I wanted a site that felt like me instead of a template. Cars and late drives are a big part of that, and Saigon is personal to me, so the city is Saigon at night. It was also a good excuse to put the math I'm studying into something you can see.</p></div>
         <div><h3>How it works</h3>
           <ul>
             <li>No 3D engine. Every point is projected with a single perspective division, and the road bends using a second-order Taylor approximation of a circle.</li>
+            <li>Each house is painted once as a flat drawing, then stood along the street in thin upright slivers, so shop signs and shutters keep the right perspective.</li>
             <li>Steering follows two sine waves whose frequencies differ by the golden ratio squared. That ratio is irrational, so the same stretch of road never comes back.</li>
             <li>The music and engine sounds are synthesized live with the Web Audio API. There are no audio files.</li>
             <li>One HTML file, no frameworks, no build step. It respects the reduced-motion setting and has a Motion switch.</li>
