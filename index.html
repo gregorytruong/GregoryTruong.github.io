@@ -79,7 +79,6 @@ a { color: var(--ambient); }
   .mono-badge { font-size: 12px; letter-spacing: .1em; }
 }
 @media (max-width: 400px) { .mono-badge { display: none; } .topbar { justify-content: flex-end; } }
-.calm .stars i.tw, .calm .stars .shoot { animation: none; }
 .calm .stars .shoot { display: none; }
 .calm .js .reveal, .calm.js .reveal { transform: none; transition: none; }
 
@@ -122,10 +121,7 @@ a { color: var(--ambient); }
 .mirror::after { content: ""; position: absolute; inset: 14px 0 0; border-radius: 10px 10px 26px 26px / 10px 10px 34px 34px; background: linear-gradient(165deg, rgba(255,255,255,.07), rgba(255,255,255,0) 38%); }
 .stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #f2efe6; }
 .stars i.c { background: var(--cabin); }
-.stars i.tw { animation: tw var(--d, 5s) ease-in-out infinite; animation-delay: var(--dl, 0s); }
-.stars .shoot { position: absolute; top: 18%; left: 0; width: 70px; height: 1px; background: #f2efe6; opacity: 0; animation: shoot 16s linear infinite 4s; }
-@keyframes tw { 50% { opacity: .12; } }
-@keyframes shoot { 0% { opacity: 0; transform: translate(10vw, 0) rotate(-8deg); } 1% { opacity: .7; } 4% { opacity: 0; transform: translate(34vw, 28px) rotate(-8deg); } 100% { opacity: 0; } }
+.stars .shoot { position: absolute; top: 18%; left: 0; width: 70px; height: 1px; background: #f2efe6; opacity: 0; }
 
 /* ---------- cockpit: dash, yoke, cluster, centre screen ---------- */
 .cockpit {
@@ -549,7 +545,6 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
 }
 @media (prefers-reduced-motion: reduce) {
   .js .reveal { opacity: 1; transform: none; transition: none; }
-  .stars i.tw, .stars .shoot { animation: none; }
   .stars .shoot { display: none; }
 }
 </style>
@@ -743,7 +738,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       <div class="panel stack reveal">
         <span class="eyebrow">How this site works</span>
         <h2>The math behind the drive</h2>
-        <p>There's no 3D engine here. Every frame is drawn flat on a canvas from five equations. The whole page is one HTML file with no libraries, about 87 KB compressed. The glow and the wet-road reflections both reuse a small copy of each frame.</p>
+        <p>There's no 3D engine here. Every frame is drawn flat on a canvas from five equations. The whole page is one HTML file with no libraries, about 88 KB compressed. The glow and the wet-road reflections both reuse a small copy of each frame.</p>
         <dl class="eqs">
           <div><dt>Perspective</dt><dd class="formula"><i>x</i>&prime; = <i>W</i>/2 + <i>f</i>&thinsp;(<i>x</i> &minus; <i>c</i>)&thinsp;/&thinsp;<i>z</i></dd><dd>Divide every point by its distance <i>z</i>. Far things shrink toward the horizon. That one division is the whole 3D effect.</dd></div>
           <div><dt>Curves</dt><dd class="formula">&Delta;<i>x</i>(<i>z</i>) = 0.0022&thinsp;<i>&kappa;</i>&thinsp;<i>z</i><sup>2</sup></dd><dd>A circle of radius <i>R</i> drifts sideways by about <i>z</i><sup>2</sup>/2<i>R</i> (a second-order Taylor expansion). Shift each slice of road by <i>&kappa;z</i><sup>2</sup> and it bends.</dd></div>
@@ -1052,12 +1047,19 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   }
 
   /* ---------- cabin: starlight roof + ambient and trim keys ---------- */
-  const starsEl = document.getElementById('stars');
+  // the headliner stars are stepped from the street's own loop: as endless CSS animations they made the browser redraw the whole
+  // screen at its full refresh rate for as long as the page was open, parked or not
+  const starsEl = document.getElementById('stars'), twinklers = []; let starT = 0, shootT = 4000;
+  function stars(now) {
+    if (reduce) { if (starT) { starT = 0; for (const s of twinklers) s.el.style.opacity = s.a; } return; }
+    if (now - starT > 160) { starT = now; for (const s of twinklers) s.el.style.opacity = (.12 + (s.a - .12) * (.5 + .5 * Math.cos(now * s.w + s.p))).toFixed(2); }
+    if (now > shootT) { shootT = now + 16000; const sh = starsEl.querySelector('.shoot'); if (sh.animate) sh.animate([{ opacity: 0, transform: 'translate(10vw, 0) rotate(-8deg)' }, { opacity: .7, offset: .25 }, { opacity: 0, transform: 'translate(34vw, 28px) rotate(-8deg)' }], 640); }
+  }
   for (let i = 0, n = innerWidth < 800 ? 40 : 110; i < n; i++) {
     const st = document.createElement('i'), r = Math.random();
     st.style.cssText = `left:${(Math.random() * 100).toFixed(2)}%;top:${(Math.pow(Math.random(), 1.3) * 100).toFixed(1)}%;opacity:${(.25 + Math.random() * .65).toFixed(2)}`;
     if (r < .18) st.className = 'c';
-    if (Math.random() < .2) { st.classList.add('tw'); st.style.setProperty('--d', (3 + Math.random() * 5).toFixed(1) + 's'); st.style.setProperty('--dl', (-Math.random() * 6).toFixed(1) + 's'); }
+    if (Math.random() < .2) twinklers.push({ el: st, a: +st.style.opacity, w: 6.283 / (3000 + Math.random() * 5000), p: Math.random() * 6.283 });
     if (Math.random() < .12) { st.style.width = st.style.height = '3px'; }
     starsEl.append(st);
   }
@@ -1344,12 +1346,12 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   const rnd = (a, b) => a + Math.random() * (b - a);
   // neon lettering: a soft halo, the coloured tube, then a pale hot core. Each word is drawn once
   // into a small cached sprite per colour and size step, then stamped with drawImage (stroking text every frame is slow)
-  const neonCache = new Map();
+  const neonCache = new Map(); let neonPx = 0; const neonClear = () => { neonCache.clear(); neonPx = 0; };
   function neonSprite(t, col, size) {
     const key = t + '|' + col + '|' + size;
     let sp = neonCache.get(key);
-    if (sp) return sp;
-    if (neonCache.size > 600) neonCache.clear();
+    if (sp) { neonCache.delete(key); neonCache.set(key, sp); return sp; } // most recently used last
+    for (const [k, o] of neonCache) { if (neonPx < 4e6) break; neonPx -= o.m.width * o.m.height; o.m.width = 0; neonCache.delete(k); } // about 16 MB of signs at most, oldest out first
     const d = Math.min(2, DPR || 1), pad = Math.ceil(size * .4), m = document.createElement('canvas'), c = m.getContext('2d');
     c.font = `700 ${size}px ${CJK}`;
     const tw = Math.ceil(c.measureText(t).width);
@@ -1361,12 +1363,12 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     c.strokeStyle = hexA(col, .32); c.lineWidth = Math.max(1, size * .1); c.strokeText(t, cx, cy);
     c.fillStyle = hexA(col, .95); c.fillText(t, cx, cy);
     c.fillStyle = 'rgba(255,247,238,.42)'; c.fillText(t, cx, cy);
-    sp = { m, tw, pad, size }; neonCache.set(key, sp);
+    sp = { m, tw, pad, size }; neonCache.set(key, sp); neonPx += m.width * m.height;
     return sp;
   }
   function neonText(t, x, y, fs, col, a, maxW) { // centred on x; y is the middle line unless the caller uses the default baseline
     if (a <= .01 || fs < 2) return;
-    const size = Math.min(160, Math.max(4, Math.round(Math.pow(2, Math.round(Math.log2(fs) * 4) / 4)))), sp = neonSprite(t, col, size);
+    const size = Math.min(160, Math.max(4, Math.round(Math.pow(2, Math.round(Math.log2(fs) * (fs > 24 ? 2 : 4)) / (fs > 24 ? 2 : 4))))), sp = neonSprite(t, col, size);
     let k = fs / size, kx = k;
     if (maxW && sp.tw * k > maxW) kx = maxW / sp.tw;
     if (g.textBaseline === 'alphabetic') y -= fs * .35;
@@ -1549,9 +1551,10 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     { const d = document.querySelector('.cluster .dial'), cr = d && d.getBoundingClientRect(); hudX = cr && cr.width ? cr.left + cr.width / 2 : 0; }
     W = innerWidth; H = innerHeight;
     DPR = Math.min(devicePixelRatio || 1, dprCap, Math.max(1, Math.sqrt(3.2e6 / (W * H)))); // a retina screen paints about 3.2 million pixels at most, so a big window doesn't run the laptop hot
-    cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
-    phone = W < 720; horizon = H * (phone ? .42 : .46); F = Math.max(W, H) * .62;
-    buildSky(); neonCache.clear();
+    phone = W < 720; const dash = phone ? 0 : document.querySelector('.cockpit').offsetHeight, shown = dash ? Math.min(H, H - dash + 30) : H; // the dash hides the rest, so there is no point painting it
+    cv.style.height = dash ? shown + 'px' : ''; cv.width = W * DPR; cv.height = shown * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    horizon = H * (phone ? .42 : .46); F = Math.max(W, H) * .62;
+    buildSky(); neonClear();
   }
 
   // ---------- light: one small copy of each frame with only its bright parts left feeds both the glow and the wet road ----------
@@ -1566,10 +1569,10 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   const b1 = document.createElement('canvas'), b2 = document.createElement('canvas'), b1c = b1.getContext('2d'), b2c = b2.getContext('2d');
   let brightReady = false;
   function grabBright() { // shrink the frame, then multiply it by itself twice: dark walls drop to nothing, neon and lit windows stay
-    const w = Math.max(8, Math.round(W / 4)), h = Math.max(8, Math.round(H / 4)), w2 = w >> 1, h2 = h >> 1;
+    const w = Math.max(8, Math.round(W / 4)), h = Math.max(8, Math.round(H / 4)), w2 = w >> 1, h2 = h >> 1, hs = h * cv.height / (H * DPR); // the canvas can be shorter than the window
     if (b1.width !== w || b1.height !== h) { b1.width = w; b1.height = h; b2.width = w2; b2.height = h2; b1c.imageSmoothingQuality = b2c.imageSmoothingQuality = 'medium'; }
-    b1c.globalCompositeOperation = 'copy'; b1c.drawImage(cv, 0, 0, w, h);
-    b1c.globalCompositeOperation = 'multiply'; b1c.drawImage(b1, 0, 0); b1c.drawImage(cv, 0, 0, w, h);
+    b1c.globalCompositeOperation = 'copy'; b1c.drawImage(cv, 0, 0, w, hs);
+    b1c.globalCompositeOperation = 'multiply'; b1c.drawImage(b1, 0, 0); b1c.drawImage(cv, 0, 0, w, hs);
     b2c.globalCompositeOperation = 'copy'; b2c.drawImage(b1, 0, 0, w2, h2);
     // then mix the glow and the colour grade, all at quarter size: a touch warm, with black lifted to a cool blue-green
     b1c.globalCompositeOperation = 'multiply'; b1c.fillStyle = '#a89c88'; b1c.fillRect(0, 0, b1.width, b1.height);
@@ -1841,7 +1844,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   function stamp(tex, side, x, y0, y1, za, zb, step) {
     const m = level(tex, (y1 - y0) * F / Math.max(NEAR, (za + zb) / 2));
     const n1 = Math.max(NEAR + .15, za, Math.abs(x - CAMX) * F / (W * .5 + 60 + Math.abs(YAW) * F) * .9); if (zb <= n1) return; // starts where the wall comes into frame
-    const X1 = P(x, 0, n1)[0], X2 = P(x, 0, zb)[0], n = Math.max(1, Math.min(400, Math.ceil(Math.abs(X2 - X1) / (step || coarse ? step || 4 : LITE ? 2.6 : za > 45 ? 3 : 2))));
+    const X1 = P(x, 0, n1)[0], X2 = P(x, 0, zb)[0], n = Math.max(1, Math.min(400, Math.ceil(Math.abs(X2 - X1) / (step || coarse ? step || 4 : LITE ? 2.6 : za > 45 ? 4 : 3))));
     let pz = n1, pX = X1;
     for (let i = 1; i <= n; i++) { const z = 1 / (1 / n1 + (1 / zb - 1 / n1) * i / n), X = P(x, 0, z)[0], l = Math.min(pX, X), r = Math.max(pX, X);
       if (r > -4 && l < W + 4) { let u0 = (pz - za) / (zb - za), u1 = (z - za) / (zb - za); if (side > 0) { const t = 1 - u0; u0 = 1 - u1; u1 = t; } const zm = (pz + z) / 2, t = P(x, y1, zm)[1], b = P(x, y0, zm)[1]; g.drawImage(m, u0 * m.width, 0, Math.max(.5, (u1 - u0) * m.width), m.height, l - .35, t, r - l + .7, b - t); }
@@ -2220,7 +2223,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     boardList.replaceChildren(...(d.rows.length ? d.rows.map(row => { const li = document.createElement('li'), n = document.createElement('span'), sc = document.createElement('span');
       n.className = 'nm'; n.textContent = row.name; sc.className = 'sc'; sc.textContent = row.score.toLocaleString('en-US'); li.append(n, sc); if (row.me) li.className = 'me'; return li; })
       : [Object.assign(document.createElement('li'), { className: 'empty', textContent: 'No one yet. Take the wheel and be first.' })]));
-    if (d.you) { boardBest = Math.max(boardBest, d.you.score); ls.set('g2-board-best', boardBest); }
+    const mine = d.rows.find(r => r.me); if (mine && mine.name !== '?') ls.set('g2-name', mine.name); // the owner may have corrected the name
+    if (d.you) { boardBest = d.you.score; ls.set('g2-board-best', boardBest); }
     else if (asked) { boardBest = 0; ls.set('g2-board-best', 0); } // the entry was taken down, so any score can go up again
     boardYou.textContent = d.you ? 'You: #' + d.you.rank : ''; paintBoardSign(d.rows);
     boardEl.hidden = false;
@@ -2492,7 +2496,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       sig.t = Math.max(0, sig.t - dt); const lit = sig.t > 0 && (reduce || (sig.t % .72) > .36);
       if (lit !== sig.lit) { sig.lit = lit; sigEls[sig.side].classList.toggle('on', lit); relayTick(lit); }
     }
-    updateSweep();
+    updateSweep(); stars(now);
     const tr = (travel / 900).toFixed(1); if (tr !== shownTrip) { shownTrip = tr; tripEl.textContent = tr; }
     if (!game.on) updateRoute();
     if (ac && soundOn) { const f = 36 + speed * .9; engA.frequency.setTargetAtTime(f, ac.currentTime, .1); engB.frequency.setTargetAtTime(f * 1.015, ac.currentTime, .1); }
@@ -2542,7 +2546,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       const w = m.c.clientWidth, h = m.c.clientHeight;
       if (!w || !h) continue;
       if (m.c.width !== w || m.c.height !== h) { m.c.width = w; m.c.height = h; }
-      const sw = cv.width * (m.src === 'rear' ? .42 : .2), sh = Math.min(cv.height * .5, sw * h / w);
+      const sw = cv.width * (m.src === 'rear' ? .42 : .2), sh = Math.min(H * DPR * .5, sw * h / w);
       const sx = m.src === 'rear' ? (cv.width - sw) / 2 : m.src === 'l' ? cv.width * .22 : cv.width * .58;
       const sy = horizon * DPR - sh * .45;
       m.x.setTransform(-1, 0, 0, 1, w, 0); m.x.drawImage(cv, sx, sy, sw, sh, 0, 0, w, h);
@@ -2807,7 +2811,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   if (fontCss) { if (fontCss.rel === 'stylesheet' && fontCss.sheet) signFont(); fontCss.addEventListener('load', () => setTimeout(signFont, 0)); }
   // the web fonts load without holding up the first paint, so once the sign font arrives, redraw the cached signs (once, however many files it comes in)
   if (document.fonts && document.fonts.addEventListener) { let fontT = 0;
-    document.fonts.addEventListener('loadingdone', e => { if ([...(e.fontfaces || [])].some(f => /Barlow Condensed/.test(f.family))) { clearTimeout(fontT); fontT = setTimeout(() => { neonCache.clear(); paintBoardSign(); reletter(d => d.board.f === BC); }, 400); } }); }
+    document.fonts.addEventListener('loadingdone', e => { if ([...(e.fontfaces || [])].some(f => /Barlow Condensed/.test(f.family))) { clearTimeout(fontT); fontT = setTimeout(() => { neonClear(); paintBoardSign(); reletter(d => d.board.f === BC); }, 400); } }); }
   requestAnimationFrame(frame);
 })();
 </script>
