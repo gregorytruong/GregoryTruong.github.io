@@ -94,7 +94,7 @@ a { color: var(--ambient); }
 .route a:hover span, .route a:focus-visible span, .route a.on span { visibility: visible; }
 .route a i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--fog); background: var(--night); position: relative; }
 .route a.on { color: var(--ambient); }
-@media (max-width: 1000px) { .route a.on:not(:hover, :focus-visible) span { visibility: hidden; } } /* the panels need the room; the dash names the chapter too */
+@media (max-width: 1150px) { .route a.on:not(:hover, :focus-visible) span { visibility: hidden; } } /* the panels need the room; the dash names the chapter too */
 .route a.on i { border-color: var(--ambient); background: var(--ambient); }
 
 /* ---------- cabin: starlight roof, A-pillars ---------- */
@@ -2236,16 +2236,16 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     try {
       const r = await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: String(run.ticket).split('.')[0], name, ...run }) });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) { if (d.error === 'name' || d.error === 'blocked') { try { localStorage.removeItem('g2-name'); } catch (e) {} } boardPost.hidden = false; boardMsg.className = 'board-msg bad'; boardMsg.textContent = BOARD_ERR[d.error] || 'Something went wrong. Try again later.';
+      if (!r.ok) { if (d.error === 'name' || d.error === 'blocked') { try { localStorage.removeItem('g2-name'); } catch (e) {} } boardPost.hidden = !pendingRun; boardMsg.className = 'board-msg bad'; boardMsg.textContent = BOARD_ERR[d.error] || 'Something went wrong. Try again later.';
         const full = /^(\S+)\s(?:.*\s)?(\p{L})[^\s.]\S*$/u.exec(name); // a full name: offer the first name and initial, ready to post
         if (d.error === 'name' && full) { boardName.value = `${full[1]} ${full[2].toUpperCase()}`; boardMsg.textContent = `Full names stay off the board. Post as ${boardName.value} instead?`; }
-        if (d.error === 'score' || d.error === 'blocked') { setPending(null); boardPost.classList.add('done'); } // nothing left to post, so only the message stays
+        if ((d.error === 'score' || d.error === 'blocked') && pendingRun === run) { setPending(null); boardPost.classList.add('done'); } // nothing left to post, so only the message stays
         return false; }
       ls.set('g2-name', d.name); if (d.id) { deviceId = d.id; ls.set('g2-id', d.id); } boardName.value = d.name; renderBoard(d); if (pendingRun === run) setPending(null);
       boardMsg.className = 'board-msg'; boardMsg.textContent = d.you ? `On the board as ${d.name}: #${d.you.rank}` : 'Posted.';
       setTimeout(() => { if (!pendingRun) boardPost.hidden = true; }, 2600);
       return true;
-    } catch (e) { boardPost.hidden = false; boardMsg.className = 'board-msg bad'; boardMsg.textContent = 'No connection. Try again in a moment.'; return false; }
+    } catch (e) { boardPost.hidden = !pendingRun; boardMsg.className = 'board-msg bad'; boardMsg.textContent = 'No connection. Try again in a moment.'; return false; }
     finally { posting = false; postBtn.removeAttribute('aria-disabled'); if (pendingRun && pendingRun !== run) offerRun(pendingRun); } // a better run finished meanwhile
   }
   // a run that beats this device's best on the board: returning drivers are updated straight away, new ones are asked for a first name
@@ -2308,7 +2308,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   let shownSpeed = -1, shownMode = '', shownYoke = '', shownTrip = '';
 
   // How often to draw. Every frame repaints the whole street, so a 120 Hz screen would double the work and heat up a laptop for nothing:
-  // 60 a second while someone is driving or scrolling, 30 when parked, reading or in another window, 15 once left alone for three minutes.
+  // about 60 a second while someone is driving or scrolling, 30 when parked, reading or in another window, 15 once left alone for three minutes.
   let lastTouch = performance.now();
   for (const t of ['pointerdown', 'pointermove', 'touchmove', 'wheel', 'scroll', 'keydown']) addEventListener(t, () => { lastTouch = performance.now(); }, { passive: true });
   function pace(now) {
