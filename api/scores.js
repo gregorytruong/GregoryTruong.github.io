@@ -6,11 +6,11 @@ const { ready, redis, cleanName, blocked, ticket, checkTicket, visitor, cookieId
 const ID = /^[a-z0-9]{16,40}$/;
 
 async function top(id) {
-  const [flat, rank, mine] = await redis([['ZREVRANGE', 'board', 0, 9, 'WITHSCORES'], ['ZREVRANK', 'board', id || '-'], ['ZSCORE', 'board', id || '-']]);
+  const [flat, rank, mine, myName] = await redis([['ZREVRANGE', 'board', 0, 9, 'WITHSCORES'], ['ZREVRANK', 'board', id || '-'], ['ZSCORE', 'board', id || '-'], ['HGET', 'player:' + (id || '-'), 'name']]);
   const ids = []; for (let i = 0; i < flat.length; i += 2) ids.push([flat[i], Math.floor(+flat[i + 1])]);
   const names = ids.length ? await redis(ids.map(([pid]) => ['HGET', 'player:' + pid, 'name'])) : [];
   const rows = ids.map(([pid, score], i) => ({ name: names[i] || '?', score, me: !!id && pid === id }));
-  return { rows, you: rank === null || rank === undefined ? null : { rank: rank + 1, score: Math.floor(+mine) } };
+  return { rows, you: rank === null || rank === undefined ? null : { rank: rank + 1, score: Math.floor(+mine), name: myName } };
 }
 
 async function limit(key, max, secs) {
@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
       return send(res, 200, { ticket: ticket(pageId) });
     }
 
-    const name = cleanName(b.name);
+    let name = cleanName(b.name);
     const score = Math.floor(+b.score), t = +b.t, near = Math.floor(+b.near);
     if (!name || blocked(name)) return send(res, 400, { error: 'name' });
     // a run has to be possible: points build with distance (at most ~48 a second at top speed), each near miss is worth
@@ -51,6 +51,8 @@ module.exports = async (req, res) => {
 
     if (await limit('rl:' + who, 15, 3600)) return send(res, 429, { error: 'slow' }); // 15 posts an hour per visitor
 
+    // a returning driver's next best is sent without asking, so it goes up under the name on the board now: the owner may have corrected it
+    if (b.auto === true) { const [own] = await redis([['HGET', 'player:' + pageId, 'name']]); if (own) name = own; }
     const lname = name.toLowerCase();
     // a page that has forgotten its id gets its old entry back, but only under the name on it: someone else at the same computer starts their own
     const kept = cookieId(req), [keptName] = kept ? await redis([['HGET', 'player:' + kept, 'name']]) : [null];

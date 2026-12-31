@@ -1350,8 +1350,9 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   function neonSprite(t, col, size) {
     const key = t + '|' + col + '|' + size;
     let sp = neonCache.get(key);
-    if (sp) { neonCache.delete(key); neonCache.set(key, sp); return sp; } // most recently used last
-    for (const [k, o] of neonCache) { if (neonPx < 4e6) break; neonPx -= o.m.width * o.m.height; o.m.width = 0; neonCache.delete(k); } // about 16 MB of signs at most, oldest out first
+    const t0 = performance.now();
+    if (sp) { sp.at = t0; neonCache.delete(key); neonCache.set(key, sp); return sp; } // most recently used last
+    for (const [k, o] of neonCache) { if (neonPx < 4e6 || t0 - o.at < 2000) break; neonPx -= o.m.width * o.m.height; o.m.width = 0; neonCache.delete(k); } // past about 16 MB, signs not seen for two seconds go
     const d = Math.min(2, DPR || 1), pad = Math.ceil(size * .4), m = document.createElement('canvas'), c = m.getContext('2d');
     c.font = `700 ${size}px ${CJK}`;
     const tw = Math.ceil(c.measureText(t).width);
@@ -1363,7 +1364,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     c.strokeStyle = hexA(col, .32); c.lineWidth = Math.max(1, size * .1); c.strokeText(t, cx, cy);
     c.fillStyle = hexA(col, .95); c.fillText(t, cx, cy);
     c.fillStyle = 'rgba(255,247,238,.42)'; c.fillText(t, cx, cy);
-    sp = { m, tw, pad, size }; neonCache.set(key, sp); neonPx += m.width * m.height;
+    sp = { m, tw, pad, size, at: t0 }; neonCache.set(key, sp); neonPx += m.width * m.height;
     return sp;
   }
   function neonText(t, x, y, fs, col, a, maxW) { // centred on x; y is the middle line unless the caller uses the default baseline
@@ -2223,8 +2224,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     boardList.replaceChildren(...(d.rows.length ? d.rows.map(row => { const li = document.createElement('li'), n = document.createElement('span'), sc = document.createElement('span');
       n.className = 'nm'; n.textContent = row.name; sc.className = 'sc'; sc.textContent = row.score.toLocaleString('en-US'); li.append(n, sc); if (row.me) li.className = 'me'; return li; })
       : [Object.assign(document.createElement('li'), { className: 'empty', textContent: 'No one yet. Take the wheel and be first.' })]));
-    const mine = d.rows.find(r => r.me); if (mine && mine.name !== '?') ls.set('g2-name', mine.name); // the owner may have corrected the name
-    if (d.you) { boardBest = d.you.score; ls.set('g2-board-best', boardBest); }
+    if (d.you) { if (d.you.name) ls.set('g2-name', d.you.name); // the owner may have corrected it
+      boardBest = d.you.score; ls.set('g2-board-best', boardBest); }
     else if (asked) { boardBest = 0; ls.set('g2-board-best', 0); } // the entry was taken down, so any score can go up again
     boardYou.textContent = d.you ? 'You: #' + d.you.rank : ''; paintBoardSign(d.rows);
     boardEl.hidden = false;
@@ -2234,11 +2235,11 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     try { const asked = !!ls.get('g2-name'), r = await fetch('/api/scores' + (asked ? '?id=' + deviceId : '')); if (!r.ok) return; renderBoard(await r.json(), asked); boardLoaded = true; const kept = !pendingRun && keptRun(); if (kept) offerRun(kept); } catch (e) { /* no board offline or on a plain file */ }
   }
   const BOARD_ERR = { name: "That name isn't allowed. Use your first name, letters only.", taken: 'That name is taken. Add your last initial, like Alex K.', score: "That run couldn't be counted.", slow: 'Too many tries. Give it a few minutes.', blocked: "This device can't post to the board." };
-  async function postRun(name) {
+  async function postRun(name, auto) {
     if (posting) return; posting = true; const postBtn = boardPost.querySelector('[type=submit]'); postBtn.setAttribute('aria-disabled', 'true'); const run = pendingRun;
     boardMsg.className = 'board-msg'; boardMsg.textContent = 'Posting...';
     try {
-      const r = await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: String(run.ticket).split('.')[0], name, ...run }) });
+      const r = await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: String(run.ticket).split('.')[0], name, auto, ...run }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { if (d.error === 'name' || d.error === 'blocked') { try { localStorage.removeItem('g2-name'); } catch (e) {} } boardPost.hidden = !pendingRun; boardMsg.className = 'board-msg bad'; boardMsg.textContent = BOARD_ERR[d.error] || 'Something went wrong. Try again later.';
         const full = /^(\S+)\s(?:.*\s)?(\p{L})[^\s.]\S*$/u.exec(name); // a full name: offer the first name and initial, ready to post
@@ -2260,7 +2261,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   function offerRun(run) {
     boardPost.classList.remove('done'); setPending(run); document.getElementById('boardScore').textContent = run.score.toLocaleString('en-US');
     const saved = ls.get('g2-name');
-    if (saved) { boardName.value = saved; boardPost.hidden = false; postRun(saved); }
+    if (saved) { boardName.value = saved; boardPost.hidden = false; postRun(saved, true); }
     else { boardName.value = ''; boardMsg.textContent = ''; boardPost.hidden = false; }
   }
   boardPost.addEventListener('submit', e => { e.preventDefault(); const n = boardName.value.trim(); if (n && pendingRun) postRun(n); });
@@ -2548,7 +2549,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
       if (m.c.width !== w || m.c.height !== h) { m.c.width = w; m.c.height = h; }
       const sw = cv.width * (m.src === 'rear' ? .42 : .2), sh = Math.min(H * DPR * .5, sw * h / w);
       const sx = m.src === 'rear' ? (cv.width - sw) / 2 : m.src === 'l' ? cv.width * .22 : cv.width * .58;
-      const sy = horizon * DPR - sh * .45;
+      const sy = Math.max(0, Math.min(horizon * DPR - sh * .45, cv.height - sh));
       m.x.setTransform(-1, 0, 0, 1, w, 0); m.x.drawImage(cv, sx, sy, sw, sh, 0, 0, w, h);
     }
   }

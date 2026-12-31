@@ -43,7 +43,7 @@
 (() => {
   const $ = id => document.getElementById(id), msg = t => { $('msg').textContent = t; };
   let key = sessionStorage.getItem('g2-admin') || '';
-  const ERR = { name: 'Use a first name, plus an initial if you like. Letters only.', taken: 'That name is already on the board. Remove or rename the other one first.', score: 'The score has to be a whole number.', gone: 'That entry is no longer on the board.', key: 'Wrong password.', slow: 'Too many wrong tries. Locked for an hour.', off: 'The admin password or database is not set up in Vercel yet.' };
+  const ERR = { name: 'Use a first name, plus an initial if you like. Letters only.', taken: 'That name is already on the board. Remove or rename the other one first.', score: 'The score has to be a whole number, 1 or more.', blocked: 'That name is banned or not allowed, so they could not post with it.', gone: 'That entry is no longer on the board.', key: 'Wrong password.', slow: 'Too many wrong tries. Locked for an hour.', off: 'The admin password or database is not set up in Vercel yet.' };
   async function call(body) {
     const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, ...body }) });
     const d = await r.json().catch(() => ({}));
@@ -56,7 +56,7 @@
       const d = await call({ action: 'list' });
       sessionStorage.setItem('g2-admin', key); $('login').hidden = true;
       $('rows').replaceChildren(...d.rows.map((row, i) => {
-        const li = document.createElement('li'), cell = (c, t) => Object.assign(document.createElement('span'), { className: c, textContent: t });
+        const li = document.createElement('li'); li.dataset.id = row.id; const cell = (c, t) => Object.assign(document.createElement('span'), { className: c, textContent: t });
         const rm = Object.assign(document.createElement('button'), { className: 'quiet', type: 'button', textContent: 'Remove' });
         const ban = Object.assign(document.createElement('button'), { className: 'ban', type: 'button', textContent: 'Ban' });
         rm.onclick = () => act('remove', row, 'Remove'); ban.onclick = () => act('ban', row, 'Ban');
@@ -78,8 +78,9 @@
     const f = document.createElement('form'), field = (label, value, more) => Object.assign(document.createElement('input'), { value, ariaLabel: label, required: true, autocomplete: 'off', ...more });
     const name = field('Name', row.name || '', { maxLength: 18 }), score = field('Score', row.score, { inputMode: 'numeric' }), save = Object.assign(document.createElement('button'), { type: 'submit', textContent: 'Save' });
     f.append(name, score, save); li.append(f); name.focus();
+    f.onkeydown = e => { if (e.key === 'Escape') { f.remove(); li.querySelector('button').focus(); } };
     f.onsubmit = async e => { e.preventDefault(); save.disabled = true; const to = Number(score.value.replace(/[,\s]/g, ''));
-      try { await call({ action: 'edit', id: row.id, name: name.value, score: to }); await load(); msg('Saved.'); } catch (x) { save.disabled = false; msg(x.message); } };
+      try { await call({ action: 'edit', id: row.id, name: name.value, score: to }); await load(); msg('Saved.'); [...$('rows').children].find(x => x.dataset.id === row.id)?.querySelector('button').focus(); } catch (x) { save.disabled = false; msg(x.message); } };
   }
   $('login').addEventListener('submit', e => { e.preventDefault(); key = $('key').value; load(); });
   if (key) load();
