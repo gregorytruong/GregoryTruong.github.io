@@ -74,6 +74,16 @@ function visitor(req) {
   return crypto.createHash('sha256').update('g2-board|' + ip + '|' + (TOKEN || '').slice(0, 12)).digest('hex').slice(0, 24);
 }
 
+// ---- returning drivers ----
+// Once a driver is on the board their device keeps its id in a cookie only the server can read. The page's own copy sits in
+// localStorage, which some browsers clear after a week or so, and without an id they could never update their own entry.
+const COOKIE = 'g2-driver';
+function cookieId(req) {
+  const m = /(?:^|;\s*)g2-driver=([a-z0-9]{16,40})(?:;|$)/.exec(String((req.headers && req.headers.cookie) || ''));
+  return m ? m[1] : null;
+}
+const keepId = (res, id) => res.setHeader('Set-Cookie', `${COOKIE}=${id}; Path=/api; Max-Age=34560000; HttpOnly; Secure; SameSite=Strict`);
+
 function send(res, status, body, cache) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -88,4 +98,4 @@ async function readBody(req) {
   try { return JSON.parse(s || '{}'); } catch (e) { return {}; }
 }
 
-module.exports = { ready, redis, cleanName, blocked, ticket, checkTicket, visitor, send, readBody };
+module.exports = { ready, redis, cleanName, blocked, ticket, checkTicket, visitor, cookieId, keepId, send, readBody };
