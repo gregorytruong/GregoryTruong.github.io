@@ -1,7 +1,7 @@
-// POST /api/admin {key, action: 'list' | 'remove' | 'ban', id}
+// POST /api/admin {key, action: 'list' | 'remove' | 'ban' | 'edit', id, name, score}
 // For the site owner only: needs the ADMIN_KEY set in Vercel. Wrong keys are slowed down and limited.
 const crypto = require('crypto');
-const { ready, redis, visitor, send, readBody } = require('./_lib');
+const { ready, redis, cleanName, blocked, visitor, send, readBody } = require('./_lib');
 
 const same = (a, b) => { const x = crypto.createHash('sha256').update(String(a)).digest(), y = crypto.createHash('sha256').update(String(b)).digest(); return crypto.timingSafeEqual(x, y); };
 
@@ -30,6 +30,22 @@ module.exports = async (req, res) => {
       const cmds = [['ZREM', 'board', b.id], ['DEL', 'player:' + b.id]];
       if (name) cmds.push(['HDEL', 'names', name.toLowerCase()]);
       if (b.action === 'ban') { if (name) cmds.push(['SADD', 'banned', name.toLowerCase()]); cmds.push(['SADD', 'bannedIds', b.id]); }
+      await redis(cmds);
+      return send(res, 200, { ok: true });
+    }
+    // correct an entry: the name still has to be a first name (plus an initial) that no one else on the board has
+    if (b.action === 'edit' && typeof b.id === 'string' && /^[a-z0-9]{16,40}$/.test(b.id)) {
+      const name = cleanName(b.name), score = b.score;
+      if (!name) return send(res, 400, { error: 'name' });
+      const [banned] = await redis([['SISMEMBER', 'banned', name.toLowerCase()]]);
+      if (banned || blocked(name)) return send(res, 400, { error: 'blocked' }); // that driver could never post under it again
+      if (!Number.isInteger(score) || score < 1 || score > 1e9) return send(res, 400, { error: 'score' });
+      const [old, on, owner] = await redis([['HGET', 'player:' + b.id, 'name'], ['ZSCORE', 'board', b.id], ['HGET', 'names', name.toLowerCase()]]);
+      if (!old || on === null) return send(res, 404, { error: 'gone' });
+      if (owner && owner !== b.id) return send(res, 409, { error: 'taken' });
+      if (!owner) { const [won] = await redis([['HSETNX', 'names', name.toLowerCase(), b.id]]); if (!won) return send(res, 409, { error: 'taken' }); }
+      const cmds = [['HSET', 'player:' + b.id, 'name', name], ['ZADD', 'board', score, b.id]];
+      if (old.toLowerCase() !== name.toLowerCase()) cmds.push(['HDEL', 'names', old.toLowerCase()]);
       await redis(cmds);
       return send(res, 200, { ok: true });
     }
