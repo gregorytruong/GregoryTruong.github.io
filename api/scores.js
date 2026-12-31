@@ -1,7 +1,7 @@
 // GET  /api/scores[?id=device]                  -> the top 10 (cached briefly), plus where this device stands when an id is given
 // POST /api/scores {action: 'start', id}         -> a run ticket, asked for when a drive starts
 // POST /api/scores {id, name, score, t, near, ticket} -> puts a finished run on the board (if it beats this device's entry)
-const { ready, redis, cleanName, blocked, ticket, checkTicket, visitor, send, readBody } = require('./_lib');
+const { ready, redis, cleanName, blocked, ticket, checkTicket, visitor, cookieId, keepId, send, readBody } = require('./_lib');
 
 const ID = /^[a-z0-9]{16,40}$/;
 
@@ -22,19 +22,19 @@ module.exports = async (req, res) => {
   if (!ready()) return send(res, 503, { error: 'off' });
   try {
     if (req.method === 'GET') {
-      const id = typeof req.query?.id === 'string' && ID.test(req.query.id) ? req.query.id : null;
+      const id = typeof req.query?.id === 'string' && ID.test(req.query.id) ? cookieId(req) || req.query.id : null;
       // the shared top 10 can sit in Vercel's cache for a few seconds, so page views barely touch the database
       return send(res, 200, await top(id), id ? 'no-store' : 'public, max-age=0, s-maxage=10, stale-while-revalidate=30');
     }
     if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return send(res, 405, { error: 'method' }); }
 
     const b = await readBody(req), who = visitor(req);
-    const id = typeof b.id === 'string' && ID.test(b.id) ? b.id : null;
-    if (!id) return send(res, 400, { error: 'bad' });
+    const pageId = typeof b.id === 'string' && ID.test(b.id) ? b.id : null;
+    if (!pageId) return send(res, 400, { error: 'bad' });
 
     if (b.action === 'start') {
       if (await limit('rs:' + who, 120, 3600)) return send(res, 429, { error: 'slow' });
-      return send(res, 200, { ticket: ticket(id) });
+      return send(res, 200, { ticket: ticket(pageId) });
     }
 
     const name = cleanName(b.name);
@@ -44,15 +44,16 @@ module.exports = async (req, res) => {
     // at most 750 (150 x a 5x combo), and traffic can't be passed much faster than one car a second
     if (!(score >= 1 && t >= 8 && t <= 7200 && near >= 0 && near <= t * 1.2 + 2 && score <= t * 50 + near * 750 + 100)) return send(res, 400, { error: 'score' });
     // and it has to have really taken that long: the ticket from the start of the drive says when it began
-    const tk = checkTicket(b.ticket, id), now = Date.now();
+    const tk = checkTicket(b.ticket, pageId), now = Date.now();
     if (!tk || now - tk.start < t * 900 - 3000 || now - tk.start > 6 * 3600e3) return send(res, 400, { error: 'score' });
 
+    const id = cookieId(req) || pageId; // the entry this device already has, even if the page has forgotten its id
     if (await limit('rl:' + who, 15, 3600)) return send(res, 429, { error: 'slow' }); // 15 posts an hour per visitor
 
     const lname = name.toLowerCase();
-    const [isBanned, idBanned, owner, oldName] = await redis([['SISMEMBER', 'banned', lname], ['SISMEMBER', 'bannedIds', id], ['HGET', 'names', lname], ['HGET', 'player:' + id, 'name']]);
+    const [isBanned, idBanned, owner, oldName, pageBanned] = await redis([['SISMEMBER', 'banned', lname], ['SISMEMBER', 'bannedIds', id], ['HGET', 'names', lname], ['HGET', 'player:' + id, 'name'], ['SISMEMBER', 'bannedIds', pageId]]);
     if (isBanned) return send(res, 400, { error: 'name' });
-    if (idBanned) return send(res, 403, { error: 'blocked' });
+    if (idBanned || pageBanned) return send(res, 403, { error: 'blocked' });
     if (owner && owner !== id) return send(res, 409, { error: 'taken' });
     // a new player: at most 10 new names a day from one network, so one person can't fill the board with made-up devices
     if (!oldName && await limit('nd:' + who, 10, 86400)) return send(res, 429, { error: 'slow' });
@@ -68,6 +69,7 @@ module.exports = async (req, res) => {
     if (oldName && oldName.toLowerCase() !== lname) cmds.push(['HDEL', 'names', oldName.toLowerCase()]);
     cmds.push(['HSET', 'player:' + id, 'name', name, 'at', now], ['ZADD', 'board', 'GT', score, id]);
     await redis(cmds);
+    keepId(res, id);
     return send(res, 200, { ok: true, name, ...(await top(id)) });
   } catch (e) {
     console.error('scores', e && e.message);
