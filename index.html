@@ -2264,7 +2264,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     if (saved) { boardName.value = saved; boardPost.hidden = false; postRun(saved, true); }
     else { boardName.value = ''; boardMsg.textContent = ''; boardPost.hidden = false; }
   }
-  boardPost.addEventListener('submit', e => { e.preventDefault(); const n = boardName.value.trim(); if (n && pendingRun) postRun(n); });
+  boardPost.addEventListener('submit', e => { e.preventDefault(); const n = boardName.value.trim(); if (n && pendingRun) postRun(n, n === ls.get('g2-name')); }); // unchanged name: the board's own spelling of it wins
   document.getElementById('boardSkip').addEventListener('click', () => { boardPost.hidden = true; setPending(null); });
   // fetch the board only once the free-drive panel is coming into view
   if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); loadBoard(); } }, { rootMargin: '600px 0px' }); io.observe(document.querySelector('.wheel')); } else loadBoard();
