@@ -22,11 +22,13 @@ module.exports = async (req, res) => {
   if (!ready()) return send(res, 503, { error: 'off' });
   try {
     if (req.method === 'GET') {
-      const id = typeof req.query?.id === 'string' && ID.test(req.query.id) ? cookieId(req) || req.query.id : null;
+      const id = typeof req.query?.id === 'string' && ID.test(req.query.id) ? req.query.id : null;
       // the shared top 10 can sit in Vercel's cache for a few seconds, so page views barely touch the database
       return send(res, 200, await top(id), id ? 'no-store' : 'public, max-age=0, s-maxage=10, stale-while-revalidate=30');
     }
     if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return send(res, 405, { error: 'method' }); }
+    // only the site's own page may post: another site can send a plain form here, but not JSON without the browser asking first
+    if (!/^application\/json\b/i.test(req.headers['content-type'] || '') || req.headers['sec-fetch-site'] === 'cross-site') return send(res, 403, { error: 'bad' });
 
     const b = await readBody(req), who = visitor(req);
     const pageId = typeof b.id === 'string' && ID.test(b.id) ? b.id : null;
@@ -47,13 +49,15 @@ module.exports = async (req, res) => {
     const tk = checkTicket(b.ticket, pageId), now = Date.now();
     if (!tk || now - tk.start < t * 900 - 3000 || now - tk.start > 6 * 3600e3) return send(res, 400, { error: 'score' });
 
-    const id = cookieId(req) || pageId; // the entry this device already has, even if the page has forgotten its id
     if (await limit('rl:' + who, 15, 3600)) return send(res, 429, { error: 'slow' }); // 15 posts an hour per visitor
 
     const lname = name.toLowerCase();
-    const [isBanned, idBanned, owner, oldName, pageBanned] = await redis([['SISMEMBER', 'banned', lname], ['SISMEMBER', 'bannedIds', id], ['HGET', 'names', lname], ['HGET', 'player:' + id, 'name'], ['SISMEMBER', 'bannedIds', pageId]]);
+    // a page that has forgotten its id gets its old entry back, but only under the name on it: someone else at the same computer starts their own
+    const kept = cookieId(req), [keptName] = kept ? await redis([['HGET', 'player:' + kept, 'name']]) : [null];
+    const id = keptName && keptName.toLowerCase() === lname ? kept : pageId;
+    const [isBanned, idBanned, owner, oldName, keptBanned, pageBanned] = await redis([['SISMEMBER', 'banned', lname], ['SISMEMBER', 'bannedIds', id], ['HGET', 'names', lname], ['HGET', 'player:' + id, 'name'], ['SISMEMBER', 'bannedIds', kept || pageId], ['SISMEMBER', 'bannedIds', pageId]]);
     if (isBanned) return send(res, 400, { error: 'name' });
-    if (idBanned || pageBanned) return send(res, 403, { error: 'blocked' });
+    if (idBanned || keptBanned || pageBanned) return send(res, 403, { error: 'blocked' });
     if (owner && owner !== id) return send(res, 409, { error: 'taken' });
     // a new player: at most 10 new names a day from one network, so one person can't fill the board with made-up devices
     if (!oldName && await limit('nd:' + who, 10, 86400)) return send(res, 429, { error: 'slow' });
@@ -63,14 +67,17 @@ module.exports = async (req, res) => {
     }
     // each ticket counts once
     const [fresh] = await redis([['SET', 'used:' + tk.sig, 1, 'NX', 'EX', 6 * 3600]]);
-    if (!fresh) return send(res, 400, { error: 'score' });
+    const done = async () => { if (!keptName || kept === id) keepId(res, id); return send(res, 200, { ok: true, name, id, ...(await top(id)) }); };
+    if (!fresh) { // the same run again: fine if it is already on the board (the first reply got lost on the way), refused otherwise
+      const [mine] = await redis([['ZSCORE', 'board', id]]);
+      return oldName && oldName.toLowerCase() === lname && mine !== null && +mine >= score ? done() : send(res, 400, { error: 'score' });
+    }
 
     const cmds = [];
     if (oldName && oldName.toLowerCase() !== lname) cmds.push(['HDEL', 'names', oldName.toLowerCase()]);
     cmds.push(['HSET', 'player:' + id, 'name', name, 'at', now], ['ZADD', 'board', 'GT', score, id]);
     await redis(cmds);
-    keepId(res, id);
-    return send(res, 200, { ok: true, name, ...(await top(id)) });
+    return done();
   } catch (e) {
     console.error('scores', e && e.message);
     return send(res, 500, { error: 'server' });

@@ -94,6 +94,7 @@ a { color: var(--ambient); }
 .route a:hover span, .route a:focus-visible span, .route a.on span { visibility: visible; }
 .route a i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--fog); background: var(--night); position: relative; }
 .route a.on { color: var(--ambient); }
+@media (max-width: 1000px) { .route a.on:not(:hover, :focus-visible) span { visibility: hidden; } } /* the panels need the room; the dash names the chapter too */
 .route a.on i { border-color: var(--ambient); background: var(--ambient); }
 
 /* ---------- cabin: starlight roof, A-pillars ---------- */
@@ -349,7 +350,8 @@ p { margin: 0; max-width: 62ch; color: #c9c5bd; }
   border: 1px solid var(--ambient); background: var(--ambient); color: #15120d; text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
 }
 .btn:hover { background: #e2b273; }
-.btn:disabled { opacity: .6; cursor: default; }
+.btn[aria-disabled=true] { opacity: .6; cursor: default; }
+.board-post.done label, .board-post.done .board-row { display: none; }
 .btn.ghost:hover { background: rgba(232,228,220,.06); color: var(--ink); }
 .btn.ghost { border-color: var(--line); background: transparent; color: #b9b5ad; }
 .start-dot { display: none; }
@@ -1546,7 +1548,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     layoutGlass();
     { const d = document.querySelector('.cluster .dial'), cr = d && d.getBoundingClientRect(); hudX = cr && cr.width ? cr.left + cr.width / 2 : 0; }
     W = innerWidth; H = innerHeight;
-    DPR = Math.min(devicePixelRatio || 1, dprCap, Math.max(1, Math.sqrt(3.2e6 / (W * H)))); // at most about 3.2 million pixels, so a big retina window doesn't run the laptop hot
+    DPR = Math.min(devicePixelRatio || 1, dprCap, Math.max(1, Math.sqrt(3.2e6 / (W * H)))); // a retina screen paints about 3.2 million pixels at most, so a big window doesn't run the laptop hot
     cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
     phone = W < 720; horizon = H * (phone ? .42 : .46); F = Math.max(W, H) * .62;
     buildSky(); neonCache.clear();
@@ -2202,11 +2204,12 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   const boardEl = document.getElementById('board'), boardList = document.getElementById('boardList'), boardYou = document.getElementById('boardYou');
   const boardPost = document.getElementById('boardPost'), boardName = document.getElementById('boardName'), boardMsg = document.getElementById('boardMsg');
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
-  const deviceId = (() => { let id = ls.get('g2-id'); if (!/^[a-z0-9]{16,40}$/.test(id || '')) { id = Array.from(crypto.getRandomValues(new Uint8Array(20)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''); ls.set('g2-id', id); } return id; })();
+  let deviceId = (() => { let id = ls.get('g2-id'); if (!/^[a-z0-9]{16,40}$/.test(id || '')) { id = Array.from(crypto.getRandomValues(new Uint8Array(20)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join(''); ls.set('g2-id', id); } return id; })();
   let boardBest = +ls.get('g2-board-best') || 0, pendingRun = null, boardLoaded = false, runTicket = null, posting = false;
   // a run waiting for a name is kept through a reload, for the six hours its ticket lasts
   function setPending(run) { pendingRun = run; if (run) ls.set('g2-pending', JSON.stringify(run)); else try { localStorage.removeItem('g2-pending'); } catch (e) {} }
-  function keptRun() { try { const r = JSON.parse(ls.get('g2-pending')); return r && r.score > boardBest && Date.now() - +String(r.ticket).split('.')[1] < 5.9 * 3600e3 ? r : null; } catch (e) { return null; } }
+  const liveRun = r => !!r && Date.now() - +String(r.ticket).split('.')[1] < 5.9 * 3600e3;
+  function keptRun() { try { const r = JSON.parse(ls.get('g2-pending')); return liveRun(r) && r.score > boardBest ? r : null; } catch (e) { return null; } }
   // the server signs the start of each drive, so a score can only be posted once that much time has really passed
   function boardRunStarted() {
     runTicket = null; if (!boardLoaded) return;
@@ -2228,30 +2231,30 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   }
   const BOARD_ERR = { name: "That name isn't allowed. Use your first name, letters only.", taken: 'That name is taken. Add your last initial, like Alex K.', score: "That run couldn't be counted.", slow: 'Too many tries. Give it a few minutes.', blocked: "This device can't post to the board." };
   async function postRun(name) {
-    if (posting) return; posting = true; const postBtn = boardPost.querySelector('[type=submit]'); postBtn.disabled = true; const run = pendingRun;
+    if (posting) return; posting = true; const postBtn = boardPost.querySelector('[type=submit]'); postBtn.setAttribute('aria-disabled', 'true'); const run = pendingRun;
     boardMsg.className = 'board-msg'; boardMsg.textContent = 'Posting...';
     try {
-      const r = await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: deviceId, name, ...run }) });
+      const r = await fetch('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: String(run.ticket).split('.')[0], name, ...run }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { if (d.error === 'name' || d.error === 'blocked') { try { localStorage.removeItem('g2-name'); } catch (e) {} } boardPost.hidden = false; boardMsg.className = 'board-msg bad'; boardMsg.textContent = BOARD_ERR[d.error] || 'Something went wrong. Try again later.';
         const full = /^(\S+)\s(?:.*\s)?(\p{L})[^\s.]\S*$/u.exec(name); // a full name: offer the first name and initial, ready to post
         if (d.error === 'name' && full) { boardName.value = `${full[1]} ${full[2].toUpperCase()}`; boardMsg.textContent = `Full names stay off the board. Post as ${boardName.value} instead?`; }
-        if (d.error === 'score' || d.error === 'blocked') setPending(null);
+        if (d.error === 'score' || d.error === 'blocked') { setPending(null); boardPost.classList.add('done'); } // nothing left to post, so only the message stays
         return false; }
-      ls.set('g2-name', d.name); boardName.value = d.name; renderBoard(d); if (pendingRun === run) setPending(null);
+      ls.set('g2-name', d.name); if (d.id) { deviceId = d.id; ls.set('g2-id', d.id); } boardName.value = d.name; renderBoard(d); if (pendingRun === run) setPending(null);
       boardMsg.className = 'board-msg'; boardMsg.textContent = d.you ? `On the board as ${d.name}: #${d.you.rank}` : 'Posted.';
       setTimeout(() => { if (!pendingRun) boardPost.hidden = true; }, 2600);
       return true;
     } catch (e) { boardPost.hidden = false; boardMsg.className = 'board-msg bad'; boardMsg.textContent = 'No connection. Try again in a moment.'; return false; }
-    finally { posting = false; postBtn.disabled = false; }
+    finally { posting = false; postBtn.removeAttribute('aria-disabled'); if (pendingRun && pendingRun !== run) offerRun(pendingRun); } // a better run finished meanwhile
   }
   // a run that beats this device's best on the board: returning drivers are updated straight away, new ones are asked for a first name
   function boardRunEnded(run) {
-    if (!boardLoaded || !runTicket || run.t < 8 || run.score < 200 || run.score <= boardBest || (pendingRun && run.score <= pendingRun.score)) return;
+    if (!boardLoaded || !runTicket || run.t < 8 || run.score < 200 || run.score <= boardBest || (liveRun(pendingRun) && run.score <= pendingRun.score)) return;
     const ticket = runTicket; runTicket = null; offerRun({ ...run, ticket });
   }
   function offerRun(run) {
-    setPending(run); document.getElementById('boardScore').textContent = run.score.toLocaleString('en-US');
+    boardPost.classList.remove('done'); setPending(run); document.getElementById('boardScore').textContent = run.score.toLocaleString('en-US');
     const saved = ls.get('g2-name');
     if (saved) { boardName.value = saved; boardPost.hidden = false; postRun(saved); }
     else { boardName.value = ''; boardMsg.textContent = ''; boardPost.hidden = false; }
@@ -2314,8 +2317,8 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   }
 
   function frame(now) {
-    if (now - last < 1000 / pace(now) - 3.5) { requestAnimationFrame(frame); return; }
-    const rawDt = (now - last) / 1000; const dt = Math.min(.05, rawDt); last = now; frameMs = rawDt * 1000;
+    const fps = pace(now); if (now - last < (fps === 60 ? 10.6 : 1000 / fps - 3.5)) /* 10.6: 60, 75 and 90 Hz screens draw every refresh, 120 Hz every other one */ { requestAnimationFrame(frame); return; }
+    const rawDt = (now - last) / 1000; const dt = Math.min(game.on ? .05 : .1, rawDt); last = now; frameMs = rawDt * 1000;
     // slow device? measure ~2 s of frames, then lower resolution, then thin out the rain
     if (perfN < 120 && !document.hidden && (document.hasFocus() || game.on) && rawDt < .5) { perfN++; /* a long gap means the tab was away, not that the device is slow */ perfSum += rawDt; if (rawDt > .024) perfLate++;
       if (FX && perfN === 40 && perfLate > 24) { FX = false; tooSlow = true; } // the lights cost too much here: off again within a second or so
