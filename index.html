@@ -169,8 +169,8 @@ stop.led { stop-color: var(--cabin); transition: stop-color .4s; }
 .vent svg { width: 100%; height: 100%; display: block; }
 .keys { position: absolute; left: var(--sl); bottom: 0; width: var(--sw); height: 6.5%; min-height: 17px; pointer-events: none; display: flex; justify-content: space-between; align-items: center; }
 .keys .kg { pointer-events: auto; height: 100%; display: flex; align-items: center; gap: 6px; padding: 0 10px; box-sizing: border-box; background: linear-gradient(#0d0e11, #060708); border: 1px solid rgba(214,216,222,.22); border-radius: 4px;
-  font: 500 9px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fog); }
-.keys span { margin-right: 4px; }
+  font: 500 11px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--fog); }
+.keys span { margin-right: 2px; }
 .keys button { width: 24px; height: 100%; max-height: 20px; padding: 0; border: 1px solid rgba(214,216,222,.38); border-radius: 3px; background: linear-gradient(#1c1e22, #0a0b0d); box-shadow: inset 0 1px 0 rgba(255,255,255,.14); cursor: pointer; display: grid; place-items: center; }
 .keys button::after { content: ""; width: 10px; height: 3px; border-radius: 1px; background: var(--c); }
 .keys button[aria-pressed="true"] { border-color: var(--ink); }
@@ -185,7 +185,7 @@ stop.led { stop-color: var(--cabin); transition: stop-color .4s; }
   border: 1px solid rgba(214,216,222,.26); box-shadow: 0 0 0 5px #08090b, 0 0 0 6px rgba(232,228,220,.07), inset 0 14px 14px -10px rgba(0,0,0,.75); /* glass in a black bezel, shaded under the brow with a thin bright edge, like the centre screen */
   color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; z-index: 2;
 }
-.cluster .col { display: grid; gap: 8px; font-size: 11px; color: var(--fog); letter-spacing: .08em; text-transform: uppercase; min-width: 0; }
+.cluster .col { display: grid; gap: 8px; line-height: 1.3; font-size: 11px; color: var(--fog); letter-spacing: .08em; text-transform: uppercase; min-width: 0; }
 .cluster .col b { display: block; font-size: 14px; color: var(--ink); letter-spacing: .02em; text-transform: none; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .cluster .col.r { text-align: right; }
 .gears { display: flex; gap: 6px; font-size: 12px; letter-spacing: 0; }
@@ -196,10 +196,10 @@ stop.led { stop-color: var(--cabin); transition: stop-color .4s; }
 .dial .fill { fill: none; stroke: var(--cabin); stroke-width: 6; stroke-linecap: round; transition: stroke .3s; }
 .dial .num { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
 .dial .num b { font-size: clamp(22px, 2.1vw, 32px); line-height: 1; font-weight: 600; color: var(--ink); }
-.dial .num small { font-size: 9px; letter-spacing: .18em; color: var(--fog); margin-top: 4px; }
+.dial .num small { font-size: 11px; letter-spacing: .06em; color: var(--fog); margin-top: 4px; }
 .cockpit.boost .dial .fill { stroke: #f2efe6; }
 .yoke {
-  position: absolute; left: calc(13% + var(--cw) / 2); bottom: -40%;
+  position: absolute; left: calc(13% + var(--cw) / 2); bottom: -40%; margin-bottom: -12px;
   width: calc(var(--cw) * 1.62); transform: translateX(-50%); transform-origin: 50% 70%; z-index: 3; /* the wheel is nearer than either screen: it turns in front of them */
 }
 .yoke svg { width: 100%; height: auto; display: block; overflow: visible; }
@@ -211,14 +211,16 @@ stop.led { stop-color: var(--cabin); transition: stop-color .4s; }
 }
 /* the strip of glass between the gauges and the touchscreen shows what's playing */
 .nowp { display: none; }
-@media (min-width: 961px) {
+@media (min-width: 1080px) { /* any narrower and its words no longer fit */
   .nowp { position: absolute; left: calc(13% + var(--cw) + 12px); width: calc(var(--sl) - 13% - var(--cw) - 24px); bottom: 36%; height: 50%; z-index: 2;
-    display: flex; flex-direction: column; justify-content: flex-start; padding-top: 14px; box-sizing: border-box; align-items: center; gap: 5px; text-align: center; border-radius: 8px;
+    display: flex; flex-direction: column; justify-content: flex-start; padding-top: 5px; box-sizing: border-box; align-items: flex-end; padding-right: 5px; gap: 2px; text-align: right; border-radius: 8px;
     background: linear-gradient(172deg, #0b0e14, #040508 60%); box-shadow: inset 0 10px 12px -8px rgba(0,0,0,.7);
-    font: 500 8px/1.2 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--fog); white-space: nowrap; overflow: hidden; }
-  .nowp b { font: 600 11px/1.2 var(--f-mono); letter-spacing: .02em; text-transform: none; color: var(--ink); }
+    font: 500 11px/1.1 var(--f-mono); letter-spacing: .02em; text-transform: uppercase; color: var(--fog); white-space: nowrap; overflow: hidden; }
+  .nowp b { font: 600 11px/1.2 var(--f-mono); letter-spacing: 0; text-transform: none; color: var(--ink); }
   .nowp em { font-style: normal; }
-  .nowp .eq { display: flex; align-items: flex-end; gap: 3px; height: 16px; }
+  @media (max-width: 1400px) { .nowp b { white-space: normal; } } /* "Highway Pulse" takes two lines here */
+  @media (max-height: 800px) { .nowp b { white-space: normal; width: min-content; } } /* short windows: the wheel reaches higher, so stack the words clear of it */
+  .nowp .eq { display: flex; align-items: flex-end; gap: 3px; height: 12px; margin-top: 2px; }
   .nowp .eq u { width: 3px; height: 100%; background: var(--cabin); opacity: .35; transform: scaleY(.25); transform-origin: bottom; transition: background .4s; }
   .nowp.on .eq u { opacity: .9; animation: eq 1.1s ease-in-out infinite alternate; }
   .nowp.on .eq u:nth-child(2) { animation-delay: -.4s; animation-duration: .8s; } .nowp.on .eq u:nth-child(3) { animation-delay: -.7s; animation-duration: 1.3s; }
@@ -248,7 +250,7 @@ stop.led { stop-color: var(--cabin); transition: stop-color .4s; }
   .screen .view { border-radius: inherit; gap: 3px; }
   .screen .stops { grid-template-rows: repeat(3, auto); grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 0; column-gap: 4px; } .screen .stops button { padding: 2px 0; min-height: 24px; white-space: nowrap; overflow: hidden; min-width: 0; } /* a wide, short display: the stops run in three columns */
   .screen .vhead { padding-right: calc(var(--scr-rx) * .5); }
-  .screen .view { padding-top: 8px; padding-bottom: 6px; } .screen .view h4 { font-size: 13px; } .screen .view .fine { font-size: 9.5px; line-height: 1.35; }
+  .screen .view { padding-top: 8px; padding-bottom: 6px; } .screen .view h4 { font-size: 13px; } .screen .view .fine { font-size: 11px; line-height: 1.2; }
   .apps { border-radius: 0 0 8px 8px; overflow: hidden; }
   .apps button { padding: 5px 4px 4px; font-size: 11px; letter-spacing: .1em; }
   .apps button + button { box-shadow: inset 1px 0 0 rgba(232,228,220,.06); }
@@ -256,7 +258,7 @@ stop.led { stop-color: var(--cabin); transition: stop-color .4s; }
   .apps { position: relative; }
   .apps button { position: relative; z-index: 1; }
   .apps button[aria-pressed="true"] { border-top-color: transparent; background: none; }
-  .apps .pill { display: block; position: absolute; top: 4px; bottom: 4px; left: 0; right: 100%; border-radius: 999px; pointer-events: none;
+  .apps .pill { display: block; position: absolute; top: 4px; bottom: 1px; left: 0; right: 100%; border-radius: 999px; pointer-events: none;
     background: rgba(232,228,220,.07); transition-property: left, right; transition-timing-function: cubic-bezier(.45, 0, .2, 1); }
   .apps .pill::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid var(--cabin); opacity: .5; transition: border-color .4s; }
 }
@@ -274,7 +276,7 @@ stop.led { stop-color: var(--cabin); transition: stop-color .4s; }
 @media (min-width: 801px) { /* tighter tiles so each view fits above the tabs */
   .screen .tiles { gap: 4px; } .screen .tile { padding: 4px 8px; } .screen .mini { padding: 3px 6px; } }
 .view { padding: 9px 14px 8px; overflow: auto; -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent); min-width: 0; display: grid; align-content: start; gap: 5px; font-size: 12px; color: var(--ink); scrollbar-width: thin; }
-.view .vhead { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--fog); }
+.view .vhead { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; line-height: 1.15; letter-spacing: .06em; text-transform: uppercase; color: var(--fog); }
 .view .vhead b { color: var(--ambient); font-weight: 600; }
 .view .vhead a { color: var(--ambient); text-decoration: none; }
 .view h4 { margin: 0; font: 600 14px/1.2 var(--f-body); }
@@ -293,7 +295,7 @@ stop.led { stop-color: var(--cabin); transition: stop-color .4s; }
 .stations button[aria-pressed="true"] { color: var(--ambient); border-color: var(--ambient); }
 .radio-toast { position: fixed; left: 50%; bottom: calc(var(--ch) + 10px); transform: translateX(-50%); z-index: 6; font: 500 12px/1 var(--f-mono); letter-spacing: .06em; color: var(--ink); background: #0c0e11; border: 1px solid var(--line); border-radius: 3px; padding: 8px 12px; opacity: 0; transition: opacity .3s; pointer-events: none; white-space: nowrap; }
 .radio-toast.show { opacity: 1; }
-.view .fine { color: var(--fog); font-size: 10px; line-height: 1.4; }
+.view .fine { color: var(--fog); font-size: 11px; line-height: 1.4; }
 .tiles { display: grid; gap: 6px; }
 .tile { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; padding: 7px 9px; border-radius: 4px; border: 1px solid rgba(232,228,220,0.080); background: rgba(232,228,220,0.020); }
 .tile b { font: 600 12px/1.2 var(--f-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -513,10 +515,11 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   .yoke { bottom: -60%; }
   :root { --hh: calc(64px + 5vh + env(safe-area-inset-top, 0px)); }
   .cluster { padding: 8px clamp(18px, 4.6vw, 64px); }
-  .cluster .col { gap: 4px; font-size: 9px; }
-  .cluster .col b { font-size: 12px; }
+  .cluster .col { gap: 8px; font-size: 11px; line-height: 1.25; letter-spacing: .03em; }
+  .cluster .col b { font-size: 13px; }
   .cluster .col > div:last-child { display: none; }
 }
+@media (max-height: 760px) and (min-width: 801px) { .cluster .col { gap: 3px; } }
 @media (max-width: 960px) and (min-width: 801px) { .cockpit { --cw: 250px; --sl: calc(13% + 318px); --sw: calc(100% - var(--sl) - 60px); } }
 @media (max-width: 1150px) and (min-width: 801px) {
   .cluster .col.r { display: none; }
@@ -532,7 +535,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
   .cluster { left: 50%; transform: translateX(-50%); width: auto; bottom: 62px; height: 66px; padding: 4px 14px; grid-template-columns: auto; border-radius: 4px; }
   .dial { width: 58px; }
   .dial .num b { font-size: 17px; }
-  .dial .num small { font-size: 7px; margin-top: 1px; }
+  .dial .num small { font-size: 7px; letter-spacing: .18em; margin-top: 1px; }
   .screen { left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); bottom: 8px; width: auto; height: 44px; transform: none; grid-template-rows: 1fr; border-radius: 4px; }
   .apps { border-top: 0; height: 100%; background: none; }
   .apps button { border-top: 0; }
@@ -941,7 +944,7 @@ footer { position: relative; z-index: 2; text-align: center; padding: 0 16px 12p
     <button type="button" data-trim="ivory" style="--c:#cfc6b6" aria-label="Ivory leather"></button></div>
   </div>
 
-  <div class="nowp" id="np" aria-hidden="true"><span>Now playing</span><b id="npName">Neon Exit</b><i class="eq"><u></u><u></u><u></u><u></u><u></u></i><em id="npState">Paused</em></div>
+  <div class="nowp" id="np" aria-hidden="true"><em id="npState">Paused</em><b id="npName">Neon Exit</b><i class="eq"><u></u><u></u><u></u><u></u><u></u></i></div>
   <div class="screen" id="screen">
     <nav class="apps" aria-label="Car screen apps">
       <button type="button" data-app="map" aria-pressed="true">Route</button>
